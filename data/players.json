@@ -2997,7 +2997,7 @@
     "name": "Ainsley Maitland-Niles",
     "fullName": "Ainsley Maitland-Niles",
     "birth": "1997-08-29",
-    "position": "MF",
+    "position": "DF",
     "nationality": "England",
     "club": "Everton",
     "photo": {
@@ -9729,6 +9729,17 @@
     "club": "FC Augsburg",
     "photo": null,
     "wikiTitle": "Anton Kade"
+  },
+  {
+    "id": "anton-kavalyow",
+    "name": "Anton Kavalyow",
+    "fullName": "Anton Kavalyow",
+    "birth": "2000-04-19",
+    "position": "MF",
+    "nationality": "Belarus",
+    "club": "Fakel Voronezh",
+    "photo": null,
+    "wikiTitle": "Anton Kavalyow"
   },
   {
     "id": "anton-kovalev",
@@ -23605,6 +23616,17 @@
     "wikiTitle": "Deividas Malžinskas"
   },
   {
+    "id": "deividas-mikelionis",
+    "name": "Deividas Mikelionis",
+    "fullName": "Deividas Mikelionis",
+    "birth": "1995-05-08",
+    "position": "GK",
+    "nationality": "Lithuania",
+    "club": "Kauno Žalgiris",
+    "photo": null,
+    "wikiTitle": "Deividas Mikelionis"
+  },
+  {
     "id": "deividas-sesplaukis",
     "name": "Deividas Šešplaukis",
     "fullName": "Deividas Šešplaukis",
@@ -28184,7 +28206,7 @@
     "nationality": "France",
     "club": "Auxerre",
     "photo": null,
-    "wikiTitle": null
+    "wikiTitle": "Elikya Legros"
   },
   {
     "id": "elisha-darrell",
@@ -42769,6 +42791,17 @@
       "licenceUrl": "https://creativecommons.org/licenses/by/4.0"
     },
     "wikiTitle": "Ivan Varfolomeyev"
+  },
+  {
+    "id": "ivans-patrikejevs",
+    "name": "Ivans Patrikejevs",
+    "fullName": "Ivans Patrikejevs",
+    "birth": "2005-08-31",
+    "position": "MF",
+    "nationality": "Latvia",
+    "club": "Super Nova",
+    "photo": null,
+    "wikiTitle": "Ivans Patrikejevs"
   },
   {
     "id": "ivar-jenner",
@@ -75123,6 +75156,17 @@
     "wikiTitle": "Nikita Mihhailov"
   },
   {
+    "id": "nikita-pavlovskij",
+    "name": "Nikita Pavlovskij",
+    "fullName": "Nikita Pavlovskij",
+    "birth": "2006-08-30",
+    "position": "MF",
+    "nationality": "Lithuania",
+    "club": "Džiugas Telšiai",
+    "photo": null,
+    "wikiTitle": "Nikita Pavlovskij"
+  },
+  {
     "id": "nikita-stoinov",
     "name": "Nikita Stoinov",
     "fullName": "Nikita Stoinov",
@@ -92931,7 +92975,7 @@
     "nationality": "Thailand",
     "club": "Pattani",
     "photo": null,
-    "wikiTitle": null
+    "wikiTitle": "Sorawat Phosaman"
   },
   {
     "id": "sorba-thomas",

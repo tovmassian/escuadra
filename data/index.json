@@ -106,7 +106,7 @@
     "season": "2026",
     "primaryColor": "#75AADB",
     "secondaryColor": "#FFFFFF",
-    "verified": false,
+    "verified": true,
     "marker": {
       "bands": ["#75AADB", "#FFFFFF", "#75AADB"],
       "orientation": "horizontal"
@@ -296,7 +296,7 @@
     "season": "2026",
     "primaryColor": "#00B5E2",
     "secondaryColor": "#509E2F",
-    "verified": false,
+    "verified": true,
     "marker": {
       "bands": ["#00B5E2", "#EF3340", "#509E2F"],
       "orientation": "horizontal"
@@ -492,7 +492,7 @@
       "orientation": "horizontal",
       "weights": [2, 1]
     },
-    "lastUpdated": "2026-11-23"
+    "lastUpdated": "2026-11-30"
   },
   {
     "id": "blz",
@@ -2024,7 +2024,7 @@
       "bands": ["#FDB913", "#006A44", "#C1272D"],
       "orientation": "horizontal"
     },
-    "lastUpdated": "2026-11-13"
+    "lastUpdated": "2026-11-30"
   },
   {
     "id": "lux",
@@ -2053,7 +2053,7 @@
       "orientation": "horizontal",
       "weights": [2, 1, 2]
     },
-    "lastUpdated": "2026-10-20"
+    "lastUpdated": "2026-11-30"
   },
   {
     "id": "lyo",
@@ -2328,7 +2328,7 @@
       "bands": ["#C1272D", "#006233", "#C1272D"],
       "orientation": "vertical"
     },
-    "lastUpdated": "2026-11-13"
+    "lastUpdated": "2026-11-30"
   },
   {
     "id": "msr",
@@ -2910,7 +2910,7 @@
     "season": "2026",
     "primaryColor": "#002B7F",
     "secondaryColor": "#CE1126",
-    "verified": false,
+    "verified": true,
     "marker": {
       "bands": ["#002B7F", "#FCD116", "#CE1126"],
       "orientation": "vertical"
@@ -3275,7 +3275,7 @@
     "season": "2026",
     "primaryColor": "#0B4EA2",
     "secondaryColor": "#EE1C25",
-    "verified": false,
+    "verified": true,
     "marker": {
       "bands": ["#FFFFFF", "#0B4EA2", "#EE1C25"],
       "orientation": "horizontal"
@@ -3654,7 +3654,7 @@
     "season": "2026",
     "primaryColor": "#FFCC00",
     "secondaryColor": "#CF142B",
-    "verified": false,
+    "verified": true,
     "marker": {
       "bands": ["#FFCC00", "#00247D", "#CF142B"],
       "orientation": "horizontal"

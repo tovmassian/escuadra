@@ -5,7 +5,7 @@
   "season": "2026",
   "primaryColor": "#0B4EA2",
   "secondaryColor": "#EE1C25",
-  "verified": false,
+  "verified": true,
   "marker": {
     "bands": ["#FFFFFF", "#0B4EA2", "#EE1C25"],
     "orientation": "horizontal"
