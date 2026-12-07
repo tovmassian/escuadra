@@ -10407,7 +10407,7 @@
     "nationality": "Spain",
     "club": "Athletic Bilbao",
     "photo": null,
-    "wikiTitle": "Aritz Conde Albiol"
+    "wikiTitle": "Aritz Conde"
   },
   {
     "id": "ariunbold-batsaikhan",
@@ -41037,6 +41037,17 @@
     "club": "Córdoba",
     "photo": null,
     "wikiTitle": "Iker Álvarez"
+  },
+  {
+    "id": "iker-alvarez-2",
+    "name": "Iker Álvarez",
+    "fullName": "Iker Álvarez",
+    "birth": "2003-09-16",
+    "position": "DF",
+    "nationality": "Andorra",
+    "club": "Rànger's",
+    "photo": null,
+    "wikiTitle": "Iker Álvarez Sánchez"
   },
   {
     "id": "iker-monreal",

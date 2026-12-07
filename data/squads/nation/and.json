@@ -5,12 +5,12 @@
   "season": "2026",
   "primaryColor": "#10069F",
   "secondaryColor": "#D50032",
-  "verified": false,
+  "verified": true,
   "marker": {
     "bands": ["#10069F", "#FEDD00", "#D50032"],
     "orientation": "vertical"
   },
-  "lastUpdated": "2026-11-23",
+  "lastUpdated": "2026-12-07",
   "source": "https://en.wikipedia.org/wiki/Andorra_national_football_team",
   "members": [
     {
@@ -95,7 +95,7 @@
       "no": 20
     },
     {
-      "playerId": "iker-alvarez",
+      "playerId": "iker-alvarez-2",
       "no": 21
     },
     {
