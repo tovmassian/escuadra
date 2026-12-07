@@ -15,7 +15,7 @@ import { withAlpha } from '@/lib/stageView';
 import {
   borderWidths,
   durations,
-  examBanner,
+  examBannerWash,
   fontScaleCap,
   radii,
   sizes,
@@ -97,7 +97,7 @@ export function SlotChip({ slot, solid = false }: { slot: Slot; solid?: boolean 
       borderStyle: dashed ? 'dashed' : 'solid',
       borderColor: line,
       backgroundColor: solid
-        ? withAlpha(colors.background, examBanner.chipWash[themeName])
+        ? withAlpha(colors.background, examBannerWash.chipWash[themeName])
         : colors.chipBg,
     },
     label: { ...typography.captionEyebrow, color: colors.onStageMuted },

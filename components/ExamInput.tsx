@@ -124,6 +124,9 @@ export function ExamInput({
     field: {
       ...typography.body,
       flex: 1,
+      // On web the browser input refuses to shrink below its natural width, which
+      // pushed Don't know past the margin; the board's input has `min-width: 0`.
+      minWidth: 0,
       minHeight: sizes.searchField,
       paddingHorizontal: spacing.lg,
       borderRadius: radii.pill,
@@ -131,6 +134,9 @@ export function ExamInput({
       borderColor: typing ? colors.accentLine : colors.border,
       backgroundColor: colors.surface,
       color: colors.textPrimary,
+      // The browser's own focus ring hid the accent line above; the board's input
+      // has `outline: none`. Native fields draw no outline, so this changes nothing there.
+      outlineWidth: borderWidths.none,
     },
     dontKnow: {
       minHeight: sizes.searchField,

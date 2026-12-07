@@ -433,7 +433,7 @@ export const ladderHero = {
 // a wash of the palette's `background`, at least this much, which
 // `heroTextAlpha` raises where a band needs it; the chips over it are the same
 // ground, `chipWash` thick, so a chip reads on any band.
-export const examBanner = {
+export const examBannerWash = {
   veil: { dark: 0.62, light: 0.74 },
   chipWash: { dark: 0.72, light: 0.86 },
 } as const;
@@ -956,6 +956,7 @@ export const fontScaleCap = { display: 1.2, button: 2, rail: 1.1 } as const;
 // 1.5px is the option-card default; 2px marks the emphasised "correct,
 // unpicked" card in the incorrect-reveal state.
 export const borderWidths = {
+  none: 0,
   hairline: 1,
   thick: 1.5,
   emphasis: 2,
@@ -1399,6 +1400,8 @@ export const sizes = {
   // The exam's progress bar, and its banner's least height (the boards' 4 and 108).
   examProgress: 4,
   examBanner: 108,
+  // The exam banner's number column: fixed, so the chips beside it hold still.
+  examBannerNumber: 118,
   pickerTab: 44,
   searchField: 52,
   rail: { width: 44, letter: 14 },

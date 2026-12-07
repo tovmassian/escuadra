@@ -23,7 +23,7 @@ import { track } from '@/lib/telemetry';
 import { roundSeconds } from '@/lib/telemetryEvents';
 import { useProgress } from '@/stores/progress';
 import { selectScore, useSession } from '@/stores/session';
-import { examBanner, fontScaleCap, radii, sizes, spacing, typography } from '@/theme/tokens';
+import { examBannerWash, fontScaleCap, radii, sizes, spacing, typography } from '@/theme/tokens';
 import { useThemeColors, useThemeName } from '@/theme/useTheme';
 import { router, useIsFocused, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -167,8 +167,8 @@ export default function Exam() {
   const veil = withAlpha(
     colors.background,
     squad
-      ? Math.max(examBanner.veil[themeName], heroTextAlpha(bands, themeName))
-      : examBanner.veil[themeName],
+      ? Math.max(examBannerWash.veil[themeName], heroTextAlpha(bands, themeName))
+      : examBannerWash.veil[themeName],
   );
   const corner = sizes.corner.ladder;
 
@@ -209,7 +209,8 @@ export default function Exam() {
     },
     bands: { ...StyleSheet.absoluteFill, flexDirection: 'row' },
     veil: { ...StyleSheet.absoluteFill, backgroundColor: veil },
-    numberBox: { paddingRight: corner.arm + spacing.nudge },
+    // minWidth, not width: a number at large system text can still grow.
+    numberBox: { minWidth: sizes.examBannerNumber, paddingRight: corner.arm + spacing.nudge },
     number: { ...typography.shirtNumberCompact, color: colors.onStage },
     corner: {
       position: 'absolute',

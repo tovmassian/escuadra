@@ -26,7 +26,13 @@ export function ExamProgress({ n, total }: { n: number; total: number }) {
   });
 
   return (
-    <View style={styles.track} accessible accessibilityLabel={t.exam.progressSpoken(n, total)}>
+    <View
+      style={styles.track}
+      accessible
+      accessibilityRole="progressbar"
+      accessibilityLabel={t.exam.progressSpoken(n, total)}
+      accessibilityValue={{ min: 1, max: total, now: n }}
+    >
       <View style={styles.fill} />
     </View>
   );
