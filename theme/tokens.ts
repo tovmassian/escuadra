@@ -735,8 +735,6 @@ export const typography = {
   rowNumber: { fontFamily: 'IBMPlexMono-Bold', fontSize: 14 },
   rowAffiliation: { fontFamily: 'Inter-Medium', fontWeight: '500' as const, fontSize: 12.5 },
   avatarNumber: { fontFamily: 'Archivo-ExtraCondensedBlack', fontSize: 20 },
-  // The count after a filter pill's label ("GK 3").
-  filterCount: { fontFamily: 'IBMPlexMono-SemiBold', fontWeight: '600' as const, fontSize: 11.5 },
   // ---- 2.0 Settings (#175) ----
   // Settings' and the team picker's screen title.
   displayTitle: {

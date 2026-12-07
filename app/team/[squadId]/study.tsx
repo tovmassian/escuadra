@@ -14,8 +14,8 @@ import {
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BackGlyph, GridGlyph, ListGlyph } from '@/components/ActionGlyphs';
-import { FilterPill } from '@/components/FilterPill';
 import { PhotoCredits } from '@/components/PhotoCredits';
+import { PickerPill } from '@/components/PickerPill';
 import { PlayerCard } from '@/components/PlayerCard';
 import { StudyListRow } from '@/components/StudyListRow';
 import { TipsLayer } from '@/components/TipsLayer';
@@ -196,9 +196,10 @@ export default function Study() {
     // A horizontal ScrollView grows to fill a column by default; this one
     // takes only its pills' height.
     filtersScroll: { flexGrow: 0, flexShrink: 0 },
-    filters: { paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
-    // The pills, in one view for the second tip to ring.
-    filterRow: { flexDirection: 'row', gap: spacing.xs - spacing.nudge },
+    filters: { paddingHorizontal: spacing.md, paddingVertical: spacing.xxs },
+    // The pills, in one view for the second tip to ring. `alignItems: 'center'`
+    // keeps each pill at its own height, as the picker's row does.
+    filterRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
     list: { flex: 1 },
     listContent: { paddingHorizontal: spacing.md, paddingBottom: insets.bottom + spacing.md },
     columns: { gap: sizes.studyGridGap },
@@ -347,8 +348,9 @@ export default function Study() {
       >
         <View ref={filtersRef} collapsable={false} style={styles.filterRow}>
           {STUDY_FILTERS.map((f) => (
-            <FilterPill
+            <PickerPill
               key={f}
+              testID={`study-filter-${f}`}
               label={f === 'ALL' ? t.study.all : positionCode(f, t)}
               spokenLabel={f === 'ALL' ? undefined : positionLabel(f, t)}
               count={counts[f]}
