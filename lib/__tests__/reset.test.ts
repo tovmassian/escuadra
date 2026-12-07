@@ -44,6 +44,17 @@ describe('squadScores', () => {
   it('is empty for a squad never played', () => {
     expect(squadScores(bests, 'esp')).toEqual([]);
   });
+
+  it("lists the exam's best after the levels'", () => {
+    const best = (score: number) => ({ score, squadUpdated: '2026-12-01' });
+    expect(
+      squadScores({ 'spain:exam': best(20), 'spain:2': best(8), 'spain:1': best(10) }, 'spain'),
+    ).toEqual([
+      { level: 1, score: 10 },
+      { level: 2, score: 8 },
+      { level: 'exam', score: 20 },
+    ]);
+  });
 });
 
 describe('scoreSummary', () => {

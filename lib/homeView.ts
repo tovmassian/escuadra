@@ -4,6 +4,7 @@ import type { Messages } from '@/i18n/en';
 import { A_LA_ESCUADRA } from '@/i18n/names';
 import type { BestScore } from '@/lib/bestScore';
 import { focusedLevel, isEscuadra, ladderRows } from '@/lib/ladderView';
+import type { RoundLevel } from '@/lib/questionEngine';
 import { ROUND_LENGTH } from '@/lib/scoring';
 import { starredTeams } from '@/lib/starred';
 import type { SquadManifestEntry } from '@/types/squad';
@@ -27,7 +28,7 @@ export type HomeView =
 
 export function homeView(input: {
   hydrated: boolean;
-  lastPlayed: { squadId: string; level: number } | null;
+  lastPlayed: { squadId: string; level: RoundLevel } | null;
   bestScores: Record<string, BestScore>;
   starred: readonly string[];
   squads: readonly SquadManifestEntry[];

@@ -176,8 +176,15 @@ export default function Question() {
       const { bestScores } = useProgress.getState();
       session.setEarlierRounds(Object.keys(bestScores).length > 0);
       if (squad) {
-        const previousBest = previousBestValue(bestScores[scoreKey(squadId, level)]);
-        recordScore(squadId, level, score.correct, squad.lastUpdated);
+        const best = bestScores[scoreKey(squadId, level)];
+        const previousBest = previousBestValue(best);
+        session.setPreviousBest(best);
+        recordScore(
+          squadId,
+          level,
+          { score: score.correct, ms: useSession.getState().activeMs },
+          squad.lastUpdated,
+        );
         // The clock stopped in this same commit: `complete` turned it off, and
         // React runs every effect's cleanup before any effect's setup (React 17+).
         track('round.completed', {

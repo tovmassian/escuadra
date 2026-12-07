@@ -3,7 +3,8 @@ import { useEffect, useState } from 'react';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import type { LanguagePreference } from '@/i18n/resolveLanguage';
-import { migrateBestScores, nextBest, type BestScore } from '@/lib/bestScore';
+import { migrateBestScores, nextBest, type BestScore, type RoundRecord } from '@/lib/bestScore';
+import type { RoundLevel } from '@/lib/questionEngine';
 import { withoutSquad } from '@/lib/reset';
 import { scoreKey } from '@/lib/scoring';
 import { listSquads } from '@/lib/squads';
@@ -17,14 +18,16 @@ import type { ThemePreference } from '@/theme/tokens';
 // `scoreKey` is a scoring scalar defined once in `lib/scoring.ts`, not here.
 export { scoreKey };
 
-interface LastPlayed {
+export interface LastPlayed {
   squadId: string;
-  level: number;
+  /** A level, or `'exam'` when Exam mode was played last (spec 2026-12-07 §1). */
+  level: RoundLevel;
 }
 
 interface ProgressState {
-  /** Key: `${squadId}:${level}`. Each best keeps the squad's `lastUpdated`
-   *  from when it was set, so a later squad update marks it outdated (#180). */
+  /** Key: `${squadId}:${level}` or `${squadId}:exam`. Each best keeps the squad's
+   *  `lastUpdated` from when it was set, so a later squad update marks it
+   *  outdated (#180), and its time (2.1.0). */
   bestScores: Record<string, BestScore>;
   /** Backs Home's Continue button (#181) — the most recent team+level a round
    *  was started for, regardless of how it finished. */
@@ -69,8 +72,13 @@ interface ProgressState {
   /** Skip tips: no screen shows its tips again. Survives `reset()`. */
   tipsSkipped: boolean;
   /** `squadUpdated` is the squad's current `lastUpdated`. */
-  recordScore: (squadId: string, level: number, score: number, squadUpdated: string) => void;
-  setLastPlayed: (squadId: string, level: number) => void;
+  recordScore: (
+    squadId: string,
+    level: RoundLevel,
+    round: RoundRecord,
+    squadUpdated: string,
+  ) => void;
+  setLastPlayed: (squadId: string, level: RoundLevel) => void;
   setThemePreference: (preference: ThemePreference) => void;
   setLanguagePreference: (preference: LanguagePreference) => void;
   setInstallId: (installId: string) => void;
@@ -123,13 +131,13 @@ export const useProgress = create<ProgressState>()(
   persist(
     (set) => ({
       ...INITIAL,
-      recordScore: (squadId, level, score, squadUpdated) =>
+      recordScore: (squadId, level, round, squadUpdated) =>
         set((s) => {
           const key = scoreKey(squadId, level);
           const prev = s.bestScores[key];
           // A first round of 0/10 is still kept: a score the ladder and picker
           // should show as played.
-          const next = nextBest(prev, score, squadUpdated);
+          const next = nextBest(prev, round, squadUpdated);
           return { bestScores: next === prev ? s.bestScores : { ...s.bestScores, [key]: next } };
         }),
       setLastPlayed: (squadId, level) => set({ lastPlayed: { squadId, level } }),

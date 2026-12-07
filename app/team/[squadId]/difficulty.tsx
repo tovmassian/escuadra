@@ -297,7 +297,13 @@ export default function Difficulty() {
         clears={[
           {
             label: t.reset.team.bestScores,
-            value: scores.map((s) => t.reset.team.levelScore(s.level, s.score)).join(' · '),
+            value: scores
+              .map((s) =>
+                s.level === 'exam'
+                  ? t.reset.team.examScore(s.score)
+                  : t.reset.team.levelScore(s.level, s.score),
+              )
+              .join(' · '),
           },
         ]}
         keeps={starred ? t.reset.team.keepsStar : undefined}

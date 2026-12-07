@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { en } from '@/i18n/en';
 import { continueMeta, continueSpoken, homeView, type HomeContinue } from '@/lib/homeView';
+import type { RoundLevel } from '@/lib/questionEngine';
 import type { SquadManifestEntry } from '@/types/squad';
 
 const NOW = '2026-10-01';
@@ -20,7 +21,11 @@ const squads = [entry('esp'), entry('arm'), entry('rma')];
 const base = { hydrated: true, lastPlayed: null, bestScores: {}, starred: [], squads };
 
 /** Continue for Spain, last played at `level`, with these bests. */
-function continueFor(byKey: Record<string, number>, level = 1, date = NOW): HomeContinue {
+function continueFor(
+  byKey: Record<string, number>,
+  level: RoundLevel = 1,
+  date = NOW,
+): HomeContinue {
   const view = homeView({
     ...base,
     lastPlayed: { squadId: 'esp', level },
