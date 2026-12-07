@@ -63,8 +63,8 @@ reaches level 3, and Study is used more than rounds are finished.
   Ødegaard, "vinicius j" Vinícius Júnior. Matches from the name's first word rank first,
   then the rest, each group alphabetical in the app's language.
 - **Position:** the four position chips (`positionCode`, as the levels show them) take the
-  strip's place. The field keeps focus, so the keyboard stays up for the whole exam, and it
-  ignores typing during this part.
+  strip's place. **Open:** whether the keyboard stays up during this part or drops for the
+  chips (§10, proposal 3).
 - **Club or nationality:** the same field and strip. Clubs come from **every club named in
   the bundled data** (about 1,500). Nationalities come from **every nationality in the
   bundled data** (177), shown and matched in the app's language (`nationalityName`).
@@ -269,7 +269,8 @@ Small changes, since this is an experiment:
 - **The progress store test** keeps `INITIAL` and the resets covering the exam key.
 - **Catalog, budget and About-hash tests** move with the new copy (`i18n.md`).
 - **On devices,** an iPhone and an Android phone (`docs/device-testing.md`), since a web
-  build cannot show the keyboard: the keyboard stays up through a whole exam; the strip
+  build cannot show the keyboard: the keyboard through a whole exam, as proposal 3 settles
+  it; the strip
   sits above it on both platforms; Return answers only with one name shown; Don't know;
   VoiceOver and TalkBack read the field and the suggestions; the largest text size; Reduce
   Motion on the reveal; a flawless level round and a flawless exam (the celebration plays
@@ -309,9 +310,9 @@ artboard takes the app's sizes and colours from `theme/tokens.ts` and those scre
 - **Study's position pills:** the board's pill row had collapsed to nothing, so the board
   showed only the cards. It now shows the pills (proposal 10).
 
-**Sealed on 2026-12-07.** The owner approved every proposal below as drawn, and widened
-proposal 11's celebration to the levels' flawless rounds (§4). The canvas draws that too, on
-a level 1 round.
+**Sealed on 2026-12-07,** except proposal 3. The owner approved every other proposal below
+as drawn, and widened proposal 11's celebration to the levels' flawless rounds (§4). The
+canvas draws that too, on a level 1 round.
 
 Sealed on the canvas:
 
@@ -321,9 +322,12 @@ Sealed on the canvas:
    continuous bar, since 23 segments would be too thin to read.
 2. **The chips stay neutral:** a given answer shows as plain text, never green or red,
    until Results.
-3. **The keyboard stays up for the position part.** The field reads "Pick a position
-   below" and the four positions appear as a 2×2 grid. The alternative is to let the
-   keyboard drop for the chips and come back for the club, once per player.
+3. **Open: the keyboard during the position part.** Drawn: it stays up, the field reads
+   "Pick a position below" and ignores typing, and the four positions appear as a 2×2 grid.
+   The alternative is to let the keyboard drop for the chips and come back for the club,
+   once per player. **The owner decides on a local build** before the PR is ready, having
+   used both. So the plan builds the position part so that both behaviours exist behind one
+   switch, then removes the one not chosen.
 4. **Club ranking:** clubs that match rank by how many players in the bundled data play
    there, then A–Z, so "re" gives Real Madrid, Rennes, Real Betis, Real Sociedad, Red Star
    Belgrade. Names and nationalities rank A–Z. This refines §1's ranking for clubs.
