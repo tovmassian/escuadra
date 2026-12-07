@@ -82,7 +82,8 @@ reaches level 3, and Study is used more than rounds are finished.
 Results is where the answers appear:
 
 - The score ("23/27"), the time, and the best. A flawless exam is **a la escuadra**, with
-  the round-over celebration the levels use, and the same rating prompt rule (#57).
+  its own, longer celebration (§9, proposal 11) and the same rating prompt rule (#57),
+  whose wait starts once that celebration is over.
 - **Every player, misses first,** each group by shirt number. A card shows the number, the
   name, position and club or nationality. A missed part shows what was given, or "Don't
   know", beside the right answer. A card shows the player's photo, credited, where Commons
@@ -247,7 +248,8 @@ After this spec is approved, the canvas draws:
 
 - The exam question: number and banner, the field, the strip with names, with clubs, with
   the position chips, no matches, Don't know, and progress.
-- The reveal: the score block, a missed player, a Don't-know player, a right one.
+- The reveal: the score block, a missed player, a Don't-know player, a right one, and the
+  23/23 page.
 - Difficulty's Exam mode row, played and not, and the rungs and focused card with a time.
 - The levels' Results with time and best.
 - Study's filter row with the picker's pills.
@@ -259,8 +261,22 @@ Translations follow from that text.
 a Design canvas private to the owner, drawn on 2026-12-07 from this spec, the 2.0 tokens
 and Spain's squad. The Claude Design connector refused its login that day, so it was drawn
 as an artifact canvas rather than on the 2.0 handoff canvas. Every artboard has a dark and
-light Theme tweak. **Awaiting the owner's review.** The proposals below become sealed
-decisions, or change, once the owner has reviewed it.
+light Theme tweak. The canvas's last row holds four of today's screens from
+`design/screens/` (a question, Difficulty and Results a la escuadra, Study), and every
+artboard takes the app's sizes and colours from `theme/tokens.ts` and those screens.
+
+**The owner's first review (2026-12-07)** asked for four changes, all now on the canvas:
+
+- **The team's bands are vertical.** They come from `bannerBands` on the exam's banner and
+  hero, and on the reveal's cards and circles (`team-identity`). Only a nation's flag
+  image, beside the name on Difficulty, keeps its own orientation.
+- **Difficulty's a la escuadra state:** proposal 12.
+- **The 23/23 page, honoured and animated:** proposal 11.
+- **Study's position pills:** the board's pill row had collapsed to nothing, so the board
+  showed only the cards. It now shows the pills (proposal 10).
+
+**Awaiting the owner's second review.** The proposals below become sealed decisions, or
+change, once the owner has reviewed them.
 
 Proposed on the canvas:
 
@@ -290,8 +306,28 @@ Proposed on the canvas:
    line reads "YOUR BEST · 8/10 · 1:42". The Exam mode row becomes a solid, tappable row
    with the best score and time, or "NOT TAKEN YET", and a chevron.
 9. **Level Results:** TIME and YOUR BEST in a box under the verdict.
-10. **Study:** the picker's 40 pt pills with the count after the label. The last pill runs
-    off the edge.
+10. **Study:** the position filters become the picker's 40 pt pills, the active one in
+    `ctaBg`, with the count after the label. The last pill runs off the edge.
+11. **An exam a la escuadra (23/23)** opens Results with its own celebration, about 2.8 s:
+    - the strip fills, 40 ms a segment;
+    - the strike (`strikeTiming.excellent`) lands on the score's corner;
+    - the squad's shirt numbers rise behind the score as an outlined wall in `success`,
+      drawn like Home's number wall, and settle;
+    - the 23 circles pop in, 40 ms apart, and the actions rise.
+
+    Then:
+    - **Words:** "A LA ESCUADRA", the verdict "Spain · 2026, exam mode. All 23, from the
+      shirt numbers alone.", TIME with a NEW BEST tag, and BEFORE with the old best.
+    - **Actions:** Pick another squad first, then Study this squad and a Retake button.
+    - **Rules it keeps:** a tap skips the celebration, Reduce Motion shows its end frame (the
+      canvas's Motion tweak), and it never plays with a screen reader on.
+
+    It runs longer than a level's 1.2 s, so it needs the owner's OK as a written exception
+    in `design-tokens` and in the tokens.
+
+12. **Difficulty a la escuadra:** a current 10/10 on the last level turns the focused card
+    green, as today. A current 23/23 turns the Exam mode row green the same way: outline,
+    icon, score and "A LA ESCUADRA".
 
 ## Not in this version
 
