@@ -1389,8 +1389,11 @@ export const sizes = {
   ladderFooterFade: 24,
   // A compact rung's level-number column, so every title starts on one line.
   rungNumberColumn: 34,
-  // Exam mode's NOT TAKEN YET on Difficulty: a fixed width, so it wraps to two lines.
-  examNotTaken: 64,
+  // Exam mode's NOT TAKEN YET on Difficulty: a fixed width, so it wraps to two lines
+  // in every language. At 64 the first line of the French, Italian and German
+  // ("PAS ENCORE", "NON ANCORA", "NOCH NICHT", about 66 pt in the 10 pt mono tag)
+  // did not fit and wrapped to three; English still wraps as the board draws it.
+  examNotTaken: 72,
   // Home (#181): Continue's least height, its flag or marker and its play
   // circle; START TRAINING's height; a starred team's flag or marker in its
   // round button; how far the top fade reaches past the wall's top edge, and

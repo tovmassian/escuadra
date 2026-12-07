@@ -152,4 +152,19 @@ describe('Continue after an exam', () => {
       'Continue Spain, Exam mode, Your best, 20 of 27',
     );
   });
+
+  it('reads a last-played exam with no best as the exam, not taken yet', () => {
+    const view = homeView({
+      ...base,
+      lastPlayed: { squadId: 'esp', level: 'exam' },
+    });
+    if (view.kind !== 'returning') throw new Error(view.kind);
+    expect(view.continue.mode).toBe('exam');
+    expect(view.continue.best).toBeUndefined();
+    expect(view.continue.escuadra).toBe(false);
+    expect(continueMeta(view.continue, en)).toBe(en.home.continueExam(undefined, undefined));
+    expect(continueSpoken('Spain', view.continue, en)).toBe(
+      `${en.home.continueTeam('Spain')}, ${en.examMode.title}, ${en.examMode.notTaken}`,
+    );
+  });
 });

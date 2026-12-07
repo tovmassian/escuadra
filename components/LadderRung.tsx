@@ -66,6 +66,9 @@ export function LadderRung({ row, title, onPress }: LadderRungProps) {
       flex: 1,
     },
     score: { alignItems: 'flex-end', gap: spacing.xxs - spacing.hair },
+    // The time beside the score on one baseline, as the board draws it.
+    figures: { flexDirection: 'row', alignItems: 'baseline', gap: spacing.xs + spacing.nudge },
+    time: { ...typography.statMonoSmall, color: colors.textSecondary },
     best: { ...typography.rungScore, color: escuadra ? colors.successText : scoreColor },
     tail: { ...typography.rungScoreTail, color: escuadra ? colors.successText : colors.textMuted },
     tag: { ...typography.soonChip, color: outdated ? colors.textMuted : colors.successText },
@@ -104,23 +107,24 @@ export function LadderRung({ row, title, onPress }: LadderRungProps) {
       </Text>
       {best ? (
         <View style={styles.score}>
-          <Text style={styles.best} maxFontSizeMultiplier={fontScaleCap.display}>
-            {best.correct}
-            <Text style={styles.tail}>/{best.total}</Text>
-          </Text>
+          <View style={styles.figures}>
+            {time !== null && (
+              <Text style={styles.time} maxFontSizeMultiplier={fontScaleCap.display}>
+                {time}
+              </Text>
+            )}
+            <Text style={styles.best} maxFontSizeMultiplier={fontScaleCap.display}>
+              {best.correct}
+              <Text style={styles.tail}>/{best.total}</Text>
+            </Text>
+          </View>
           {outdated ? (
             <View style={styles.outdatedTag}>
               <OutdatedGlyph color={colors.textMuted} size={iconSize.outdated} />
-              <Text style={styles.tag}>
-                {[t.common.outdated, time].filter((part) => part !== null).join(' · ')}
-              </Text>
+              <Text style={styles.tag}>{t.common.outdated}</Text>
             </View>
           ) : (
-            <Text style={styles.tag}>
-              {[escuadra ? A_LA_ESCUADRA : t.ladder.cleared, time]
-                .filter((part) => part !== null)
-                .join(' · ')}
-            </Text>
+            <Text style={styles.tag}>{escuadra ? A_LA_ESCUADRA : t.ladder.cleared}</Text>
           )}
         </View>
       ) : (

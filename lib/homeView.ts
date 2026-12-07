@@ -47,7 +47,6 @@ export function homeView(input: {
   // offer next, so a cleared level 1 points at level 2.
   const rows = ladderRows(squad.id, input.bestScores, squad.lastUpdated);
   const level = focusedLevel(rows);
-  const row = rows.find((r) => r.level === level) ?? { level, status: 'unlocked' as const };
   if (last.level === 'exam') {
     const exam = examRow(squad.id, input.bestScores, squad.lastUpdated);
     return {
@@ -66,6 +65,7 @@ export function homeView(input: {
       starred,
     };
   }
+  const row = rows.find((r) => r.level === level) ?? { level, status: 'unlocked' as const };
   return {
     kind: 'returning',
     continue: {

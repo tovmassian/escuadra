@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { en } from '@/i18n/en';
 import { nextBest, type BestScore } from '@/lib/bestScore';
+import { clockParts } from '@/lib/duration';
 import {
   examRow,
   examStatus,
@@ -430,6 +431,19 @@ describe('the exam row', () => {
     expect(examStatus(row, en)).toEqual({
       text: '23/27 · 4:12',
       spoken: 'Your best, 23 of 27, 4 minutes 12 seconds',
+    });
+  });
+
+  it('reads an outdated best as outdated when spoken, with its score and time as shown', () => {
+    const row = examRow(
+      'spain',
+      { 'spain:exam': { score: 23, squadUpdated: '2026-10-01', ms: 252_000, total: 27 } },
+      NOW,
+    );
+    expect(row.best?.outdated).toBe(true);
+    expect(examStatus(row, en)).toEqual({
+      text: '23/27 · 4:12',
+      spoken: `${en.ladder.bestOutdatedSpoken(23, 27)}, ${en.common.timeSpoken(clockParts(252_000))}`,
     });
   });
 

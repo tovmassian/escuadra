@@ -93,16 +93,24 @@ export function ExamModeRow({ row, onPress }: { row: ExamRow; onPress: () => voi
             )}
             <Text style={styles.score} maxFontSizeMultiplier={fontScaleCap.display}>
               {best.correct}
-              <Text style={styles.tail}>/{best.total}</Text>
+              <Text style={styles.tail} maxFontSizeMultiplier={fontScaleCap.display}>
+                /{best.total}
+              </Text>
             </Text>
           </View>
           {outdated ? (
             <View style={styles.outdatedTag}>
               <OutdatedGlyph color={colors.textMuted} size={iconSize.outdated} />
-              <Text style={styles.outdatedText}>{t.common.outdated}</Text>
+              <Text style={styles.outdatedText} maxFontSizeMultiplier={fontScaleCap.display}>
+                {t.common.outdated}
+              </Text>
             </View>
           ) : (
-            row.escuadra && <Text style={styles.tag}>{A_LA_ESCUADRA}</Text>
+            row.escuadra && (
+              <Text style={styles.tag} maxFontSizeMultiplier={fontScaleCap.display}>
+                {A_LA_ESCUADRA}
+              </Text>
+            )
           )}
         </View>
       ) : (
