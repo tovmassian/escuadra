@@ -56,9 +56,9 @@ Squad data is compiled from Wikipedia and Wikidata and reflects the season shown
 
 ## What's new (both, 500)
 
-Exam mode, and a clock on every round.
+Exam mode, and your time on every round.
 • Exam mode: the whole squad on shirt numbers alone. Type two letters, pick the name and see every answer at the end; "Don't know" skips a player
 • Every round's time on Results, and a best that counts it: the higher score, then the faster time
-• Levels show each best's time too
+• Each best now shows its time beside its score
 • A flawless round gets its a la escuadra celebration
 • Study's position filters show how many players each has
