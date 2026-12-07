@@ -10,6 +10,7 @@
 // own; i18n/__tests__/translations.test.ts checks it. Apostrophes are ’.
 // The player is "tu". A team's name sits before a colon or alone, never after
 // an article ("du Brésil", "des Pays-Bas"): the data gives no gender.
+import type { ClockParts } from '@/lib/duration';
 import type { CalendarDate, Messages } from './en';
 import { A_LA_ESCUADRA, ESCUADRA } from './names';
 
@@ -42,6 +43,11 @@ const MONTHS_LONG = [
   'décembre',
 ];
 
+/** "1 minute", "2 secondes": French takes the singular for 0 and 1. */
+function unit(n: number, one: string, many: string): string {
+  return `${n} ${n <= 1 ? one : many}`;
+}
+
 const PHOTO_CREDITS = 'Crédits photo';
 // Feminine: it is the photo that is cropped.
 const CROPPED = 'recadrée';
@@ -54,6 +60,14 @@ export const fr: Messages = {
     close: 'Fermer',
     scoreSpoken: (correct: number, attempted: number) => `Score : ${correct} sur ${attempted}`,
     outdated: 'Obsolète',
+    timeSpoken: ({ hours, minutes, seconds }: ClockParts) =>
+      [
+        hours > 0 ? unit(hours, 'heure', 'heures') : null,
+        hours > 0 || minutes > 0 ? unit(minutes, 'minute', 'minutes') : null,
+        unit(seconds, 'seconde', 'secondes'),
+      ]
+        .filter((part) => part !== null)
+        .join(' '),
   },
   home: {
     // "Réglages", as iOS names the screen and as this catalog says elsewhere.
@@ -61,6 +75,9 @@ export const fr: Messages = {
     // "Record" for the best score, here, on the ladder pill and in the picker.
     continueMeta: (level: number, best: number | undefined, total: number) =>
       best === undefined ? `NIVEAU ${level}` : `NIVEAU ${level} · RECORD ${best}/${total}`,
+    // "MODE EXAMEN · RECORD 27/27" is 26 chars against 24.
+    continueExam: (best: number | undefined, total: number | undefined) =>
+      best === undefined || total === undefined ? 'EXAMEN' : `EXAMEN · RECORD ${best}/${total}`,
     startTraining: 'S’entraîner',
     headline: 'Retiens chaque numéro.',
     continueTeam: (team: string) => `Continuer : ${team}`,
@@ -74,6 +91,9 @@ export const fr: Messages = {
     kickerLevel: (level: number) => `Comment jouer · Niveau ${level}`,
     spoken: (step: number, count: number) => `Comment jouer, astuce ${step} sur ${count}`,
     spokenLevel: (level: number) => `Comment jouer, niveau ${level}`,
+    // "Comment jouer · Mode examen" is 27 chars against 26.
+    kickerExam: 'Comment jouer · Examen',
+    spokenExam: 'Comment jouer, mode examen',
     next: 'Suivant',
     // "Compris", as the round's "Compris, suivant" says.
     gotIt: 'Compris',
@@ -147,6 +167,10 @@ export const fr: Messages = {
         body: 'Joue le niveau suivant, ou révise d’abord l’effectif.',
       },
     },
+    exam: {
+      heading: 'Écris, puis choisis',
+      body: 'Écris 2 lettres et choisis dans la liste. Les bonnes et les mauvaises réponses arrivent à la fin.',
+    },
   },
   languageSheet: {
     title: 'Langue',
@@ -192,7 +216,47 @@ export const fr: Messages = {
   examMode: {
     title: 'Mode examen',
     line: 'Tout l’effectif, rien qu’avec les numéros de maillot.',
+    // "Pas encore passé": an exam is sat, not played.
+    notTaken: 'Pas encore passé',
     soon: 'Bientôt',
+  },
+  exam: {
+    progressSpoken: (n: number, total: number) => `Joueur ${n} sur ${total}`,
+    placeholder: {
+      name: 'Écris un nom',
+      club: 'Écris un club',
+      nationality: 'Écris une nationalité',
+      position: 'Choisis un poste ci-dessous',
+    },
+    // "Je ne sais pas" is 14 chars against 12.
+    dontKnow: 'Aucune idée',
+    typeTwo: 'Écris 2 lettres',
+    noMatch: {
+      name: (query: string) => `Personne dans l’effectif ne correspond à « ${query} »`,
+      club: (query: string) => `Aucun club ne correspond à « ${query} »`,
+      nationality: (query: string) => `Aucune nationalité ne correspond à « ${query} »`,
+    },
+    noMatchHint: 'Vérifie l’orthographe, ou appuie sur « Aucune idée ».',
+    suggestionsSpoken: (count: number) =>
+      count === 0 ? 'Aucun résultat' : count === 1 ? '1 résultat' : `${count} résultats`,
+    positionsSpoken: 'Postes',
+    leave: 'Quitter l’examen',
+    flawlessVerdict: (team: string, season: string, count: number) =>
+      `${team} · ${season}, mode examen. Les ${count}, rien qu’avec les numéros de maillot.`,
+    // "Exact", as the round says after a right answer.
+    rightCount: (count: number) =>
+      count <= 1 ? `EXACT · ${count} JOUEUR` : `EXACTS · ${count} JOUEURS`,
+    // "ta réponse : " would be 35 chars against 32 with a long club.
+    you: (given: string) => `toi : ${given}`,
+    partSpoken: {
+      right: (slot: string, value: string) => `${slot} : ${value}, exact`,
+      wrong: (slot: string, right: string, given: string) =>
+        `${slot} : ${right}, tu as répondu ${given}`,
+      dontKnow: (slot: string, right: string) =>
+        `${slot} : ${right}, tu as répondu « Aucune idée »`,
+      notAsked: (slot: string, right: string) => `${slot} : ${right}, non demandé`,
+    },
+    retake: 'Repasser l’examen',
   },
   reset: {
     // Verbs, as the headings of the two lists: what the action does.
@@ -205,6 +269,7 @@ export const fr: Messages = {
       bestScores: 'Records',
       // N for Niveau.
       levelScore: (level: number, score: number) => `N${level} ${score}`,
+      examScore: (score: number) => `Examen ${score}`,
       keepsStar: 'Ton étoile : l’équipe reste dans « Tes équipes ».',
       confirm: 'Recommencer',
     },
@@ -358,6 +423,20 @@ export const fr: Messages = {
     nothingMissed: (count: number) => `TOUS LES ${count} · SANS FAUTE`,
     roundSpoken: (right: number, total: number) =>
       `Partie : ${right} ${right <= 1 ? 'bonne réponse' : 'bonnes réponses'} sur ${total}`,
+    time: 'Temps',
+    yourBest: 'Ton record',
+    before: 'Avant',
+    // "Nouveau record" is 14 chars against 12.
+    newBest: 'Record battu',
+    timeSpoken: (time: string) => `Temps : ${time}`,
+    bestSpoken: (correct: number, total: number, time: string | null) =>
+      time === null
+        ? `Ton record : ${correct} sur ${total}`
+        : `Ton record : ${correct} sur ${total}, en ${time}`,
+    beforeSpoken: (correct: number, total: number, time: string | null) =>
+      time === null
+        ? `Avant : ${correct} sur ${total}`
+        : `Avant : ${correct} sur ${total}, en ${time}`,
   },
   share: {
     title: 'Partager ta partie',
@@ -529,7 +608,7 @@ export const fr: Messages = {
           paragraphs: [
             `${ESCUADRA} envoie des statistiques d’utilisation anonymes à TelemetryDeck, un service de mesure d’audience, sauf si tu désactives « ${USAGE_STATISTICS} » sur l’écran « Réglages » de l’application. Chacune contient une forme hachée d’un identifiant aléatoire créé pour ces statistiques (distinct de celui qu’utilise la vérification des mises à jour de l’application), un code de session aléatoire, le moment où la statistique a été créée, la version de l’application et la mise à jour qu’elle exécute (et, sous iOS, le numéro de build de l’application), le système de ton téléphone (iOS ou Android) et sa version principale, ainsi que la langue de l’application. Le code de session est renouvelé chaque fois que l’application démarre ou revient après cinq minutes ou plus en arrière-plan, et quand tu réactives « ${USAGE_STATISTICS} ». Comme tout service en ligne, TelemetryDeck reçoit aussi l’adresse IP de ton appareil et les détails techniques habituels de chaque requête, qui, sous iOS, comprennent le numéro de build de l’application et la version complète du système de ton appareil. Ce que TelemetryDeck reçoit est soumis à sa propre politique de confidentialité. L’identifiant des statistiques et le code de session sont aléatoires, ne sont pas dérivés de ton appareil et ne sont liés ni à toi ni à tes comptes. Ni ${ESCUADRA} ni le développeur ne partagent l’identifiant, le code de session ou les statistiques avec qui que ce soit d’autre.`,
             `Sans connexion, les statistiques restent en attente sur ton appareil et sont envoyées dès qu’une connexion est disponible. Seules les 500 plus récentes sont conservées, et celles qui datent de plus de 30 jours sont supprimées sans avoir été envoyées. Désactiver « ${USAGE_STATISTICS} » supprime celles qui sont en attente, et aucune n’est créée tant que ce réglage est désactivé. La statistique liée à « Réinitialiser ${ESCUADRA} » est envoyée immédiatement, avant la réinitialisation, et elle est donc perdue sans connexion.`,
-            `Ces statistiques sont les suivantes : une session a commencé ; l’application a démarré, avec l’indication que sa langue suit celle de ton téléphone ou a été choisie dans l’application, ton réglage d’apparence, si les vibrations sont activées, si ton téléphone est réglé pour réduire les animations, la taille approximative du texte sur ton écran, et le nombre approximatif d’équipes que tu as marquées d’une étoile et celui des équipes que tu as jouées ; l’écran d’une équipe a été ouvert, avec l’équipe, son type (club ou sélection), si tu venais de « Continuer », de « Tes équipes » ou de la liste des équipes, et si tu avais fait une recherche ; une partie a commencé, avec l’équipe, son type (club ou sélection), le niveau de difficulté, et si elle a été lancée depuis l’écran de l’équipe ou, après une partie, depuis « Rejouer la partie », « Jouer le niveau 2 » ou « Jouer le niveau 3 » ; une partie s’est terminée, avec l’équipe, son type (club ou sélection), le niveau, le score, l’indication qu’elle a été ou non ${A_LA_ESCUADRA}, ton record pour cette équipe et ce niveau avant cette partie, le nombre de questions ratées sur le nom, sur le poste et sur le club ou la nationalité, et sa durée approximative ; une partie a été quittée avant la fin, avec l’équipe, son type (club ou sélection), le niveau, la question atteinte, le score jusque-là et sa durée approximative ; l’écran Effectif a été ouvert, avec l’équipe, son type (club ou sélection), l’endroit d’où tu l’as ouvert et s’il affiche des cartes ou une liste ; « Cacher noms » a été activé, avec l’équipe et son type (club ou sélection) ; les astuces « Comment jouer » d’un écran ont été fermées, avec l’écran concerné et si tu les as passées ; tu as appuyé pour passer l’animation d’ouverture ; un résultat a été transmis au menu de partage de ton téléphone, avec l’équipe, son type (club ou sélection), le niveau, le score et le format (image ou texte) ; une recherche dans la liste des équipes n’a rien donné, avec l’indication qu’elle portait sur les clubs ou sur les sélections ; et des records ont été effacés, avec l’indication qu’il s’agissait d’une seule équipe (et laquelle), de tous les records ou de tout. Elles ne désignent une équipe que par le code que l’application lui attribue, et ne contiennent jamais de noms de joueurs, ni tes réponses, ni rien de ce que tu saisis.`,
+            `Ces statistiques sont les suivantes : une session a commencé ; l’application a démarré, avec l’indication que sa langue suit celle de ton téléphone ou a été choisie dans l’application, ton réglage d’apparence, si les vibrations sont activées, si ton téléphone est réglé pour réduire les animations, la taille approximative du texte sur ton écran, et le nombre approximatif d’équipes que tu as marquées d’une étoile et celui des équipes que tu as jouées ; l’écran d’une équipe a été ouvert, avec l’équipe, son type (club ou sélection), si tu venais de « Continuer », de « Tes équipes » ou de la liste des équipes, et si tu avais fait une recherche ; une partie a commencé, avec l’équipe, son type (club ou sélection), le niveau de difficulté ou le mode examen, et si elle a été lancée depuis l’écran de l’équipe ou, après une partie, depuis « Rejouer la partie », « Repasser l’examen », « Jouer le niveau 2 » ou « Jouer le niveau 3 » ; une partie s’est terminée, avec l’équipe, son type (club ou sélection), le niveau, le score, l’indication qu’elle a été ou non ${A_LA_ESCUADRA}, ton record pour cette équipe et ce niveau avant cette partie, le nombre de questions ratées sur le nom, sur le poste et sur le club ou la nationalité, sa durée approximative et, pour un examen, le nombre de joueurs interrogés et le nombre de fois où tu as répondu « Aucune idée » ; une partie a été quittée avant la fin, avec l’équipe, son type (club ou sélection), le niveau, la question atteinte, le score jusque-là, sa durée approximative et, pour un examen, le nombre de joueurs interrogés ; l’écran Effectif a été ouvert, avec l’équipe, son type (club ou sélection), l’endroit d’où tu l’as ouvert et s’il affiche des cartes ou une liste ; « Cacher noms » a été activé, avec l’équipe et son type (club ou sélection) ; les astuces « Comment jouer » d’un écran ont été fermées, avec l’écran concerné et si tu les as passées ; tu as appuyé pour passer l’animation d’ouverture ; un résultat a été transmis au menu de partage de ton téléphone, avec l’équipe, son type (club ou sélection), le niveau, le score et le format (image ou texte) ; une recherche dans la liste des équipes n’a rien donné, avec l’indication qu’elle portait sur les clubs ou sur les sélections ; et des records ont été effacés, avec l’indication qu’il s’agissait d’une seule équipe (et laquelle), de tous les records ou de tout. Elles ne désignent une équipe que par le code que l’application lui attribue, et ne contiennent jamais de noms de joueurs, ni tes réponses, ni rien de ce que tu saisis.`,
           ],
         },
         {
@@ -541,8 +620,8 @@ export const fr: Messages = {
         {
           heading: 'Ce qui est enregistré sur ton appareil',
           paragraphs: [
-            `${ESCUADRA} enregistre douze éléments en local, sur ton appareil : ton record pour chaque équipe et chaque niveau de difficulté, dont l’application déduit les niveaux que tu as validés ; la dernière équipe et le dernier niveau joués ; les équipes que tu as marquées d’une étoile ; ta préférence d’apparence (Système, Clair ou Sombre) ; ton choix de langue ; si les vibrations sont activées ; si l’écran Effectif affiche des cartes ou une liste ; quels écrans t’ont déjà montré leurs astuces « Comment jouer », et si tu les as passées ; quelle version de l’application a demandé en dernier à ton téléphone d’afficher une invitation à l’évaluer ; les statistiques d’utilisation en attente d’envoi ; ton choix concernant les statistiques d’utilisation ; et l’identifiant aléatoire qu’utilisent ces statistiques. La vérification des mises à jour de l’application conserve aussi son propre identifiant aléatoire sur ton appareil.`,
-            `Ces données se trouvent dans l’espace de stockage privé propre à l’application. Sur ces douze éléments, ${ESCUADRA} elle-même en envoie certains hors de ton appareil, et seulement tant que les statistiques d’utilisation sont activées : l’identifiant, sous forme hachée, avec chaque statistique ; ta langue avec chaque statistique ; tes choix d’apparence et de vibrations au démarrage de l’application ; ton choix de vue Effectif quand tu ouvres l’écran Effectif ; l’équipe et le niveau de chaque partie que tu joues, et ton record pour cette équipe et ce niveau quand tu la termines ; les écrans dont tu as fermé les astuces « Comment jouer », et si tu les as passées ; le nombre approximatif d’équipes que tu as marquées d’une étoile et celui des équipes que tu as jouées ; et les statistiques en attente d’envoi. Supprimer l’application efface toutes ces données de ton appareil, ainsi que les éventuelles photos en cache. Tu peux aussi les effacer : les records d’une équipe depuis l’écran de cette équipe ou, dans « Réglages », sous « Tes données », tous tes records ou, avec « Réinitialiser ${ESCUADRA} », tout ce qui est listé ci-dessus et les éventuelles photos en cache, sauf ton choix concernant les statistiques d’utilisation, la version de l’application qui a demandé en dernier à ton téléphone d’afficher une invitation à l’évaluer et l’identifiant de la vérification des mises à jour de l’application. « Réinitialiser ${ESCUADRA} » donne aux statistiques d’utilisation un nouvel identifiant aléatoire. ${ESCUADRA} n’effectue aucune sauvegarde ni synchronisation de son côté, mais les sauvegardes de ton appareil (sous iOS, dans iCloud ou sur un ordinateur ; sous Android, chez Google) peuvent inclure ces données. Le développeur n’a pas accès à cet espace de stockage.`,
+            `${ESCUADRA} enregistre douze éléments en local, sur ton appareil : ton record, et son temps, pour chaque équipe, chaque niveau de difficulté et le mode examen, dont l’application déduit les niveaux que tu as validés ; la dernière équipe et le dernier niveau ou mode examen joués ; les équipes que tu as marquées d’une étoile ; ta préférence d’apparence (Système, Clair ou Sombre) ; ton choix de langue ; si les vibrations sont activées ; si l’écran Effectif affiche des cartes ou une liste ; quels écrans t’ont déjà montré leurs astuces « Comment jouer », et si tu les as passées ; quelle version de l’application a demandé en dernier à ton téléphone d’afficher une invitation à l’évaluer ; les statistiques d’utilisation en attente d’envoi ; ton choix concernant les statistiques d’utilisation ; et l’identifiant aléatoire qu’utilisent ces statistiques. La vérification des mises à jour de l’application conserve aussi son propre identifiant aléatoire sur ton appareil.`,
+            `Ces données se trouvent dans l’espace de stockage privé propre à l’application. Sur ces douze éléments, ${ESCUADRA} elle-même en envoie certains hors de ton appareil, et seulement tant que les statistiques d’utilisation sont activées : l’identifiant, sous forme hachée, avec chaque statistique ; ta langue avec chaque statistique ; tes choix d’apparence et de vibrations au démarrage de l’application ; ton choix de vue Effectif quand tu ouvres l’écran Effectif ; l’équipe et le niveau ou le mode examen de chaque partie que tu joues, et ton record correspondant quand tu la termines ; les écrans dont tu as fermé les astuces « Comment jouer », et si tu les as passées ; le nombre approximatif d’équipes que tu as marquées d’une étoile et celui des équipes que tu as jouées ; et les statistiques en attente d’envoi. Supprimer l’application efface toutes ces données de ton appareil, ainsi que les éventuelles photos en cache. Tu peux aussi les effacer : les records d’une équipe depuis l’écran de cette équipe ou, dans « Réglages », sous « Tes données », tous tes records ou, avec « Réinitialiser ${ESCUADRA} », tout ce qui est listé ci-dessus et les éventuelles photos en cache, sauf ton choix concernant les statistiques d’utilisation, la version de l’application qui a demandé en dernier à ton téléphone d’afficher une invitation à l’évaluer et l’identifiant de la vérification des mises à jour de l’application. « Réinitialiser ${ESCUADRA} » donne aux statistiques d’utilisation un nouvel identifiant aléatoire. ${ESCUADRA} n’effectue aucune sauvegarde ni synchronisation de son côté, mais les sauvegardes de ton appareil (sous iOS, dans iCloud ou sur un ordinateur ; sous Android, chez Google) peuvent inclure ces données. Le développeur n’a pas accès à cet espace de stockage.`,
           ],
         },
         {
@@ -564,6 +643,7 @@ export const fr: Messages = {
       updated: (date: string) => `Dernière mise à jour : ${date}`,
       appliesTo: (version: string) =>
         `Cette politique s’applique à ${ESCUADRA} ${version} et aux versions ultérieures.`,
+      appliesToOnly: (version: string) => `Cette politique s’applique à ${ESCUADRA} ${version}.`,
       earlierVersions: 'Politique de confidentialité des versions antérieures',
       home: `Page d’accueil d’${ESCUADRA}`,
       languages: 'Langue',

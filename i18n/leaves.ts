@@ -20,6 +20,7 @@ const PLACEHOLDERS = ['{1}', '{2}', '{3}', '{4}', '{5}'];
 const SAMPLE_ARGS: Readonly<Record<string, readonly unknown[]>> = {
   'formats.date': [{ day: 21, month: 8, year: 2026 }],
   'formats.longDate': [{ day: 21, month: 8, year: 2026 }],
+  'common.timeSpoken': [{ hours: 1, minutes: 2, seconds: 7 }],
 };
 
 export function catalogLeaves(messages: Messages): Leaf[] {

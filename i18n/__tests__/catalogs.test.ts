@@ -112,7 +112,7 @@ it('pins the English About the translations were made from', () => {
     .filter((leaf) => leaf.path.startsWith('about.'))
     .map((leaf) => `${leaf.path}\t${leaf.text}`)
     .join('\n');
-  expect(createHash('sha256').update(text).digest('hex').slice(0, 16)).toBe('c1cad237e2bf27a1');
+  expect(createHash('sha256').update(text).digest('hex').slice(0, 16)).toBe('dfa35b27c33caf2e');
 });
 
 describe.each(SUPPORTED_LANGUAGES)('the %s catalog', (language) => {
@@ -144,7 +144,9 @@ describe.each(SUPPORTED_LANGUAGES)('the %s catalog', (language) => {
   // name must reach the screen exactly as given.
   it('prints every value it is given unchanged', () => {
     const wrong = leaves.filter((leaf) => {
-      if (!leaf.call || leaf.path === 'formats.date' || leaf.path === 'formats.longDate') {
+      // These take a date or a time, not values to write into the text.
+      const takesObject = ['formats.date', 'formats.longDate', 'common.timeSpoken'];
+      if (!leaf.call || takesObject.includes(leaf.path)) {
         return false;
       }
       const values = Array.from({ length: leaf.arity }, (_, i) => `Qx${i}`);

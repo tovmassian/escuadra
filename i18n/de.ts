@@ -2,6 +2,7 @@
 // same parameters. Drafted by Claude; a native speaker reviews it before it
 // merges (#145).
 // Escuadra and a la escuadra come from ./names and are never translated.
+import type { ClockParts } from '@/lib/duration';
 import type { CalendarDate, Messages } from './en';
 import { A_LA_ESCUADRA, ESCUADRA } from './names';
 
@@ -34,6 +35,11 @@ const MONTHS_LONG = [
   'Dezember',
 ];
 
+/** "1 Minute", "2 Sekunden". */
+function unit(n: number, one: string, many: string): string {
+  return `${n} ${n === 1 ? one : many}`;
+}
+
 const PHOTO_CREDITS = 'Bildnachweise';
 const CROPPED = 'zugeschnitten';
 const USAGE_STATISTICS = 'Nutzungsstatistiken';
@@ -47,12 +53,23 @@ export const de: Messages = {
     close: 'Schließen',
     scoreSpoken: (correct: number, attempted: number) => `Ergebnis: ${correct} von ${attempted}`,
     outdated: 'Veraltet',
+    timeSpoken: ({ hours, minutes, seconds }: ClockParts) =>
+      [
+        hours > 0 ? unit(hours, 'Stunde', 'Stunden') : null,
+        hours > 0 || minutes > 0 ? unit(minutes, 'Minute', 'Minuten') : null,
+        unit(seconds, 'Sekunde', 'Sekunden'),
+      ]
+        .filter((part) => part !== null)
+        .join(' '),
   },
   home: {
     settings: 'Einstellungen',
     // "Rekord" for the best score, here, on the ladder pill and in the picker.
     continueMeta: (level: number, best: number | undefined, total: number) =>
       best === undefined ? `LEVEL ${level}` : `LEVEL ${level} · REKORD ${best}/${total}`,
+    // "PRÜFUNGSMODUS · REKORD 27/27" is 28 chars against 24.
+    continueExam: (best: number | undefined, total: number | undefined) =>
+      best === undefined || total === undefined ? 'PRÜFUNG' : `PRÜFUNG · REKORD ${best}/${total}`,
     startTraining: 'Training starten',
     headline: 'Kenne jede Nummer.',
     continueTeam: (team: string) => `Weiter: ${team}`,
@@ -66,6 +83,9 @@ export const de: Messages = {
     kickerLevel: (level: number) => `Spielanleitung · Level ${level}`,
     spoken: (step: number, count: number) => `Spielanleitung, Tipp ${step} von ${count}`,
     spokenLevel: (level: number) => `Spielanleitung, Level ${level}`,
+    // "Spielanleitung · Prüfungsmodus" is 30 chars against 26.
+    kickerExam: 'Spielanleitung · Prüfung',
+    spokenExam: 'Spielanleitung, Prüfungsmodus',
     next: 'Weiter',
     gotIt: 'Alles klar',
     // "Tipps überspringen" is 18 chars against 14; Weiter already moves one tip on.
@@ -138,6 +158,10 @@ export const de: Messages = {
         body: 'Spiel das nächste Level oder lerne erst den Kader.',
       },
     },
+    exam: {
+      heading: 'Eingeben, dann wählen',
+      body: 'Gib 2 Buchstaben ein und wähle aus der Liste. Richtig und falsch siehst du am Ende.',
+    },
   },
   languageSheet: {
     title: 'Sprache',
@@ -180,7 +204,43 @@ export const de: Messages = {
   examMode: {
     title: 'Prüfungsmodus',
     line: 'Der ganze Kader, nur anhand der Rückennummern.',
+    // "Abgelegt": an exam is sat ("eine Prüfung ablegen"), not played.
+    notTaken: 'Noch nicht abgelegt',
     soon: 'Bald',
+  },
+  exam: {
+    progressSpoken: (n: number, total: number) => `Spieler ${n} von ${total}`,
+    placeholder: {
+      name: 'Name eingeben',
+      club: 'Verein eingeben',
+      nationality: 'Nationalität eingeben',
+      position: 'Position unten wählen',
+    },
+    dontKnow: 'Weiß nicht',
+    typeTwo: '2 Buchstaben eingeben',
+    noMatch: {
+      name: (query: string) => `Niemand im Kader passt zu „${query}“`,
+      club: (query: string) => `Kein Verein passt zu „${query}“`,
+      nationality: (query: string) => `Keine Nationalität passt zu „${query}“`,
+    },
+    noMatchHint: 'Prüfe die Schreibweise oder tippe auf „Weiß nicht“.',
+    suggestionsSpoken: (count: number) =>
+      count === 0 ? 'Keine Treffer' : count === 1 ? '1 Treffer' : `${count} Treffer`,
+    positionsSpoken: 'Positionen',
+    leave: 'Prüfung verlassen',
+    flawlessVerdict: (team: string, season: string, count: number) =>
+      `${team} · ${season}, Prüfungsmodus. Alle ${count}, allein anhand der Rückennummern.`,
+    // "Treffer", as the round says after a right answer.
+    rightCount: (count: number) => `TREFFER · ${count} SPIELER`,
+    you: (given: string) => `du: ${given}`,
+    partSpoken: {
+      right: (slot: string, value: string) => `${slot}: ${value}, richtig`,
+      wrong: (slot: string, right: string, given: string) =>
+        `${slot}: ${right}, du hast ${given} gesagt`,
+      dontKnow: (slot: string, right: string) => `${slot}: ${right}, du hast „Weiß nicht“ gesagt`,
+      notAsked: (slot: string, right: string) => `${slot}: ${right}, nicht gefragt`,
+    },
+    retake: 'Prüfung wiederholen',
   },
   reset: {
     // Verbs, as the headings of the two lists: what the action does.
@@ -193,6 +253,7 @@ export const de: Messages = {
       bestScores: 'Rekorde',
       // L for Level, as "L2" on a locked rung says.
       levelScore: (level: number, score: number) => `L${level} ${score}`,
+      examScore: (score: number) => `Prüfung ${score}`,
       keepsStar: 'Dein Stern, damit das Team in „Deine Teams“ bleibt.',
       confirm: 'Von vorn beginnen',
     },
@@ -325,6 +386,19 @@ export const de: Messages = {
     swipeForAll: 'Wisch für mehr',
     nothingMissed: (count: number) => `ALLE ${count} · KEIN FEHLER`,
     roundSpoken: (right: number, total: number) => `Runde: ${right} von ${total} richtig`,
+    time: 'Zeit',
+    yourBest: 'Dein Rekord',
+    before: 'Vorher',
+    newBest: 'Neuer Rekord',
+    timeSpoken: (time: string) => `Zeit: ${time}`,
+    bestSpoken: (correct: number, total: number, time: string | null) =>
+      time === null
+        ? `Dein Rekord: ${correct} von ${total}`
+        : `Dein Rekord: ${correct} von ${total}, in ${time}`,
+    beforeSpoken: (correct: number, total: number, time: string | null) =>
+      time === null
+        ? `Vorher: ${correct} von ${total}`
+        : `Vorher: ${correct} von ${total}, in ${time}`,
   },
   share: {
     title: 'Runde teilen',
@@ -491,7 +565,7 @@ export const de: Messages = {
           paragraphs: [
             `${ESCUADRA} sendet anonyme Nutzungsstatistiken an TelemetryDeck, einen Analysedienst, es sei denn, du schaltest „${USAGE_STATISTICS}“ in der App unter „Einstellungen“ aus. Jede davon enthält eine gehashte Form einer zufälligen Kennung, die für diese Statistiken erstellt wurde (getrennt von der Kennung, die die Update-Prüfung der App verwendet), einen zufälligen Sitzungscode, den Zeitpunkt, zu dem die Statistik erstellt wurde, die Version der App und das Update, mit dem sie läuft (und unter iOS ihre Build-Nummer), die Angabe, ob auf deinem Smartphone iOS oder Android läuft, und die Hauptversion seines Systems sowie die Sprache der App. Der Sitzungscode wird jedes Mal neu erstellt, wenn die App startet oder nach mindestens fünf Minuten im Hintergrund wieder geöffnet wird, und wenn du „${USAGE_STATISTICS}“ wieder einschaltest. Wie jeder Onlinedienst erhält TelemetryDeck außerdem die IP-Adresse deines Geräts und die üblichen technischen Details jeder Anfrage, zu denen unter iOS die Build-Nummer der App und die vollständige Systemversion deines Geräts gehören. Für das, was TelemetryDeck erhält, gilt die Datenschutzerklärung von TelemetryDeck. Die Kennung der Statistiken und der Sitzungscode sind zufällig, nicht von deinem Gerät abgeleitet und weder mit dir noch mit deinen Konten verknüpft. Weder ${ESCUADRA} noch der Entwickler gibt sie oder die Statistiken an Dritte weiter.`,
             `Ohne Verbindung warten die Statistiken auf deinem Gerät und werden gesendet, sobald eine Verbindung besteht. Nur die neuesten 500 werden aufbewahrt, und alle, die älter als 30 Tage sind, werden gelöscht, ohne gesendet zu werden. Wenn du „${USAGE_STATISTICS}“ ausschaltest, werden die wartenden Statistiken gelöscht, und solange die Einstellung ausgeschaltet ist, werden keine erstellt. Die Statistik zu „${ESCUADRA} zurücksetzen“ wird sofort gesendet, noch vor dem Zurücksetzen, sodass sie ohne Verbindung verloren geht.`,
-            `Gesendet werden diese Statistiken: eine Sitzung wurde gestartet; die App wurde gestartet, mit den Angaben, ob ihre Sprache der deines Smartphones folgt oder in der App gewählt wurde, welche Darstellung du eingestellt hast, ob die Vibration eingeschaltet ist, ob dein Smartphone auf reduzierte Bewegung eingestellt ist, wie groß deine Schrift ungefähr ist und, jeweils ungefähr, wie viele Teams du mit einem Stern markiert und wie viele du gespielt hast; der Bildschirm eines Teams wurde geöffnet, mit dem Team und den Angaben, ob es ein Verein oder ein Nationalteam ist, ob du über „Weiter“, „Deine Teams“ oder die Teamliste dorthin gekommen bist und ob du zuvor gesucht hattest; eine Runde wurde gestartet, mit dem Team, der Angabe, ob es ein Verein oder ein Nationalteam ist, dem Level und der Angabe, ob sie vom Bildschirm des Teams aus gestartet wurde oder, nach einer Runde, mit „Runde wiederholen“, „Level 2 spielen“ oder „Level 3 spielen“; eine Runde wurde beendet, mit dem Team, der Angabe, ob es ein Verein oder ein Nationalteam ist, dem Level, der Punktzahl, der Angabe, ob sie ${A_LA_ESCUADRA} war, deinem Rekord für dieses Team und Level vor dieser Runde, der Angabe, wie viele Fragen beim Namen, bei der Position und beim Verein oder bei der Nationalität falsch beantwortet wurden, und der ungefähren Dauer der Runde; eine Runde wurde vor ihrem Ende abgebrochen, mit dem Team, der Angabe, ob es ein Verein oder ein Nationalteam ist, dem Level, der erreichten Frage, der bisherigen Punktzahl und der ungefähren Dauer der Runde; die Kaderansicht wurde geöffnet, mit dem Team und den Angaben, ob es ein Verein oder ein Nationalteam ist, von wo aus du sie geöffnet hast und ob sie Karten oder eine Liste zeigt; „Ohne Namen“ wurde eingeschaltet, mit dem Team und der Angabe, ob es ein Verein oder ein Nationalteam ist; die Tipps der Spielanleitung eines Bildschirms wurden geschlossen, mit den Angaben, welcher Bildschirm es war und ob du sie übersprungen hast; die Startanimation wurde durch Tippen übersprungen; ein Ergebnis wurde an das Teilen-Menü deines Smartphones übergeben, mit dem Team, der Angabe, ob es ein Verein oder ein Nationalteam ist, dem Level, der Punktzahl und der Angabe, ob das Ergebnis als Bild oder als Text übergeben wurde; eine Suche in der Teamliste ergab keine Ergebnisse, mit der Angabe, ob unter Vereinen oder unter Nationen gesucht wurde; und Rekorde wurden zurückgesetzt, mit der Angabe, ob ein Team (und welches), alle Rekorde oder alles zurückgesetzt wurde. Sie bezeichnen ein Team nur mit dem Code, den die App selbst dafür verwendet, und enthalten nie Spielernamen, deine Antworten oder etwas, das du eingibst.`,
+            `Gesendet werden diese Statistiken: eine Sitzung wurde gestartet; die App wurde gestartet, mit den Angaben, ob ihre Sprache der deines Smartphones folgt oder in der App gewählt wurde, welche Darstellung du eingestellt hast, ob die Vibration eingeschaltet ist, ob dein Smartphone auf reduzierte Bewegung eingestellt ist, wie groß deine Schrift ungefähr ist und, jeweils ungefähr, wie viele Teams du mit einem Stern markiert und wie viele du gespielt hast; der Bildschirm eines Teams wurde geöffnet, mit dem Team und den Angaben, ob es ein Verein oder ein Nationalteam ist, ob du über „Weiter“, „Deine Teams“ oder die Teamliste dorthin gekommen bist und ob du zuvor gesucht hattest; eine Runde wurde gestartet, mit dem Team, der Angabe, ob es ein Verein oder ein Nationalteam ist, dem Level oder dem Prüfungsmodus und der Angabe, ob sie vom Bildschirm des Teams aus gestartet wurde oder, nach einer Runde, mit „Runde wiederholen“, „Prüfung wiederholen“, „Level 2 spielen“ oder „Level 3 spielen“; eine Runde wurde beendet, mit dem Team, der Angabe, ob es ein Verein oder ein Nationalteam ist, dem Level, der Punktzahl, der Angabe, ob sie ${A_LA_ESCUADRA} war, deinem Rekord für dieses Team und Level vor dieser Runde, der Angabe, wie viele Fragen beim Namen, bei der Position und beim Verein oder bei der Nationalität falsch beantwortet wurden, der ungefähren Dauer der Runde und, bei einer Prüfung, der Angabe, wie viele Spieler gefragt wurden und wie oft du „Weiß nicht“ geantwortet hast; eine Runde wurde vor ihrem Ende abgebrochen, mit dem Team, der Angabe, ob es ein Verein oder ein Nationalteam ist, dem Level, der erreichten Frage, der bisherigen Punktzahl, der ungefähren Dauer der Runde und, bei einer Prüfung, der Angabe, wie viele Spieler gefragt werden; die Kaderansicht wurde geöffnet, mit dem Team und den Angaben, ob es ein Verein oder ein Nationalteam ist, von wo aus du sie geöffnet hast und ob sie Karten oder eine Liste zeigt; „Ohne Namen“ wurde eingeschaltet, mit dem Team und der Angabe, ob es ein Verein oder ein Nationalteam ist; die Tipps der Spielanleitung eines Bildschirms wurden geschlossen, mit den Angaben, welcher Bildschirm es war und ob du sie übersprungen hast; die Startanimation wurde durch Tippen übersprungen; ein Ergebnis wurde an das Teilen-Menü deines Smartphones übergeben, mit dem Team, der Angabe, ob es ein Verein oder ein Nationalteam ist, dem Level, der Punktzahl und der Angabe, ob das Ergebnis als Bild oder als Text übergeben wurde; eine Suche in der Teamliste ergab keine Ergebnisse, mit der Angabe, ob unter Vereinen oder unter Nationen gesucht wurde; und Rekorde wurden zurückgesetzt, mit der Angabe, ob ein Team (und welches), alle Rekorde oder alles zurückgesetzt wurde. Sie bezeichnen ein Team nur mit dem Code, den die App selbst dafür verwendet, und enthalten nie Spielernamen, deine Antworten oder etwas, das du eingibst.`,
           ],
         },
         {
@@ -503,8 +577,8 @@ export const de: Messages = {
         {
           heading: 'Was auf deinem Gerät gespeichert wird',
           paragraphs: [
-            `${ESCUADRA} speichert zwölf Dinge lokal auf deinem Gerät: deinen Rekord für jedes Team und jedes Level, anhand dessen die App ermittelt, welche Level du abgeschlossen hast; das letzte Team und Level, das du gespielt hast; die Teams, die du mit einem Stern markiert hast; deine Einstellung für die Darstellung („System“, „Hell“ oder „Dunkel“); deine Sprachwahl; ob die Vibration eingeschaltet ist; ob die Kaderansicht Karten oder eine Liste zeigt; welche Bildschirme dir ihre Tipps der Spielanleitung schon gezeigt haben und ob du sie übersprungen hast; welche Version der App zuletzt dein Smartphone gebeten hat, eine Bewertungsanfrage anzuzeigen; Nutzungsstatistiken, die darauf warten, gesendet zu werden; deine Entscheidung zu den Nutzungsstatistiken; und die zufällige Kennung, die diese Statistiken verwenden. Die Update-Prüfung der App speichert außerdem eine eigene zufällige Kennung auf deinem Gerät.`,
-            `Diese Daten liegen im eigenen, privaten Speicher der App. Von diesen zwölf Dingen sendet ${ESCUADRA} selbst einige von deinem Gerät aus, und nur, solange die Nutzungsstatistiken eingeschaltet sind: die Kennung, in gehashter Form, mit jeder Statistik; deine Sprache mit jeder Statistik; deine Einstellungen für Darstellung und Vibration, wenn die App startet; deine Wahl zwischen Karten und Liste, wenn du die Kaderansicht öffnest; das Team und das Level jeder Runde, die du spielst, und deinen Rekord für dieses Team und Level, wenn du sie beendest; auf welchen Bildschirmen du die Tipps der Spielanleitung geschlossen hast und ob du sie übersprungen hast; jeweils ungefähr, wie viele Teams du mit einem Stern markiert und wie viele du gespielt hast; und die Statistiken, die darauf warten, gesendet zu werden. Wenn du die App löschst, werden all diese Daten von deinem Gerät gelöscht, ebenso alle zwischengespeicherten Fotos. Du kannst diese Daten auch selbst löschen: die Rekorde eines Teams auf dem Bildschirm dieses Teams oder, in den Einstellungen unter „Deine Daten“, alle deine Rekorde oder, mit „${ESCUADRA} zurücksetzen“, alles oben Aufgeführte und alle zwischengespeicherten Fotos, außer deiner Entscheidung zu den Nutzungsstatistiken, der App-Version, die zuletzt dein Smartphone gebeten hat, eine Bewertungsanfrage anzuzeigen, und der Kennung der Update-Prüfung der App. „${ESCUADRA} zurücksetzen“ gibt den Nutzungsstatistiken eine neue zufällige Kennung. ${ESCUADRA} hat kein eigenes Backup und keine eigene Synchronisierung, aber die Backups deines Geräts (unter iOS in iCloud oder auf einem Computer; unter Android bei Google) können diese Daten enthalten. Der Entwickler hat keinen Zugriff auf diesen Speicher.`,
+            `${ESCUADRA} speichert zwölf Dinge lokal auf deinem Gerät: deinen Rekord samt Zeit für jedes Team, jedes Level und den Prüfungsmodus, anhand dessen die App ermittelt, welche Level du abgeschlossen hast; das zuletzt gespielte Team mit seinem Level oder dem Prüfungsmodus; die Teams, die du mit einem Stern markiert hast; deine Einstellung für die Darstellung („System“, „Hell“ oder „Dunkel“); deine Sprachwahl; ob die Vibration eingeschaltet ist; ob die Kaderansicht Karten oder eine Liste zeigt; welche Bildschirme dir ihre Tipps der Spielanleitung schon gezeigt haben und ob du sie übersprungen hast; welche Version der App zuletzt dein Smartphone gebeten hat, eine Bewertungsanfrage anzuzeigen; Nutzungsstatistiken, die darauf warten, gesendet zu werden; deine Entscheidung zu den Nutzungsstatistiken; und die zufällige Kennung, die diese Statistiken verwenden. Die Update-Prüfung der App speichert außerdem eine eigene zufällige Kennung auf deinem Gerät.`,
+            `Diese Daten liegen im eigenen, privaten Speicher der App. Von diesen zwölf Dingen sendet ${ESCUADRA} selbst einige von deinem Gerät aus, und nur, solange die Nutzungsstatistiken eingeschaltet sind: die Kennung, in gehashter Form, mit jeder Statistik; deine Sprache mit jeder Statistik; deine Einstellungen für Darstellung und Vibration, wenn die App startet; deine Wahl zwischen Karten und Liste, wenn du die Kaderansicht öffnest; das Team und das Level oder den Prüfungsmodus jeder Runde, die du spielst, und deinen Rekord dafür, wenn du sie beendest; auf welchen Bildschirmen du die Tipps der Spielanleitung geschlossen hast und ob du sie übersprungen hast; jeweils ungefähr, wie viele Teams du mit einem Stern markiert und wie viele du gespielt hast; und die Statistiken, die darauf warten, gesendet zu werden. Wenn du die App löschst, werden all diese Daten von deinem Gerät gelöscht, ebenso alle zwischengespeicherten Fotos. Du kannst diese Daten auch selbst löschen: die Rekorde eines Teams auf dem Bildschirm dieses Teams oder, in den Einstellungen unter „Deine Daten“, alle deine Rekorde oder, mit „${ESCUADRA} zurücksetzen“, alles oben Aufgeführte und alle zwischengespeicherten Fotos, außer deiner Entscheidung zu den Nutzungsstatistiken, der App-Version, die zuletzt dein Smartphone gebeten hat, eine Bewertungsanfrage anzuzeigen, und der Kennung der Update-Prüfung der App. „${ESCUADRA} zurücksetzen“ gibt den Nutzungsstatistiken eine neue zufällige Kennung. ${ESCUADRA} hat kein eigenes Backup und keine eigene Synchronisierung, aber die Backups deines Geräts (unter iOS in iCloud oder auf einem Computer; unter Android bei Google) können diese Daten enthalten. Der Entwickler hat keinen Zugriff auf diesen Speicher.`,
           ],
         },
         {
@@ -527,6 +601,8 @@ export const de: Messages = {
       updated: (date: string) => `Stand: ${date}`,
       appliesTo: (version: string) =>
         `Diese Datenschutzerklärung gilt für ${ESCUADRA} ab Version ${version}.`,
+      appliesToOnly: (version: string) =>
+        `Diese Datenschutzerklärung gilt für ${ESCUADRA} ${version}.`,
       earlierVersions: 'Datenschutzerklärung für frühere Versionen',
       home: `Startseite von ${ESCUADRA}`,
       languages: 'Sprache',
