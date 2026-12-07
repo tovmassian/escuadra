@@ -87,7 +87,8 @@ export interface ForkResult {
  *  freshly created record gets when the row carries no fuller name. Club and
  *  nationality are filled by the next `apply` from the row, under the
  *  field-ownership rules. `position` is copied only because `Player.position`
- *  admits no null, and a club squad's apply overwrites it from the row. */
+ *  admits no null, and the next apply of either kind overwrites it from the row
+ *  (an empty `nationality` marks the record as never applied). */
 export function forkPlayer(
   players: readonly Player[],
   id: string,

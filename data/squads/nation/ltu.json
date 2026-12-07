@@ -10,16 +10,20 @@
     "bands": ["#FDB913", "#006A44", "#C1272D"],
     "orientation": "horizontal"
   },
-  "lastUpdated": "2026-11-13",
+  "lastUpdated": "2026-11-30",
   "source": "https://en.wikipedia.org/wiki/Lithuania_national_football_team",
   "members": [
     {
-      "playerId": "arnas-voitinovicius",
+      "playerId": "vincentas-sarkauskas",
       "no": 1
     },
     {
       "playerId": "artemijus-tutyskinas",
       "no": 2
+    },
+    {
+      "playerId": "rokas-lekiatas",
+      "no": 3
     },
     {
       "playerId": "zygimantas-baltrunas",
@@ -30,6 +34,10 @@
       "no": 5
     },
     {
+      "playerId": "deividas-sesplaukis",
+      "no": 6
+    },
+    {
       "playerId": "artur-dolznikov",
       "no": 7
     },
@@ -38,11 +46,11 @@
       "no": 8
     },
     {
-      "playerId": "manfredas-ruzgis",
+      "playerId": "edgaras-dubickas",
       "no": 9
     },
     {
-      "playerId": "armandas-kucys",
+      "playerId": "manfredas-ruzgis",
       "no": 10
     },
     {
@@ -50,7 +58,7 @@
       "no": 11
     },
     {
-      "playerId": "tomas-svedkauskas",
+      "playerId": "deividas-mikelionis",
       "no": 12
     },
     {
@@ -58,7 +66,7 @@
       "no": 13
     },
     {
-      "playerId": "vykintas-slivka",
+      "playerId": "faustas-steponavicius",
       "no": 14
     },
     {
@@ -66,7 +74,7 @@
       "no": 15
     },
     {
-      "playerId": "lukas-michelbrink",
+      "playerId": "nikita-pavlovskij",
       "no": 16
     },
     {
@@ -78,35 +86,27 @@
       "no": 18
     },
     {
-      "playerId": "rokas-lekiatas",
-      "no": 20
-    },
-    {
-      "playerId": "deividas-sesplaukis",
-      "no": 21
-    },
-    {
-      "playerId": "motiejus-burba",
-      "no": 22
-    },
-    {
-      "playerId": "vincentas-sarkauskas",
-      "no": 23
-    },
-    {
-      "playerId": "edgaras-dubickas",
-      "no": null
-    },
-    {
       "playerId": "gratas-sirgedas",
-      "no": null
+      "no": 19
     },
     {
       "playerId": "matas-vareika",
-      "no": null
+      "no": 20
+    },
+    {
+      "playerId": "motiejus-burba",
+      "no": 21
     },
     {
       "playerId": "paulius-golubickas",
+      "no": 22
+    },
+    {
+      "playerId": "arnas-voitinovicius",
+      "no": 23
+    },
+    {
+      "playerId": "lukas-michelbrink",
       "no": null
     }
   ]
