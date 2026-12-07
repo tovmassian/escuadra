@@ -99,15 +99,23 @@ describe('Continue’s text', () => {
   const squad = entry('esp');
   const played: HomeContinue = {
     squad,
+    mode: 'ladder',
     level: 2,
-    best: { score: 7, outdated: false },
+    best: { score: 7, total: 10, outdated: false },
     escuadra: false,
   };
-  const unplayed: HomeContinue = { squad, level: 2, best: undefined, escuadra: false };
+  const unplayed: HomeContinue = {
+    squad,
+    mode: 'ladder',
+    level: 2,
+    best: undefined,
+    escuadra: false,
+  };
   const done: HomeContinue = {
     squad,
+    mode: 'ladder',
     level: 3,
-    best: { score: 10, outdated: false },
+    best: { score: 10, total: 10, outdated: false },
     escuadra: true,
   };
 
@@ -122,10 +130,26 @@ describe('Continue’s text', () => {
 
   it('is spoken as one button', () => {
     expect(continueSpoken('Spain', played, en)).toBe('Continue Spain, Level 2, best 7 of 10');
-    expect(continueSpoken('Spain', { ...played, best: { score: 7, outdated: true } }, en)).toBe(
-      'Continue Spain, Level 2, best 7 of 10, outdated',
-    );
+    expect(
+      continueSpoken('Spain', { ...played, best: { score: 7, total: 10, outdated: true } }, en),
+    ).toBe('Continue Spain, Level 2, best 7 of 10, outdated');
     expect(continueSpoken('Spain', unplayed, en)).toBe('Continue Spain, Level 2, Not played yet');
     expect(continueSpoken('Spain', done, en)).toBe('Continue Spain, a la escuadra');
+  });
+});
+
+describe('Continue after an exam', () => {
+  it('names the exam when it was played last', () => {
+    const view = homeView({
+      ...base,
+      lastPlayed: { squadId: 'esp', level: 'exam' },
+      bestScores: { 'esp:exam': { score: 20, squadUpdated: NOW, ms: 300_000, total: 27 } },
+    });
+    if (view.kind !== 'returning') throw new Error(view.kind);
+    expect(view.continue.mode).toBe('exam');
+    expect(continueMeta(view.continue, en)).toBe('EXAM MODE · BEST 20/27');
+    expect(continueSpoken('Spain', view.continue, en)).toBe(
+      'Continue Spain, Exam mode, Your best, 20 of 27',
+    );
   });
 });

@@ -91,7 +91,6 @@ export const LENGTH_BUDGETS: readonly LengthBudget[] = [
       'settings.sections.play': (m) => m.settings.sections.play,
       'settings.sections.privacy': (m) => m.settings.sections.privacy,
       'settings.sections.support': (m) => m.settings.sections.support,
-      'settings.sections.comingNext': (m) => m.settings.sections.comingNext,
       'settings.sections.about': (m) => m.settings.sections.about,
       'settings.sections.yourData': (m) => m.settings.sections.yourData,
     },
@@ -123,7 +122,6 @@ export const LENGTH_BUDGETS: readonly LengthBudget[] = [
   { budget: 20, texts: { 'examMode.title': (m) => m.examMode.title } },
   { budget: 56, texts: { 'examMode.line': (m) => m.examMode.line } },
   { budget: 22, texts: { 'examMode.notTaken': (m) => m.examMode.notTaken } },
-  { budget: 8, texts: { 'examMode.soon': (m) => m.examMode.soon } },
   {
     budget: 28,
     texts: {

@@ -25,7 +25,6 @@ import {
   BookGlyph,
   ChartGlyph,
   ChevronGlyph,
-  ClockGlyph,
   DocumentGlyph,
   GlobeGlyph,
   InfoGlyph,
@@ -33,7 +32,6 @@ import {
   VibrationGlyph,
 } from '@/components/SettingsGlyphs';
 import { SettingsRow, SettingsSection } from '@/components/SettingsSection';
-import { SoonChip } from '@/components/SoonChip';
 import { useTitleFocus } from '@/hooks/useTitleFocus';
 import { LANGUAGE_NAMES } from '@/i18n/names';
 import { useLanguage, useT } from '@/i18n/useT';
@@ -54,7 +52,7 @@ import {
 import { useThemeColors } from '@/theme/useTheme';
 
 // Settings (#175; spec docs/superpowers/specs/2026-10-22-settings-screen-design.md):
-// the preferences that were on Home and About, Rate, Coming next, the About links and
+// the preferences that were on Home and About, Rate, the About links and
 // the version line.
 export default function Settings() {
   const insets = useSafeAreaInsets();
@@ -265,19 +263,6 @@ export default function Settings() {
               </Pressable>
             }
           />
-        </SettingsSection>
-
-        <SettingsSection label={t.settings.sections.comingNext} dashed>
-          <View accessible>
-            <SettingsRow
-              last
-              muted
-              icon={<ClockGlyph color={colors.textMuted} />}
-              label={t.examMode.title}
-              note={t.examMode.line}
-              accessory={<SoonChip label={t.examMode.soon} />}
-            />
-          </View>
         </SettingsSection>
 
         <SettingsSection label={t.settings.sections.about}>

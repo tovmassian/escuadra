@@ -129,8 +129,6 @@ export interface Palette {
   // ---- 2.0 Settings (#175) ----
   /** A settings switch's thumb, in either state. */
   switchThumb: string;
-  /** The SOON chip's fill on Coming next. Translucent. */
-  soonBg: string;
   /** The Escuadra mark on the brand plate (Settings' Rate card). */
   plateMark: string;
   // ---- 2.0 team picker (#176) ----
@@ -245,7 +243,6 @@ const darkRoles = {
   nextFill: 'rgba(97,189,103,0.2)',
   link: '#8fb4ff',
   hairline: '#23272e',
-  soonBg: 'rgba(255,255,255,0.08)',
   ctaMuted: '#4b4f56',
   markerRing: 'rgba(255,255,255,0.12)',
   wallLine: '#33353a',
@@ -301,7 +298,6 @@ const lightRoles = {
   nextFill: 'rgba(47,143,62,0.14)',
   link: '#2f56c6',
   hairline: '#e3e5e9',
-  soonBg: 'rgba(20,22,26,0.06)',
   ctaMuted: '#b4b8bb',
   markerRing: 'rgba(20,22,26,0.12)',
   wallLine: '#d7d8da',

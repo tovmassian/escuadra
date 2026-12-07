@@ -25,6 +25,7 @@ import { useTitleFocus } from '@/hooks/useTitleFocus';
 import { squadDisplayName } from '@/i18n/displayNames';
 import { useLanguage, useT } from '@/i18n/useT';
 import {
+  examRow,
   focusedLevel,
   formatLastUpdated,
   hasOutdated,
@@ -52,7 +53,7 @@ import { useThemeColors } from '@/theme/useTheme';
 
 // Difficulty (#178): the team's bands under a veil, then the ladder: cleared
 // levels compact with their best, the focused level a Play card, locked
-// levels with what opens them; Exam mode, as a placeholder; Study; and when
+// levels with what opens them; Exam mode, beside the ladder; Study; and when
 // the squad was last updated. The corner star keeps the team in Your squads
 // (#179). A best set before the squad's last update is grey, and a line under
 // the heading says why (#180).
@@ -220,7 +221,12 @@ export default function Difficulty() {
             );
           })}
           <View style={styles.exam}>
-            <ExamModeRow />
+            <ExamModeRow
+              row={examRow(squad.id, bestScores, squad.lastUpdated)}
+              onPress={() =>
+                router.push({ pathname: '/play/[squadId]/exam', params: { squadId: squad.id } })
+              }
+            />
           </View>
         </View>
       </ScrollView>

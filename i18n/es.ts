@@ -175,7 +175,6 @@ export const es: Messages = {
       // The section holds only the Rate card: backing the app, not a help desk
       // ("Soporte", as the web pages' nav says).
       support: 'Apoyo',
-      comingNext: 'Próximamente',
       // "Info", as the About screen's title says.
       about: 'Info',
       yourData: 'Tus datos',
@@ -209,7 +208,6 @@ export const es: Messages = {
     title: 'Modo examen',
     line: 'Toda la plantilla, solo con los dorsales.',
     notTaken: 'Aún sin hacer',
-    soon: 'Pronto',
   },
   exam: {
     progressSpoken: (n: number, total: number) => `Jugador ${n} de ${total}`,

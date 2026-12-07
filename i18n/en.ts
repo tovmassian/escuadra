@@ -194,7 +194,6 @@ export const en = {
       play: 'Play',
       privacy: 'Privacy',
       support: 'Support',
-      comingNext: 'Coming next',
       about: 'About',
       yourData: 'Your data',
     },
@@ -235,8 +234,6 @@ export const en = {
     line: 'The whole squad, on shirt numbers alone.',
     /** ≤ 22 chars: the row's status before a first exam, in mono capitals. */
     notTaken: 'Not taken yet',
-    /** ≤ 8 chars: the chip, in IBM Plex Mono capitals. */
-    soon: 'Soon',
   },
   exam: {
     /** The progress, spoken. */

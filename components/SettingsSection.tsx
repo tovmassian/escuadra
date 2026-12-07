@@ -5,33 +5,18 @@ import { useThemeColors } from '@/theme/useTheme';
 
 // Settings' blocks (#175): a label in IBM Plex Mono capitals over a card, and the rows
 // inside one. A row is a button when it has `onPress`; otherwise it only lays out.
-export function SettingsSection({
-  label,
-  dashed = false,
-  children,
-}: {
-  label: string;
-  dashed?: boolean;
-  children: ReactNode;
-}) {
+export function SettingsSection({ label, children }: { label: string; children: ReactNode }) {
   const colors = useThemeColors();
   const styles = StyleSheet.create({
     section: { gap: spacing.xs },
     label: { ...typography.monoCaption, color: colors.textMuted },
-    card: dashed
-      ? {
-          borderRadius: radii.settingsCard,
-          borderWidth: borderWidths.thick,
-          borderStyle: 'dashed',
-          borderColor: colors.border,
-        }
-      : {
-          borderRadius: radii.settingsCard,
-          backgroundColor: colors.surface,
-          borderWidth: borderWidths.hairline,
-          borderColor: colors.hairline,
-          overflow: 'hidden',
-        },
+    card: {
+      borderRadius: radii.settingsCard,
+      backgroundColor: colors.surface,
+      borderWidth: borderWidths.hairline,
+      borderColor: colors.hairline,
+      overflow: 'hidden',
+    },
   });
   return (
     <View style={styles.section}>
@@ -66,7 +51,7 @@ export function SettingsRow({
   accessibilityLabel?: string;
   last?: boolean;
   minHeight?: number;
-  /** Coming next's quieter text. */
+  /** A quieter label: Your data's row when there is nothing to clear. */
   muted?: boolean;
   /** A destructive row (#197): its label is in the error colour, unless `muted`. */
   danger?: boolean;

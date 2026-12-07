@@ -3,6 +3,7 @@ import { OutdatedGlyph } from './ActionGlyphs';
 import { LockGlyph } from './LockGlyph';
 import { A_LA_ESCUADRA } from '@/i18n/names';
 import { useT } from '@/i18n/useT';
+import { clockText } from '@/lib/duration';
 import { rungAccessibilityLabel, rungTag, unlockHint, type LadderRow } from '@/lib/ladderView';
 import {
   borderWidths,
@@ -37,6 +38,7 @@ export function LadderRung({ row, title, onPress }: LadderRungProps) {
   const best = cleared ? row.best : undefined;
   const outdated = best?.outdated === true;
   const escuadra = best !== undefined && !outdated && rungTag(best) === 'escuadra';
+  const time = best?.ms === undefined ? null : clockText(best.ms);
   const scoreColor = outdated ? colors.textMuted : colors.textPrimary;
   const styles = StyleSheet.create({
     row: {
@@ -109,10 +111,16 @@ export function LadderRung({ row, title, onPress }: LadderRungProps) {
           {outdated ? (
             <View style={styles.outdatedTag}>
               <OutdatedGlyph color={colors.textMuted} size={iconSize.outdated} />
-              <Text style={styles.tag}>{t.common.outdated}</Text>
+              <Text style={styles.tag}>
+                {[t.common.outdated, time].filter((part) => part !== null).join(' · ')}
+              </Text>
             </View>
           ) : (
-            <Text style={styles.tag}>{escuadra ? A_LA_ESCUADRA : t.ladder.cleared}</Text>
+            <Text style={styles.tag}>
+              {[escuadra ? A_LA_ESCUADRA : t.ladder.cleared, time]
+                .filter((part) => part !== null)
+                .join(' · ')}
+            </Text>
           )}
         </View>
       ) : (

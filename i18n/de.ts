@@ -175,7 +175,6 @@ export const de: Messages = {
       // The section holds only the Rate card: backing the app, not a help desk
       // ("Hilfe", as the web pages' nav says).
       support: 'Unterstützen',
-      comingNext: 'Demnächst',
       // "Info", as the About screen's title says.
       about: 'Info',
       yourData: 'Deine Daten',
@@ -206,7 +205,6 @@ export const de: Messages = {
     line: 'Der ganze Kader, nur anhand der Rückennummern.',
     // "Abgelegt": an exam is sat ("eine Prüfung ablegen"), not played.
     notTaken: 'Noch nicht abgelegt',
-    soon: 'Bald',
   },
   exam: {
     progressSpoken: (n: number, total: number) => `Spieler ${n} von ${total}`,
