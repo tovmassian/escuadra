@@ -397,6 +397,150 @@ async function captureShareSheetImage(capture) {
 }
 
 // ---------------------------------------------------------------------------
+// Exam mode
+// ---------------------------------------------------------------------------
+
+// Exam mode asks every player of Spain's squad in shirt-number order, and answers by
+// typing, so unlike a level it cannot be listed as option labels: each shirt number
+// is looked up in the squad's data and its player's name, position and club are
+// answered from there. An exam is reached by URL, but its Results only by playing it,
+// as a level's are.
+const EXAM_PATH = `/play/esp/exam?seed=${SEED}`;
+
+// Where the first exam round goes wrong, by question index (0-based): a wrong
+// position, a wrong name and a Don't know, so Results shows both kinds of miss.
+const EXAM_MISSES = {
+  1: { part: 'position', how: 'wrong' },
+  3: { part: 'name', how: 'wrong' },
+  5: { part: 'name', how: 'dontKnow' },
+};
+
+/** Spain's squad by shirt number: `{ name, position, club }`, read from the bundled data. */
+async function examRoster() {
+  const read = async (path) =>
+    JSON.parse(await readFile(new URL(`../data/${path}`, import.meta.url), 'utf8'));
+  const squad = await read('squads/nation/esp.json');
+  const players = new Map((await read('players.json')).map((player) => [player.id, player]));
+  return new Map(
+    squad.members.map(({ playerId, no }) => {
+      const player = players.get(playerId);
+      if (!player) throw new Error(`esp has no player ${playerId} in data/players.json`);
+      return [no, player];
+    }),
+  );
+}
+
+/**
+ * Type into the exam's field and tap the suggestion whose text is exactly `text`: a
+ * short query's list also holds other players, and the first row is not always the one.
+ */
+async function examPick(capture, text) {
+  capture.assertLive();
+  const field = capture.page.getByTestId('exam-field');
+  await field.click();
+  await field.fill('');
+  await field.pressSequentially(text);
+  await capture.page
+    .locator('[data-testid^="exam-suggestion-"]')
+    .filter({ hasText: new RegExp(`^${text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`) })
+    .first()
+    .click();
+  await capture.page.waitForTimeout(TAP_TO_NEXT_MS);
+}
+
+/**
+ * Plays Spain's exam to its Results, answering every part from the squad's data except
+ * those `misses` names. Each question is read off the screen rather than counted: the
+ * position chips mean the position part, a number in the heading the name part, and
+ * the club part has neither; a player with no club is asked only two parts.
+ */
+async function playExam(capture, misses = {}) {
+  const roster = await examRoster();
+  await capture.open(EXAM_PATH);
+
+  let player = null;
+  let index = -1;
+  for (let step = 0; step < roster.size * 3 + 3; step++) {
+    if (capture.page.url().includes('/results')) return;
+
+    const heading = (await capture.page.getByRole('heading').first().innerText()).trim();
+    const shirt = heading.match(/\d+/);
+    const positionPart = (await capture.page.getByTestId('exam-position-GK').count()) > 0;
+    const part = positionPart ? 'position' : shirt ? 'name' : 'club';
+    if (part === 'name') {
+      player = roster.get(Number(shirt[0]));
+      if (!player) throw new Error(`the exam asked "${heading}", but esp has no such shirt number`);
+      index++;
+    }
+    if (!player) throw new Error(`the exam opened on "${heading}", not on a name part`);
+
+    const miss = misses[index]?.part === part ? misses[index].how : null;
+    if (miss === 'dontKnow') {
+      await capture.tapId('exam-dont-know', { wait: TAP_TO_NEXT_MS });
+    } else if (part === 'position') {
+      const answer = miss ? (player.position === 'GK' ? 'FW' : 'GK') : player.position;
+      await capture.tapId(`exam-position-${answer}`, { wait: TAP_TO_NEXT_MS });
+    } else if (part === 'name') {
+      const wrong = [...roster.values()].find((other) => other.name !== player.name);
+      await examPick(capture, miss ? wrong.name : player.name);
+    } else {
+      await examPick(capture, player.club);
+    }
+  }
+  throw new Error(`played ${index + 1} exam questions and never landed on /results`);
+}
+
+/**
+ * The exam's question, captured mid-answer: the list showing under "pe", then, with the
+ * first suggestion picked, the position chips. The tips are already skipped.
+ */
+async function captureExamQuestion(capture) {
+  await capture.open(EXAM_PATH);
+  const field = capture.page.getByTestId('exam-field');
+  await field.click();
+  await field.pressSequentially('pe');
+  await capture.page.locator('[data-testid^="exam-suggestion-"]').first().waitFor();
+  await capture.shoot('10-exam-question');
+
+  await capture.page.locator('[data-testid^="exam-suggestion-"]').first().click();
+  await capture.page.getByTestId('exam-position-GK').waitFor();
+  await capture.shoot('10-exam-position');
+}
+
+/**
+ * A touch on the screen, which the browser has no mouse event for: Results listens for
+ * `touchstart` to skip its celebration. The event carries a real `Touch`, as the
+ * responder system reads its fields.
+ */
+async function touchScreen(capture) {
+  capture.assertLive();
+  await capture.page.evaluate(() => {
+    const target = document.elementFromPoint(window.innerWidth / 2, window.innerHeight / 2);
+    const touch = new Touch({ identifier: 1, target, clientX: 180, clientY: 320, force: 1 });
+    const init = { bubbles: true, cancelable: true, touches: [touch], changedTouches: [touch] };
+    target.dispatchEvent(new TouchEvent('touchstart', { ...init, targetTouches: [touch] }));
+    target.dispatchEvent(new TouchEvent('touchend', { ...init, touches: [], targetTouches: [] }));
+  });
+}
+
+/**
+ * The exam's two Results: a round with misses, and a flawless one at its end frame. A
+ * flawless Results celebrates for about 3 s with 23 players, and a touch skips it to
+ * that frame, which is what is shot, so the capture does not race the animation.
+ */
+async function captureExamResults(capture) {
+  await playExam(capture, EXAM_MISSES);
+  await capture.page.waitForTimeout(SETTLE_MS);
+  await capture.shoot('10-exam-results');
+
+  await playExam(capture);
+  await capture.page.getByTestId('exam-results-primary').waitFor({ state: 'attached' });
+  await touchScreen(capture);
+  await capture.page.waitForTimeout(SETTLE_MS);
+  await capture.shoot('10-exam-results-flawless');
+}
+
+// ---------------------------------------------------------------------------
 // Study, in its three states
 // ---------------------------------------------------------------------------
 
@@ -429,17 +573,36 @@ async function squadLastUpdated(squadId) {
   return entry.lastUpdated;
 }
 
+/** How many players a squad has, which is the length of its exam. */
+async function squadSize(squadId) {
+  const manifest = JSON.parse(
+    await readFile(new URL('../data/index.json', import.meta.url), 'utf8'),
+  );
+  const entry = manifest.find((s) => s.id === squadId);
+  if (!entry) throw new Error(`no squad ${squadId} in data/index.json`);
+  // Nations sit under `nation/`, clubs under their league.
+  const folder = entry.kind === 'nation' ? 'nation' : `club/${entry.league}`;
+  const squad = JSON.parse(
+    await readFile(new URL(`../data/squads/${folder}/${squadId}.json`, import.meta.url), 'utf8'),
+  );
+  return squad.members.length;
+}
+
 /**
  * Merge best scores into the persisted progress store, as finished rounds would, for a
  * shot that wants a squad part way up the ladder. `scores` is keyed like the store
- * (`${squadId}:${level}`, see `scoreKey` in lib/scoring.ts); each is set on the squad as
- * of `squadUpdated` (#180), so a date other than the squad's own shows it outdated. It
- * writes localStorage only, so the next `capture.open` reloads the page and rehydrates
- * from it.
+ * (`${squadId}:${level}`, or `${squadId}:exam`, see `scoreKey` in lib/scoring.ts); each
+ * value is a score, or `{ score, ms, total }` for a best with its time (2.1.0) and, on an
+ * exam, the players it asked. Each is set on the squad as of `squadUpdated` (#180), so a
+ * date other than the squad's own shows it outdated. It writes localStorage only, so the
+ * next `capture.open` reloads the page and rehydrates from it.
  */
 async function seedBestScores(capture, scores, squadUpdated) {
   const dated = Object.fromEntries(
-    Object.entries(scores).map(([key, score]) => [key, { score, squadUpdated }]),
+    Object.entries(scores).map(([key, best]) => [
+      key,
+      { ...(typeof best === 'number' ? { score: best } : best), squadUpdated },
+    ]),
   );
   await capture.page.evaluate((seeded) => {
     const key = 'escuadra-progress';
@@ -762,9 +925,15 @@ async function captureTheme(browser, colorScheme, suffix) {
     await capture.tapId('difficulty-start-over', { wait: SHEET_MS });
     await capture.shoot('04g-difficulty-start-over');
 
+    // With the times a best now keeps (2.1.0), and an exam best on Liverpool.
     await seedBestScores(
       capture,
-      { 'liv:1': 10, 'liv:2': 9, 'liv:3': 8 },
+      {
+        'liv:1': { score: 10, ms: 71_000 },
+        'liv:2': { score: 9, ms: 118_000 },
+        'liv:3': { score: 8, ms: 142_000 },
+        'liv:exam': { score: 24, ms: 312_000, total: await squadSize('liv') },
+      },
       await squadLastUpdated('liv'),
     );
     await capture.open('/team/liv/difficulty');
@@ -809,9 +978,15 @@ async function captureTheme(browser, colorScheme, suffix) {
     // Difficulty with the squad done (#181): every level cleared and level 3 a
     // current 10/10, so the focused card is green. Arsenal's scores show on no
     // picker shot, since those ran above.
+    // Its exam is a full one, so the Exam mode row is green too.
     await seedBestScores(
       capture,
-      { 'ars:1': 9, 'ars:2': 8, 'ars:3': 10 },
+      {
+        'ars:1': { score: 9, ms: 84_000 },
+        'ars:2': { score: 8, ms: 131_000 },
+        'ars:3': { score: 10, ms: 167_000 },
+        'ars:exam': { score: await squadSize('ars'), ms: 398_000, total: await squadSize('ars') },
+      },
       await squadLastUpdated('ars'),
     );
     await capture.open('/team/ars/difficulty');
@@ -841,9 +1016,13 @@ async function captureTheme(browser, colorScheme, suffix) {
       await captureLevel3ThirdPart(capture, shot);
     }
 
+    await captureExamQuestion(capture);
+
     for (const shot of RESULTS_SHOTS) {
       await captureResults(capture, shot);
     }
+
+    await captureExamResults(capture);
   } finally {
     await capture.close();
   }
