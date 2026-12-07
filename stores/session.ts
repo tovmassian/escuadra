@@ -128,7 +128,10 @@ export const useSession = create<SessionState>()((set, get) => ({
   },
 
   answerPart: (pickedIndex) => {
-    const { level, questions, currentIndex, currentPartIndex, results } = get();
+    const { phase, level, questions, currentIndex, currentPartIndex, results } = get();
+    // A second tap after the exam completes (before the screen navigates) must
+    // not re-grade the last player's part 0.
+    if (phase !== 'playing') return;
     const question = questions[currentIndex];
     const part = question?.parts[currentPartIndex];
     const existing = results[currentIndex];

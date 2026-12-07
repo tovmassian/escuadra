@@ -354,6 +354,16 @@ describe('an exam', () => {
     expect(s.results.every((r) => r.correct === true)).toBe(true);
   });
 
+  it('ignores answers once the exam is complete, so a double tap changes nothing', () => {
+    start();
+    for (let i = 0; i < 6; i++) useSession.getState().answerPart(right());
+    const before = structuredClone(useSession.getState().results);
+    useSession.getState().answerPart(0);
+    useSession.getState().answerPart(null);
+    expect(useSession.getState().results).toEqual(before);
+    expect(useSession.getState().phase).toBe('complete');
+  });
+
   it("ignores Don't know on a level", () => {
     useSession.getState().startRound(
       examSquad,
@@ -366,7 +376,11 @@ describe('an exam', () => {
       3,
     );
     useSession.getState().answerPart(null);
-    expect(useSession.getState().results[0]?.parts[0]).toBeNull();
+    const s = useSession.getState();
+    expect(s.results[0]?.parts[0]).toBeNull();
+    expect(s.results[0]?.dontKnowAt).toBeUndefined();
+    expect(s.results[0]?.correct).toBeNull();
+    expect(s.currentPartIndex).toBe(0);
   });
 
   it('keeps the best a round had to beat until a new round starts', () => {
