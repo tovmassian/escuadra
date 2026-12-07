@@ -3,12 +3,12 @@
 // versioned: these are POLICY_VERSION's pages, in POLICY_DIR, and every link
 // out of that folder climbs back to the site root. privacy.html stays the 1.x
 // policy, and a published folder is never edited once its version ships, bar
-// the one regeneration described at POLICY_DIR.
-// Written into <dir>/privacy/2/ by `PRIVACY_PAGES=<dir>
+// the one edit described at POLICY_DIR: `boundPreviousPages`.
+// Written into <dir>/privacy/3/ by `PRIVACY_PAGES=<dir>
 // PRIVACY_UPDATED=YYYY-MM-DD npx vitest run scripts/__tests__/privacy-pages.test.ts` —
 // a Vitest run, because Node alone cannot load the catalogs' extensionless
 // imports.
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { CATALOGS } from '@/i18n/catalogs';
 import type { CalendarDate } from '@/i18n/en';
@@ -23,11 +23,15 @@ export const SITE_URL = SHARE_URL;
 // what leaves the device gets a new folder, and a published folder is never
 // edited after its version ships: a store listing may still link it. The one
 // exception comes when a later version gets its own folder. Then this folder's
-// applies line gains an upper bound (say "2.0 to 2.x"), and the new folder's
-// earlier-versions link points at this one instead of privacy.html. That
-// single regeneration is the only edit a published folder ever gets.
-export const POLICY_VERSION = '2.0';
-export const POLICY_DIR = 'privacy/2/';
+// applies line gains an upper bound ("2.0 and later" becomes "2.0"), and the
+// new folder's earlier-versions link points at this one: `boundPreviousPages`
+// is the only edit a published folder ever gets. The first folder's own link
+// stays at privacy.html, the 1.x policy.
+export const POLICY_VERSION = '2.1';
+export const POLICY_DIR = 'privacy/3/';
+/** The policy this one supersedes: the earlier-versions link goes to its page
+ *  in the same language, and `boundPreviousPages` gives it its upper bound. */
+export const PREVIOUS_POLICY = { version: '2.0', dir: 'privacy/2/' } as const;
 
 /**
  * From POLICY_DIR back to the site root, where the site's own files are: one
@@ -138,7 +142,7 @@ export function privacyPage(language: SupportedLanguage, updated: CalendarDate):
     `      <nav class="language-nav" aria-label="${e(site.languages)}">${languageLinks}</nav>`,
     `      <h1>${e(site.title)}</h1>`,
     `      <p class="updated">${e(site.updated(t.formats.longDate(updated)))}</p>`,
-    `      <p class="applies">${e(site.appliesTo(POLICY_VERSION))} <a href="${ROOT}privacy.html" hreflang="en">${e(site.earlierVersions)}</a></p>`,
+    `      <p class="applies">${e(site.appliesTo(POLICY_VERSION))} <a href="${ROOT}${PREVIOUS_POLICY.dir}${PAGE_FILES[language]}" hreflang="${language}">${e(site.earlierVersions)}</a></p>`,
     '',
     `      <p><strong>${e(privacy.lead)}</strong></p>`,
     ...privacy.paragraphs.map(p),
@@ -181,11 +185,32 @@ export function parseUpdated(text: string): CalendarDate | null {
   return real ? date : null;
 }
 
-/** Writes every language's page to <dir>/privacy/2/, creating the folders. */
+/** Writes every language's page to <dir>/<POLICY_DIR>, creating the folders. */
 export function writePrivacyPages(dir: string, updated: CalendarDate): void {
   const folder = path.join(dir, POLICY_DIR);
   mkdirSync(folder, { recursive: true });
   for (const language of SUPPORTED_LANGUAGES) {
     writeFileSync(path.join(folder, PAGE_FILES[language]), privacyPage(language, updated));
+  }
+}
+
+/** A published page of the previous policy with its applies line bounded:
+ *  "applies to Escuadra 2.0 and later" becomes "applies to Escuadra 2.0".
+ *  Throws unless that text is there exactly once. */
+export function boundPreviousPage(html: string, language: SupportedLanguage): string {
+  const { site } = CATALOGS[language].about;
+  const from = escapeHtml(site.appliesTo(PREVIOUS_POLICY.version));
+  const parts = html.split(from);
+  if (parts.length !== 2) {
+    throw new Error(`${language}: expected the ${PREVIOUS_POLICY.version} applies line once`);
+  }
+  return parts.join(escapeHtml(site.appliesToOnly(PREVIOUS_POLICY.version)));
+}
+
+/** Bounds every language's page of the previous policy in <dir>, in place. */
+export function boundPreviousPages(dir: string): void {
+  for (const language of SUPPORTED_LANGUAGES) {
+    const file = path.join(dir, PREVIOUS_POLICY.dir, PAGE_FILES[language]);
+    writeFileSync(file, boundPreviousPage(readFileSync(file, 'utf8'), language));
   }
 }
