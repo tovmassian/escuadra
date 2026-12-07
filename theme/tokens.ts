@@ -1389,6 +1389,8 @@ export const sizes = {
   ladderFooterFade: 24,
   // A compact rung's level-number column, so every title starts on one line.
   rungNumberColumn: 34,
+  // Exam mode's NOT TAKEN YET on Difficulty: a fixed width, so it wraps to two lines.
+  examNotTaken: 64,
   // Home (#181): Continue's least height, its flag or marker and its play
   // circle; START TRAINING's height; a starred team's flag or marker in its
   // round button; how far the top fade reaches past the wall's top edge, and
