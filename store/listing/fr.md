@@ -56,9 +56,9 @@ Les données des effectifs sont compilées à partir de Wikipédia et de Wikidat
 
 ## What's new (both, 500)
 
-Mode examen, et le temps de chaque partie.
+Mode examen, et ton temps à chaque partie.
 • Mode examen : tout l’effectif à partir des seuls numéros. Écris deux lettres, choisis le nom et découvre les réponses à la fin ; « Aucune idée » passe un joueur
 • Le temps de chaque partie dans Résultats, et un record qui en tient compte : meilleur score, puis meilleur temps
-• Les niveaux affichent le temps de chaque record
+• Chaque record affiche son temps à côté du score
 • Une partie sans faute se fête « a la escuadra »
-• Les filtres par poste d’Effectif comptent les joueurs de chacun
+• Effectif : chaque filtre par poste indique son nombre de joueurs

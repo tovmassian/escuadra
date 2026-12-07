@@ -56,9 +56,9 @@ I dati delle rose sono raccolti da Wikipedia e Wikidata e si riferiscono alla st
 
 ## What's new (both, 500)
 
-Modalità esame, e il tempo di ogni partita.
+Modalità esame, e il tuo tempo in ogni partita.
 • Modalità esame: tutta la rosa solo con i numeri di maglia. Scrivi due lettere, scegli il nome e vedi le risposte alla fine; “Non lo so” salta un giocatore
-• Il tempo di ogni partita in Risultati, e un record che lo conta: prima il punteggio più alto, poi il tempo più veloce
-• I livelli mostrano il tempo di ogni record
+• Il tempo di ogni partita in Risultati, e un record che ne tiene conto: più punti e, a parità, meno tempo
+• Ora ogni record mostra il tempo accanto al punteggio
 • Una partita senza errori si festeggia “a la escuadra”
-• I filtri per ruolo di Rosa contano i giocatori di ciascuno
+• Rosa: ogni filtro per ruolo mostra quanti giocatori comprende

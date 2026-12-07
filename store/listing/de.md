@@ -56,9 +56,9 @@ Die Kaderdaten stammen aus Wikipedia und Wikidata und geben die Saison wieder, d
 
 ## What's new (both, 500)
 
-Prüfungsmodus, und die Zeit jeder Runde.
+Prüfungsmodus und deine Zeit pro Runde.
 • Prüfungsmodus: der ganze Kader nur anhand der Rückennummern. Gib zwei Buchstaben ein, wähle den Namen, sieh am Ende alle Antworten; „Weiß nicht“ überspringt einen Spieler
-• Die Zeit jeder Runde in der Ergebnisansicht und ein Rekord, der sie zählt: erst mehr Punkte, dann weniger Zeit
-• Die Level zeigen die Zeit jedes Rekords
+• Die Zeit jeder Runde in der Ergebnisansicht und ein Rekord, bei dem sie zählt: erst mehr Punkte, dann weniger Zeit
+• Neben jedem Rekord steht seine Zeit
 • Eine fehlerfreie Runde wird „a la escuadra“ gefeiert
-• Die Positionsfilter der Kaderansicht zählen die Spieler jeder Position
+• Die Positionsfilter der Kaderansicht zählen die Spieler je Position

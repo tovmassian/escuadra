@@ -56,9 +56,9 @@ Los datos de las plantillas se recopilan de Wikipedia y Wikidata y corresponden 
 
 ## What's new (both, 500)
 
-Modo examen, y el tiempo de cada ronda.
-• Modo examen: toda la plantilla solo con los dorsales. Escribe dos letras, elige el nombre y ve las respuestas al final; “No lo sé” salta a un jugador
-• El tiempo de cada ronda en Resultados, y un récord que lo cuenta: más puntos y, a igualdad, menos tiempo
-• Los niveles muestran el tiempo de cada récord
+Modo examen y tu tiempo en cada ronda.
+• Modo examen: toda la plantilla solo con los dorsales. Escribe dos letras, elige el nombre y al final verás las respuestas; “No lo sé” pasa al siguiente jugador
+• El tiempo de cada ronda en Resultados, y un récord que lo tiene en cuenta: más puntos y, a igualdad, menos tiempo
+• Cada récord muestra ahora su tiempo junto a los puntos
 • Una ronda sin fallos se celebra “a la escuadra”
 • Los filtros de posición de Plantilla cuentan los jugadores de cada una
