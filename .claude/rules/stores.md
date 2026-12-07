@@ -13,11 +13,11 @@ paths:
   add a third store only when neither does, and say why in the PR.
 - A best keeps its time (`ms`) and, for the exam, its `total`; a higher score wins, and an
   equal score in less time (`nextBest`, `lib/bestScore.ts`). A best from before 2.1.0 has
-  no time until a round equals it.
+  no time until a round equals or beats it.
 - Three resets (#197): `resetSquad` drops one squad's scores, `reset()` clears every score
   and Continue, `factoryReset` returns every field to `INITIAL` but the usage statistics
-  choice and `reviewAskedVersion`. They clear the exam's best as the levels'. A new field joins `INITIAL`, and
-  `stores/__tests__/progress.test.ts` fails until it does.
+  choice and `reviewAskedVersion`. The resets clear the exam's best with the levels'.
+  A new field joins `INITIAL`, and `stores/__tests__/progress.test.ts` fails until it does.
 - Zustand's `persist` defaults to `localStorage`, which does not exist here. Use
   `createJSONStorage(() => AsyncStorage)`.
 - `stores/progress.ts` also holds the theme preference (it is not a third store), and

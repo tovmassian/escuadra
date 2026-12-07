@@ -34,8 +34,7 @@ About's Privacy section also reaches the privacy pages
 that `scripts/privacy-pages.ts` renders, word for word (guardrail 4).
 
 The web policy is versioned, one folder per policy version: `docs/release.md`, Cut a release.
-A published folder is never edited, bar its applies line's upper bound when the next
-version's folder is published (`boundPreviousPages`, `PRIVACY_BOUND`).
+A published folder is never edited, bar the bound the next version's folder sets on it.
 
 ## Telemetry
 

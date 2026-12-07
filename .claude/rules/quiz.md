@@ -63,7 +63,7 @@ these levels is a tap — option cards and chip selectors are the entire input
 vocabulary there. This is deliberate: typing player names on a phone is the
 worst possible version of these levels. Do not add free-text answering or
 fuzzy name matching to their questions. A new mode may take other input when
-its issue asks for it.
+its issue or spec asks for it.
 
 Two fields take typing, and only these. The **team picker's search** narrows the
 club/nation list: narrowing a list is not answering a question. **Exam mode's field**
