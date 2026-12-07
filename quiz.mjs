@@ -18,7 +18,7 @@
 
 // The app's squads, counted in data/squads/ on the live release branch. CHANGELOG.md
 // on main keeps the exact totals each squad sweep shipped: copy the latest here.
-export const SQUADS = { clubs: 96, nations: 162 };
+export const SQUADS = { clubs: 96, nations: 167 };
 
 export const QUESTIONS = [
   {
