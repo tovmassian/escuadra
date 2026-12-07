@@ -11,9 +11,11 @@ import { useLanguage, useT } from '@/i18n/useT';
 import { fadeIn } from '@/lib/entering';
 import { flagFor } from '@/lib/flags';
 import { slotSpoken, slotValueText, type Slot, type SlotState } from '@/lib/roundView';
+import { withAlpha } from '@/lib/stageView';
 import {
   borderWidths,
   durations,
+  examBanner,
   fontScaleCap,
   radii,
   sizes,
@@ -23,7 +25,7 @@ import {
   typography,
   type Palette,
 } from '@/theme/tokens';
-import { useThemeColors } from '@/theme/useTheme';
+import { useThemeColors, useThemeName } from '@/theme/useTheme';
 import { useReduceMotion } from '@/hooks/useReduceMotion';
 
 function look(colors: Palette, state: SlotState): { line: string; text: string; dashed: boolean } {
@@ -51,8 +53,12 @@ function look(colors: Palette, state: SlotState): { line: string; text: string; 
 // - After a miss, the later parts show their value, muted.
 // A slot being asked carries no value at all (`slotStates`), so nothing here
 // can show or speak the answer early.
-export function SlotChip({ slot }: { slot: Slot }) {
+// `solid` is the exam's banner, whose chips sit on the bands under a veil, not on
+// the stage's solid ground: the chip carries its own wash, and a part still
+// waiting is drawn solid, as the Exam boards draw it.
+export function SlotChip({ slot, solid = false }: { slot: Slot; solid?: boolean }) {
   const colors = useThemeColors();
+  const themeName = useThemeName();
   const t = useT();
   const language = useLanguage();
   const reduced = useReduceMotion();
@@ -72,7 +78,8 @@ export function SlotChip({ slot }: { slot: Slot }) {
   }, [slot.state, reduced, scale]);
 
   const pulse = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
-  const { line, text, dashed } = look(colors, slot.state);
+  const { line, text, dashed: stateDashed } = look(colors, slot.state);
+  const dashed = stateDashed && !solid;
   const valueText = slotValueText(slot, language, t);
   const shown = valueText ?? (slot.state === 'active' ? '?' : '—');
   const flag = slot.key === 'NAT' && slot.value !== null ? flagFor(slot.value) : null;
@@ -89,7 +96,9 @@ export function SlotChip({ slot }: { slot: Slot }) {
       borderWidth: borderWidths.thick,
       borderStyle: dashed ? 'dashed' : 'solid',
       borderColor: line,
-      backgroundColor: colors.chipBg,
+      backgroundColor: solid
+        ? withAlpha(colors.background, examBanner.chipWash[themeName])
+        : colors.chipBg,
     },
     label: { ...typography.captionEyebrow, color: colors.onStageMuted },
     value: { ...typography.slotValue, color: text },

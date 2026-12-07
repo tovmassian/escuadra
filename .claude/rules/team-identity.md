@@ -81,7 +81,8 @@ nations alike:
 - the backdrop under a player's photo, which shows wherever the photo is missing or
   still loading: the question stage, the Results and Study cards, the circles on
   Results after a round a la escuadra, and Study's list rows;
-- the strip across the top of the share picture (`ShareCard`).
+- the strip across the top of the share picture (`ShareCard`);
+- the exam's question banner, full bleed under a veil (`app/play/[squadId]/exam`).
 
 ## Flags (guardrail 2's carve-out)
 

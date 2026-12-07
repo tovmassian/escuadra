@@ -429,6 +429,15 @@ export const ladderHero = {
   veilFloor: { dark: 0.4, light: 0.5 },
 } as const;
 
+// The exam question screen's banner (the Exam boards): the squad's bands under
+// a wash of the palette's `background`, at least this much, which
+// `heroTextAlpha` raises where a band needs it; the chips over it are the same
+// ground, `chipWash` thick, so a chip reads on any band.
+export const examBanner = {
+  veil: { dark: 0.62, light: 0.74 },
+  chipWash: { dark: 0.72, light: 0.86 },
+} as const;
+
 // Home's number wall (#181). Archivo ExtraCondensed Black at `fontSize`, rows
 // `rowHeight` apart (the canvas's 0.86 line height); `baseline` is where a
 // number sits in its row, as CSS centres the font's 878 ascent and 210 descent
@@ -1387,6 +1396,9 @@ export const sizes = {
   // suggestion row, over the 44 pt tap minimum; the position chips, two by two.
   examRow: 46,
   examPositionChip: 64,
+  // The exam's progress bar, and its banner's least height (the boards' 4 and 108).
+  examProgress: 4,
+  examBanner: 108,
   pickerTab: 44,
   searchField: 52,
   rail: { width: 44, letter: 14 },
