@@ -1041,7 +1041,7 @@
     "season": "2026",
     "primaryColor": "#002D62",
     "secondaryColor": "#CE1126",
-    "verified": false,
+    "verified": true,
     "marker": {
       "bands": ["#002D62", "#FFFFFF", "#CE1126"],
       "orientation": "vertical"
@@ -3100,7 +3100,7 @@
     "season": "2026",
     "primaryColor": "#ED2939",
     "secondaryColor": "#FFFFFF",
-    "verified": false,
+    "verified": true,
     "marker": {
       "bands": ["#ED2939", "#FFFFFF"],
       "orientation": "horizontal"
