@@ -10,7 +10,7 @@
     "bands": ["#006233", "#FFFFFF"],
     "orientation": "vertical"
   },
-  "lastUpdated": "2026-11-16",
+  "lastUpdated": "2026-12-07",
   "source": "https://en.wikipedia.org/wiki/Algeria_national_football_team",
   "members": [
     {
@@ -91,7 +91,8 @@
     },
     {
       "playerId": "ramy-bensebaini",
-      "no": 21
+      "no": 21,
+      "captain": true
     },
     {
       "playerId": "monsef-bakrar",
