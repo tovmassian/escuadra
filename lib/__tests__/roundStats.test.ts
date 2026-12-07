@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import type { Question, QuestionPart } from '@/lib/questionEngine';
 import type { QuestionResult } from '@/stores/session';
-import { leftRound, missesByPart, previousBestValue, type RoundSnapshot } from '../roundStats';
+import {
+  examMisses,
+  leftRound,
+  missesByPart,
+  previousBestValue,
+  type RoundSnapshot,
+} from '../roundStats';
 
 const part = (kind: QuestionPart['kind']): QuestionPart =>
   ({ kind, options: [], correctIndex: 0 }) as unknown as QuestionPart;
@@ -111,6 +117,7 @@ describe('leftRound', () => {
       question: 4,
       score: 2,
       activeMs: 42_000,
+      total: 4,
     });
   });
 
@@ -118,5 +125,97 @@ describe('leftRound', () => {
     expect(leftRound({ ...playing, phase: 'idle' })).toBeNull();
     expect(leftRound({ ...playing, phase: 'complete' })).toBeNull();
     expect(leftRound({ ...playing, squadId: null })).toBeNull();
+  });
+});
+
+const q3 = (id: string): Question => ({
+  playerId: id,
+  playerName: id,
+  memberNo: 1,
+  age: null,
+  position: 'MF',
+  affiliation: 'Barcelona',
+  parts: [
+    { kind: 'name', options: ['A', 'B'], correctIndex: 0 },
+    { kind: 'position', options: ['GK', 'DF', 'MF', 'FW'], correctIndex: 2 },
+    { kind: 'club', options: ['X', 'Y'], correctIndex: 0 },
+  ],
+});
+
+describe('examMisses', () => {
+  it('counts each wrong part in its own counter', () => {
+    const r: QuestionResult = {
+      question: q3('a'),
+      parts: [
+        { pickedIndex: 1, correct: false },
+        { pickedIndex: 2, correct: true },
+        { pickedIndex: 1, correct: false },
+      ],
+      correct: false,
+    };
+    expect(examMisses([r])).toEqual({
+      missedName: 1,
+      missedPosition: 0,
+      missedClubOrNationality: 1,
+      dontKnow: 0,
+    });
+  });
+
+  it("counts the part Don't know was pressed on and every later one", () => {
+    const r: QuestionResult = {
+      question: q3('b'),
+      parts: [{ pickedIndex: 0, correct: true }, null, null],
+      correct: false,
+      dontKnowAt: 1,
+    };
+    expect(examMisses([r])).toEqual({
+      missedName: 0,
+      missedPosition: 1,
+      missedClubOrNationality: 1,
+      dontKnow: 1,
+    });
+  });
+
+  it('counts nothing for a right player', () => {
+    const r: QuestionResult = {
+      question: q3('c'),
+      parts: [
+        { pickedIndex: 0, correct: true },
+        { pickedIndex: 2, correct: true },
+        { pickedIndex: 0, correct: true },
+      ],
+      correct: true,
+    };
+    expect(examMisses([r])).toEqual({
+      missedName: 0,
+      missedPosition: 0,
+      missedClubOrNationality: 0,
+      dontKnow: 0,
+    });
+  });
+});
+
+it('a left exam says how many players it asks', () => {
+  const results: QuestionResult[] = [
+    { question: q3('a'), parts: [null, null, null], correct: true },
+    { question: q3('b'), parts: [null, null, null], correct: null },
+    { question: q3('c'), parts: [null, null, null], correct: null },
+  ];
+  expect(
+    leftRound({
+      phase: 'playing',
+      squadId: 'spain',
+      level: 'exam',
+      currentIndex: 1,
+      results,
+      activeMs: 5,
+    }),
+  ).toEqual({
+    squad: 'spain',
+    level: 'exam',
+    question: 2,
+    score: 1,
+    activeMs: 5,
+    total: 3,
   });
 });

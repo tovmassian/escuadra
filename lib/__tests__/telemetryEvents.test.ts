@@ -58,8 +58,10 @@ describe('TELEMETRY_EVENTS', () => {
         'missedPosition',
         'missedClubOrNationality',
         'seconds',
+        'total',
+        'dontKnow',
       ],
-      'round.left': ['squad', 'kind', 'level', 'question', 'score', 'seconds'],
+      'round.left': ['squad', 'kind', 'level', 'question', 'score', 'seconds', 'total'],
       'study.opened': ['squad', 'kind', 'from', 'view'],
       'study.namesHidden': ['squad', 'kind'],
       'tips.closed': ['screen', 'skipped'],
@@ -139,6 +141,38 @@ describe('buildPayload', () => {
       previousBest: '8',
       missedName: '3',
       seconds: '50',
+    });
+  });
+
+  it("sends an exam round's total and Don't knows as numbers, and the level as 'exam'", () => {
+    expect(
+      buildPayload('round.completed', {
+        squad: 'spain',
+        kind: 'nation',
+        level: 'exam',
+        score: 20,
+        aLaEscuadra: false,
+        previousBest: 'none',
+        missedName: 3,
+        missedPosition: 2,
+        missedClubOrNationality: 4,
+        seconds: 300,
+        total: 27,
+        dontKnow: 2,
+      }),
+    ).toEqual({
+      squad: 'spain',
+      kind: 'nation',
+      level: 'exam',
+      score: '20',
+      aLaEscuadra: 'false',
+      previousBest: 'none',
+      missedName: '3',
+      missedPosition: '2',
+      missedClubOrNationality: '4',
+      seconds: '300',
+      total: '27',
+      dontKnow: '2',
     });
   });
 

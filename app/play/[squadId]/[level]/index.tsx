@@ -23,7 +23,8 @@ import { feedback } from '@/lib/haptics';
 import { photoFor, roundPhotoUrls } from '@/lib/photos';
 import type { Level } from '@/lib/questionEngine';
 import { isFlawless } from '@/lib/resultsView';
-import { leftRound, missesByPart, previousBestValue } from '@/lib/roundStats';
+import { missesByPart, previousBestValue } from '@/lib/roundStats';
+import { trackLeftRound } from '@/lib/roundSignals';
 import {
   answerLayout,
   drawsRound,
@@ -77,21 +78,6 @@ import {
 import Animated, { FadeOut, Keyframe } from 'react-native-reanimated';
 import { useSafeAreaFrame, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useReduceMotion } from '@/hooks/useReduceMotion';
-
-/** Usage statistics (#221): a round still in progress, about to be thrown away. */
-function trackLeftRound(): void {
-  const left = leftRound(useSession.getState());
-  const squad = left ? getSquad(left.squad) : undefined;
-  if (!left || !squad) return;
-  track('round.left', {
-    squad: left.squad,
-    kind: squad.kind,
-    level: left.level,
-    question: left.question,
-    score: left.score,
-    seconds: roundSeconds(left.activeMs),
-  });
-}
 
 // The Spotlight question screen (spec §2). Its layers, back to front:
 // - the photo stage;
