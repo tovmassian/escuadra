@@ -34,6 +34,15 @@ describe('fold', () => {
   it('folds a Turkish dotted capital I to i', () => {
     expect(fold('İstanbul')).toBe('istanbul');
   });
+
+  it('breaks words at every character that is not a letter or digit', () => {
+    expect(fold('Bodø/Glimt')).toBe('bodo glimt');
+    expect(fold('Al Merreikh FC (South Sudan)')).toBe('al merreikh fc south sudan');
+    expect(fold('Brighton & Hove Albion')).toBe('brighton hove albion');
+    expect(fold('The Cong–Viettel')).toBe('the cong viettel');
+    expect(fold('Jean‐Ricner Bellegarde')).toBe('jean ricner bellegarde');
+    expect(fold('1. FC Nürnberg')).toBe('1 fc nurnberg');
+  });
 });
 
 describe('queryLength', () => {
@@ -100,5 +109,41 @@ describe('suggest', () => {
       { id: 2, label: 'Pedro Porro' },
     ];
     expect(suggest('ped', options, (o) => o.label).map((o) => o.id)).toEqual([1, 2]);
+  });
+
+  it('finds a club whose later word follows a slash, an ampersand or brackets', () => {
+    const clubs = [
+      'Rosenborg',
+      'Bodø/Glimt',
+      'Molde',
+      'Al Merreikh FC (South Sudan)',
+      'Brighton & Hove Albion',
+    ];
+    expect(suggest('glimt', clubs, same)).toEqual(['Bodø/Glimt']);
+    expect(suggest('south', clubs, same)).toEqual(['Al Merreikh FC (South Sudan)']);
+    expect(suggest('brighton & h', clubs, same)).toEqual(['Brighton & Hove Albion']);
+  });
+
+  it('trims the later-word group when first-word and later-word matches exceed the limit', () => {
+    const clubs = [
+      'Al Ahly',
+      'Club Al Wahda',
+      'Al Hilal',
+      'Club Al Ittihad',
+      'Al Nassr',
+      'Club Al Ain',
+    ];
+    expect(suggest('al', clubs, same)).toEqual([
+      'Al Ahly',
+      'Al Hilal',
+      'Al Nassr',
+      'Club Al Wahda',
+      'Club Al Ittihad',
+    ]);
+  });
+
+  it('fills the rest with later-word matches when the first-word group is partial', () => {
+    const clubs = ['Al Ahly', 'Club Al Wahda', 'Club Al Ittihad', 'Club Al Ain'];
+    expect(suggest('al', clubs, same, 3)).toEqual(['Al Ahly', 'Club Al Wahda', 'Club Al Ittihad']);
   });
 });

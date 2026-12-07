@@ -58,7 +58,8 @@ reaches level 3, and Study is used more than rounds are finished.
 - **Matching** (`lib/suggest.ts`, §5): both sides are folded to plain lower-case letters.
   Accents are stripped (NFD, combining marks removed), and letters that do not decompose are
   mapped (`ø`→`o`, `æ`→`ae`, `œ`→`oe`, `ß`→`ss`, `ł`→`l`, `đ`/`ð`→`d`, `þ`→`th`, `ı`→`i`).
-  Spaces, hyphens, apostrophes and dots separate words. A name matches when the query is a
+  Any character that is not a letter or a digit separates words: spaces, hyphens, apostrophes
+  and dots, and the slashes, brackets and ampersands of club names such as Bodø/Glimt. A name matches when the query is a
   prefix of the name **from the start of one of its words**: "mbap" finds Mbappé, "ode"
   Ødegaard, "vinicius j" Vinícius Júnior. Matches from the name's first word rank first,
   then the rest, each group alphabetical in the app's language.

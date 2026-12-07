@@ -15,8 +15,8 @@ const LETTERS: Readonly<Record<string, string>> = {
   ı: 'i',
 };
 
-/** Spaces, hyphens, apostrophes and dots separate words. */
-const SEPARATORS = /[\s\-'’‘.]+/g;
+/** Any run of characters that is not a letter or a digit separates words. */
+const SEPARATORS = /[^\p{L}\p{N}]+/gu;
 
 /** Fewer folded letters than this finds nothing: the list says "Type 2 letters". */
 export const MIN_QUERY = 2;
@@ -24,7 +24,11 @@ export const MIN_QUERY = 2;
 /** The most options the list shows. */
 export const SUGGEST_LIMIT = 5;
 
-/** Plain lower-case letters, words one space apart: "Ødegaard" → "odegaard". */
+/**
+ * Plain lower-case letters and digits, words one space apart: "Ødegaard" → "odegaard",
+ * "Bodø/Glimt" → "bodo glimt". Every run of other characters (spaces, hyphens,
+ * apostrophes, dots, slashes, brackets, ampersands, dashes) becomes one space.
+ */
 export function fold(text: string): string {
   return text
     .toLowerCase()
@@ -35,9 +39,14 @@ export function fold(text: string): string {
     .trim();
 }
 
+/** The folded letters and digits of a text, with the word breaks removed. */
+function letterCount(folded: string): number {
+  return folded.replace(/ /g, '').length;
+}
+
 /** How many letters a query has once folded, separators aside. */
 export function queryLength(query: string): number {
-  return fold(query).replace(/ /g, '').length;
+  return letterCount(fold(query));
 }
 
 /**
@@ -45,7 +54,7 @@ export function queryLength(query: string): number {
  * query is a prefix of its folded label from the start of one of its words:
  * "mbap" finds Kylian Mbappé, "vinicius j" Vinícius Júnior. Matches from the
  * label's first word come first, then the rest, each group in the options'
- * order: the caller orders the pool (Task 13, `examChoices`).
+ * order: the caller orders the pool (Exam mode's `examChoices`).
  */
 export function suggest<T>(
   query: string,
@@ -54,7 +63,7 @@ export function suggest<T>(
   limit = SUGGEST_LIMIT,
 ): T[] {
   const q = fold(query);
-  if (q.replace(/ /g, '').length < MIN_QUERY) return [];
+  if (letterCount(q) < MIN_QUERY) return [];
   const first: T[] = [];
   const later: T[] = [];
   for (const option of options) {
