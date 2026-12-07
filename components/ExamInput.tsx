@@ -134,9 +134,10 @@ export function ExamInput({
       borderColor: typing ? colors.accentLine : colors.border,
       backgroundColor: colors.surface,
       color: colors.textPrimary,
-      // The browser's own focus ring hid the accent line above; the board's input
-      // has `outline: none`. Native fields draw no outline, so this changes nothing there.
+      // The browser's focus ring hid the accent line: zero width alone leaves Chrome's
+      // `outline-style: auto` ring, which ignores width, so the style goes solid too.
       outlineWidth: borderWidths.none,
+      outlineStyle: 'solid',
     },
     dontKnow: {
       minHeight: sizes.searchField,

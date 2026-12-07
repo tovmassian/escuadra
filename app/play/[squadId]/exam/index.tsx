@@ -210,12 +210,15 @@ export default function Exam() {
     bands: { ...StyleSheet.absoluteFill, flexDirection: 'row' },
     veil: { ...StyleSheet.absoluteFill, backgroundColor: veil },
     // minWidth, not width: a number at large system text can still grow.
-    numberBox: { minWidth: sizes.examBannerNumber, paddingRight: corner.arm + spacing.nudge },
+    numberBox: {
+      minWidth: sizes.examBannerNumber,
+      flexDirection: 'row',
+      alignItems: 'flex-start',
+      gap: spacing.xxs,
+    },
     number: { ...typography.shirtNumberCompact, color: colors.onStage },
     corner: {
-      position: 'absolute',
-      right: 0,
-      top: spacing.xxs,
+      marginTop: spacing.xxs,
       width: corner.arm,
       height: corner.arm,
       borderTopWidth: corner.bar,
