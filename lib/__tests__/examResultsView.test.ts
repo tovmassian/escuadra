@@ -134,4 +134,12 @@ describe('examRightLine', () => {
       spoken: 'Midfield, Barcelona',
     });
   });
+
+  it('reads only the position for a nation free agent, with no club part', () => {
+    const freeAgent = { ...gavi, parts: gavi.parts.filter((part) => part.kind !== 'club') };
+    expect(examRightLine(answered(freeAgent, [1, 2]), 'en', en)).toEqual({
+      text: 'MF',
+      spoken: 'Midfield',
+    });
+  });
 });

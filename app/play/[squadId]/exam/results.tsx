@@ -284,7 +284,7 @@ export default function ExamResults() {
 
         {flawless ? (
           <RosterCircles
-            results={round.results}
+            results={right}
             marker={squad.marker}
             label={{ text: t.results.nothingMissed(round.results.length), at: beats.label }}
             at={beats.list}
