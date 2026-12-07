@@ -241,8 +241,8 @@ export const it: Messages = {
       wrong: (slot: string, right: string, given: string) =>
         `${slot}: ${right}, hai risposto ${given}`,
       dontKnow: (slot: string, right: string) => `${slot}: ${right}, hai risposto “Non lo so”`,
-      // As round.slotSpoken.notAsked: the slot comes in with no gender.
-      notAsked: (slot: string, right: string) => `${slot}: ${right}, non fa parte della domanda`,
+      // As round.slotSpoken.notAsked: "domanda" takes the agreement, so the slot needs no gender.
+      notAsked: (slot: string, right: string) => `${slot}: ${right}, domanda non posta`,
     },
     retake: 'Rifai l’esame',
   },
@@ -323,9 +323,9 @@ export const it: Messages = {
       pending: (slot: string) => `${slot}: da indovinare dopo`,
       correct: (slot: string, value: string) => `${slot}: ${value}, esatto`,
       wrong: (slot: string, value: string) => `${slot}: ${value}, la risposta giusta`,
-      // Not "non richiesto": Età and Nazionalità are feminine, and the slot
-      // comes in as a parameter with no gender.
-      notAsked: (slot: string, value: string) => `${slot}: ${value}, non fa parte della domanda`,
+      // Not "non richiesto": Età and Nazionalità are feminine and the slot comes in
+      // with no gender, so "domanda" takes the agreement.
+      notAsked: (slot: string, value: string) => `${slot}: ${value}, domanda non posta`,
     },
     leave: 'Esci dalla partita',
     shirtNumber: (no: number) => `Maglia numero ${no}`,
