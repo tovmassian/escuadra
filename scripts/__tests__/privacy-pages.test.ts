@@ -207,6 +207,47 @@ describe('boundPreviousPages', () => {
   it('refuses a page whose applies line is not the one it expects', () => {
     expect(() => boundPreviousPage('<p class="applies">something else</p>', 'en')).toThrow();
   });
+
+  // One bad page must leave the folder as it was: a re-run would otherwise
+  // fail on the languages already bounded.
+  it('writes nothing when a later language cannot be bounded', () => {
+    const dir = mkdtempSync(path.join(os.tmpdir(), 'privacy-bound-atomic-'));
+    try {
+      const folder = path.join(dir, PREVIOUS_POLICY.dir);
+      mkdirSync(folder, { recursive: true });
+      const last = SUPPORTED_LANGUAGES[SUPPORTED_LANGUAGES.length - 1];
+      const written = new Map<string, string>();
+      for (const language of SUPPORTED_LANGUAGES) {
+        const { site } = CATALOGS[language].about;
+        const html =
+          language === last
+            ? '<p class="applies">something else</p>\n'
+            : `<p class="applies">${escapeHtml(site.appliesTo('2.0'))} <a href="../../privacy.html">x</a></p>\n`;
+        writeFileSync(path.join(folder, PAGE_FILES[language]), html);
+        written.set(language, html);
+      }
+      expect(() => boundPreviousPages(dir)).toThrow();
+      for (const language of SUPPORTED_LANGUAGES) {
+        expect(readFileSync(path.join(folder, PAGE_FILES[language]), 'utf8')).toBe(
+          written.get(language),
+        );
+      }
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('refuses a page whose applies line appears twice', () => {
+    const { site } = CATALOGS.en.about;
+    const line = `<p class="applies">${escapeHtml(site.appliesTo('2.0'))}</p>\n`;
+    expect(() => boundPreviousPage(line + line, 'en')).toThrow();
+  });
+
+  it('refuses a page already bounded, so a second run cannot double-apply', () => {
+    const { site } = CATALOGS.en.about;
+    const bounded = `<p class="applies">${escapeHtml(site.appliesToOnly('2.0'))}</p>\n`;
+    expect(() => boundPreviousPage(bounded, 'en')).toThrow();
+  });
 });
 
 // `PRIVACY_PAGES=<dir> PRIVACY_UPDATED=2026-10-21 npx vitest run

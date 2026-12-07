@@ -207,10 +207,13 @@ export function boundPreviousPage(html: string, language: SupportedLanguage): st
   return parts.join(escapeHtml(site.appliesToOnly(PREVIOUS_POLICY.version)));
 }
 
-/** Bounds every language's page of the previous policy in <dir>, in place. */
+/** Bounds every language's page of the previous policy in <dir>, in place. Writes
+ *  nothing unless every page bounds. */
 export function boundPreviousPages(dir: string): void {
-  for (const language of SUPPORTED_LANGUAGES) {
+  // Every page is bounded before any is written: one bad page leaves the folder as it was.
+  const pages = SUPPORTED_LANGUAGES.map((language) => {
     const file = path.join(dir, PREVIOUS_POLICY.dir, PAGE_FILES[language]);
-    writeFileSync(file, boundPreviousPage(readFileSync(file, 'utf8'), language));
-  }
+    return { file, html: boundPreviousPage(readFileSync(file, 'utf8'), language) };
+  });
+  for (const { file, html } of pages) writeFileSync(file, html);
 }
