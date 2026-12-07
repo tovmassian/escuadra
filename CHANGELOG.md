@@ -57,6 +57,12 @@ national squads.
 - Over the air, 2026-11-13: 47 squads follow the November international window, and
   American Samoa and the Solomon Islands join the nations, from the first weekly squad
   sweep: 96 club and 159 national squads in all (#164, #290).
+- Over the air, 2026-11-18: 68 squads follow their latest call-ups, and Dominica, Libya and
+  the Maldives join the nations, from the weekly squad sweep: 96 club and 162 national
+  squads in all (#164, #294).
+- Over the air, 2026-12-07: 45 squads follow their latest call-ups, and Belarus, Israel,
+  Liechtenstein, Malta and Russia join the nations, from three weeks of the squad sweep: 96
+  club and 167 national squads in all (#164, #299).
 
 ### Removed
 
