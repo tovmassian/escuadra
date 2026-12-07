@@ -495,6 +495,90 @@ describe('title-decisive matching', () => {
     expect(plan.newPlayers).toEqual([]);
   });
 
+  it('matches each row to the record whose own article it links, beside a base-equivalent namesake', () => {
+    // Maldives: the bare [[Ahmed Aiham]] (born 2002) and [[Ahmed Aiham
+    // (footballer, born 1998)]] are both base-equivalent to each other, but
+    // each row links exactly one record's own article: that decides it.
+    const stored = [
+      player({
+        id: 'ahmed-aiham',
+        name: 'Ahmed Aiham',
+        wikiTitle: 'Ahmed Aiham (footballer, born 1998)',
+      }),
+      player({ id: 'ahmed-aiham-2', name: 'Ahmed Aiham', wikiTitle: 'Ahmed Aiham' }),
+    ];
+    const plan = reconcileTeam({
+      envelope: envelope(
+        [
+          row({ name: 'Ahmed Aiham', title: 'Ahmed Aiham (footballer, born 1998)', no: 12 }),
+          row({ name: 'Ahmed Aiham', title: 'Ahmed Aiham', no: 10 }),
+        ],
+        { kind: 'nation' },
+      ),
+      storedSquad: squad([
+        { playerId: 'ahmed-aiham-2', no: 10 },
+        { playerId: 'ahmed-aiham', no: 12 },
+      ]),
+      players: stored,
+    });
+    expect(plan.ambiguous).toEqual([]);
+    expect(plan.newPlayers).toEqual([]);
+    expect(plan.squad.members.map((m) => [m.playerId, m.no])).toEqual([
+      ['ahmed-aiham-2', 10],
+      ['ahmed-aiham', 12],
+    ]);
+  });
+
+  it("gives a forked record the nation row's position, not the one fork copied", () => {
+    // Andorra: `fork iker-alvarez` copies the goalkeeper's GK onto the record
+    // for the other Iker Álvarez, a defender. No apply has filled it yet.
+    const forked = player({
+      id: 'iker-alvarez-2',
+      name: 'Iker Álvarez',
+      position: 'GK',
+      nationality: '',
+      club: null,
+      birth: null,
+      wikiTitle: 'Iker Álvarez Sánchez',
+    });
+    const plan = reconcileTeam({
+      envelope: envelope(
+        [
+          row({
+            name: 'Iker Álvarez',
+            title: 'Iker Álvarez Sánchez',
+            position: 'DF',
+            nationality: 'Andorra',
+          }),
+        ],
+        { kind: 'nation' },
+      ),
+      storedSquad: null,
+      players: [forked],
+    });
+    expect(plan.updatedPlayers[0]?.position).toBe('DF');
+  });
+
+  it('keeps a club-applied position when a nation row disagrees', () => {
+    const stored = player({
+      id: 'simeone',
+      name: 'Giuliano Simeone',
+      position: 'MF',
+      nationality: 'Argentina',
+    });
+    const plan = reconcileTeam({
+      envelope: envelope(
+        [row({ name: 'Giuliano Simeone', position: 'FW', nationality: 'Argentina' })],
+        {
+          kind: 'nation',
+        },
+      ),
+      storedSquad: null,
+      players: [stored],
+    });
+    expect(plan.updatedPlayers.find((p) => p.id === 'simeone')?.position ?? 'MF').toBe('MF');
+  });
+
   it('falls back to name matching when the wikiTitle key is absent', () => {
     // Every record in data/players.json predates the field and carries no
     // wikiTitle key at all, so `=== null` is false for them and titlesOf

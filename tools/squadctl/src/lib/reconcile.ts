@@ -362,6 +362,27 @@ export function reconcileTeam({
     return null;
   };
 
+  /** Of several records a row's title matches, the one whose own article it
+   *  links (equal once normalised), or undefined when that is not exactly one.
+   *  Base equivalence relates a bare [[Ahmed Aiham]] to `Ahmed Aiham
+   *  (footballer, born 1998)` too, but the record stored under the bare title
+   *  is the one the row means, as in `namesakeProof`. */
+  const ownArticle = <T>(
+    candidates: T[],
+    toPlayer: (c: T) => Player | undefined,
+    rowTitle: string | undefined,
+  ): T | undefined => {
+    if (rowTitle === undefined) return undefined;
+    const own = candidates.filter((c) => {
+      const candidate = toPlayer(c);
+      return (
+        candidate !== undefined &&
+        titlesOf(candidate).some((title) => normalizeName(title) === normalizeName(rowTitle))
+      );
+    });
+    return own.length === 1 ? own[0] : undefined;
+  };
+
   const byNorm = new Map<string, Player[]>();
   for (const player of players) {
     for (const name of namesOf(player)) {
@@ -551,8 +572,10 @@ export function reconcileTeam({
         titleVerdict(candidate, row.title) === 'match'
       );
     });
-    if (titled.length === 1) {
-      player = byId.get(titled[0]?.playerId ?? '');
+    const ownInSquad =
+      titled.length > 1 ? ownArticle(titled, (m) => byId.get(m.playerId), row.title) : undefined;
+    if (titled.length === 1 || ownInSquad !== undefined) {
+      player = byId.get((ownInSquad ?? titled[0])?.playerId ?? '');
       matchedInSquad = true;
     } else if (titled.length > 1) {
       // A bare [[Otávio]] against two stored Otávios. Base equivalence relates
@@ -583,7 +606,8 @@ export function reconcileTeam({
         player = globallyTitled[0];
         if (player) consumed.add(player.id);
       } else if (globallyTitled.length > 1) {
-        const resolved = separatePlayers(globallyTitled, row);
+        const resolved =
+          ownArticle(globallyTitled, (c) => c, row.title) ?? separatePlayers(globallyTitled, row);
         if (resolved === null) {
           ambiguous.push({
             name: row.name,
@@ -713,10 +737,15 @@ export function reconcileTeam({
       //   club squad   -> owns `club` (they play there) and `position`
       //                   (its article tracks them week to week)
       //   nation squad -> owns `nationality` (they play for that country)
+      //
+      // A record no squad has applied yet has no nationality: `fork` writes it
+      // with a copied position only because `position` admits no null. Its
+      // first row, of either kind, gives it its own position.
       const fromClub = envelope.team.kind === 'club';
+      const neverApplied = player.nationality === '';
       const merged: Player = {
         ...player,
-        position: fromClub ? row.position : player.position,
+        position: fromClub || neverApplied ? row.position : player.position,
         nationality: fromClub
           ? player.nationality || (row.nationality ?? '')
           : (row.nationality ?? player.nationality),

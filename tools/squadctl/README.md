@@ -313,6 +313,8 @@ Writes a second record for a different real person who shares a display name —
 the two Otávios, the two Vitinhas. Copies the name and position; deliberately
 does **not** copy `birth`, `club` or `nationality`, because the birth date
 belongs to the original and the next `apply` fills the other two from the row.
+That `apply` also replaces the copied position with the row's, from a nation
+squad too: Andorra's second Iker Álvarez is a defender, the first a goalkeeper.
 
 ### `alias`
 
@@ -796,6 +798,10 @@ omitted and reported as `omitted-row`.
 **What you touch:** `retitle` and `fork` write `data/players.json`;
 `alias --title` writes `data/decisions.json`. Re-run `apply` afterwards either
 way.
+
+When a link relates to several records, the one stored under exactly that
+title wins: the Maldives' bare `[[Ahmed Aiham]]` is the record titled `Ahmed
+Aiham`, not `Ahmed Aiham (footballer, born 1998)`.
 
 Note that most redirect pairs never reach you: a link to the undisambiguated
 title (`[[Endrick]]` against `Endrick (footballer, born 2006)`) and an
