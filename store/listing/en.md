@@ -34,6 +34,7 @@ HOW IT WORKS
 Level 1 — a shirt number and a few clues (position, age, and club or nationality); pick the player from four names.
 Level 2 — a shirt number, age, and club or nationality; pick the name, then the position.
 Level 3 — the shirt number alone; pick the name from six drawn from the same squad, then the position, then the club or nationality.
+Exam mode — the whole squad on shirt numbers alone; type two letters of a name and pick it, then the position, then the club or nationality. Every answer is revealed at the end.
 
 A question is one scored unit. On levels 2 and 3 you only take the point if every part is right — there is no partial credit. The misses are the whole point of the exercise, so the results screen shows each player you got wrong, to go over before the next round.
 
@@ -43,7 +44,7 @@ ALSO
 • Study — browse any full squad as cards or a list, and hide the names to test yourself
 • Your squads — star a team and it waits for you on Home
 • Share a round as a picture or as text
-• Best score kept per team and per level
+• Best score and time kept per team, per level and for the exam
 • Light and dark themes, following your device setting by default
 • No account, no sign-in and no ads
 
@@ -55,11 +56,9 @@ Squad data is compiled from Wikipedia and Wikidata and reflects the season shown
 
 ## What's new (both, 500)
 
-A new look, and a rebuilt round, Results and Study.
-• Credited player photos from Wikimedia Commons, where available
-• 157 national squads, up from 46
-• In Spanish, French, Italian and German too
-• Swipe through your misses, or study a squad as cards or a list
-• Star a team to keep it in Your squads
-• Share a round as a picture or text
-• Anonymous usage statistics; switch them off in Settings
+Exam mode, and a clock on every round.
+• Exam mode: the whole squad on shirt numbers alone. Type two letters, pick the name and see every answer at the end; "Don't know" skips a player
+• Every round's time on Results, and a best that counts it: the higher score, then the faster time
+• Levels show each best's time too
+• A flawless round gets its a la escuadra celebration
+• Study's position filters show how many players each has
