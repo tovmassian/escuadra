@@ -1,0 +1,267 @@
+# Exam mode, time on every level, and Study's filters (2.1.0)
+
+Version 2.1.0, a store build. No GitHub issue: this slice tries a spec → plan → PR → release
+flow instead of issues and the board, and **this spec is the decision record** that an issue
+would otherwise be (§7). The owner approved every section in a brainstorming session on
+2026-12-07. A Claude Design session follows this spec (§9). Its canvas link and sealed
+decisions are added here before the plan is written.
+
+The slice has three parts:
+
+1. **Exam mode.** The "Soon" row on Difficulty and Settings becomes a playable mode: the
+   whole squad, on shirt numbers alone, answered by typing, with every answer revealed at
+   the end.
+2. **Time on every level.** Each round shows its time. A best becomes the highest score, then
+   the fastest time for that score.
+3. **Study's filters.** Study's position pills, still the 1.x `FilterPill`, become the team
+   picker's 2.0 pills.
+
+## 1. Exam mode
+
+Exam mode stands beside the ladder, not on it, as the 2.0 design placed it
+(`2026-10-23-difficulty-ladder-design.md` §4). It has no level number and is **always
+open**: it needs no level cleared. The 17 Nov analytics baseline shows why: almost nobody
+reaches level 3, and Study is used more than rounds are finished.
+
+### Getting in
+
+- **Difficulty:** `ExamModeRow` loses its dashed outline and its SOON chip and becomes
+  pressable. It keeps the clock glyph, "Exam mode" and "The whole squad, on shirt numbers
+  alone." It shows the best ("23/27 · 4:12", outdated as the ladder's bests are) or "Not
+  taken yet". The ladder's focused card stays the screen's main action.
+- **Settings:** the Coming next section goes, because nothing else is in it. `SoonChip`,
+  `examMode.soon`, `settings.sections.comingNext` and the dashed `SettingsSection` variant
+  go with it when nothing else uses them.
+- **Home's Continue** opens the team's screen as today. When the exam was the last round
+  played, its line names Exam mode and its best rather than a level.
+
+### What is asked
+
+- **Every squad member with a shirt number**, in shuffled order. Members with no number are
+  not asked, but their names are among the suggestions. Progress counts players: "7/27".
+- **Three parts, in the levels' order:** name, then position, then club (a nation squad) or
+  nationality (a club squad). A nation squad's player with no club (`club: null`) is asked
+  name and position only, so the exam covers the whole squad.
+- **No photo, no stat chips.** The prompt is the shirt number on the team banner. Age,
+  position and affiliation chips would give parts away.
+- **One question, every part right.** A player counts only when every part asked is right,
+  as on the levels. There is no partial credit.
+
+### Answering
+
+- **Name:** a text field, keyboard up. After **2 letters**, a strip above the keyboard
+  shows **up to 5** names from the squad. **Tapping a name answers.** Return answers only
+  when exactly one name is shown. Text that matches no one cannot be submitted, so nothing
+  is graded fuzzily: the answer is always an exact pick.
+- **Matching** (`lib/suggest.ts`, §4): both sides are folded to plain lower-case letters.
+  Accents are stripped (NFD, combining marks removed), and letters that do not decompose are
+  mapped (`ø`→`o`, `æ`→`ae`, `œ`→`oe`, `ß`→`ss`, `ł`→`l`, `đ`/`ð`→`d`, `þ`→`th`, `ı`→`i`).
+  Spaces, hyphens, apostrophes and dots separate words. A name matches when the query is a
+  prefix of the name **from the start of one of its words**: "mbap" finds Mbappé, "ode"
+  Ødegaard, "vinicius j" Vinícius Júnior. Matches from the name's first word rank first,
+  then the rest, each group alphabetical in the app's language.
+- **Position:** the four position chips (`positionCode`, as the levels show them) take the
+  strip's place. The field keeps focus, so the keyboard stays up for the whole exam, and it
+  ignores typing during this part.
+- **Club or nationality:** the same field and strip. Clubs come from **every club named in
+  the bundled data** (about 1,500). Nationalities come from **every nationality in the
+  bundled data** (177), shown and matched in the app's language (`nationalityName`).
+- **Don't know** is always on screen. It ends the player: the current part and every part
+  after it count as unanswered, and the player is missed.
+- **No feedback until the end.** An answer gives a neutral tick and moves straight on, to
+  the next part or the next player. Nothing turns green or red, no haptic tells right from
+  wrong, and an answer cannot be changed.
+- **One name, two players.** Grading compares the picked option's text, so where a squad
+  has two players with one display name (Bhutan's two "Tenzin Dorji"), either counts.
+- **Back** leaves the exam as it leaves a level. The round lives in the ephemeral session
+  store, so an exam does not survive the app being killed (`stores.md`).
+- **The clock** is the levels' active-time clock (`activeMs`, #221).
+
+### The reveal
+
+Results is where the answers appear:
+
+- The score ("23/27"), the time, and the best. A flawless exam is **a la escuadra**, with
+  the round-over celebration the levels use, and the same rating prompt rule (#57).
+- **Every player, misses first,** each group by shirt number. A card shows the number, the
+  name, position and club or nationality. A missed part shows what was given, or "Don't
+  know", beside the right answer. A card shows the player's photo, credited, where Commons
+  has one: "no images" is for the exam itself, and the reveal is study material.
+- **Retake exam**, **Study this squad**, and Close. No Share in this version.
+
+### How to play
+
+One tip on the first exam question: type 2 letters and pick the name, and the answers come
+at the end. It is a new `TipScreen`, `'exam'`, shown once like the others.
+
+## 2. Time on every level
+
+- **Every Results screen shows the round's time** (m:ss; h:mm:ss from an hour), read by a
+  screen reader in words. Levels and the exam alike.
+- **A best is the highest score, then the fastest time for it.** An equal score in a
+  faster time replaces the best; a lower score never does, however fast. Speed only counts
+  once the answers are right, so tapping through quickly never earns a best.
+- `BestScore` (`lib/bestScore.ts`) gains `ms?: number` and, for the exam, `total?: number`
+  (the players asked, since a squad's size changes with the weekly sweep). Both are
+  optional: a best from before 2.1.0 has no time, and the first round that equals it adds
+  one. No storage migration.
+- **Where it shows:** Results (time and best), Difficulty's rungs and focused card ("YOUR
+  BEST · 9/10 · 1:42") and the Exam mode row. Home's Continue line shows no time: its text
+  is at its length budget.
+- An outdated best, and the three resets (`stores.md`), treat the time as they treat the
+  score. Start over's sheet lists the exam's best beside the levels'.
+
+## 3. Study's filters
+
+Study's All / GK / DF / MF / FW pills are `FilterPill` from v0: about 28 pt tall, below the
+44 pt tap target, filled with the 1.x indigo, with a hard-coded border width. The 2.0
+redesign kept them (`2026-10-15-play-redesign-2-0-design.md`, Study). They become the team
+picker's `PickerPill`: 40 pt inside a 44 pt target, hairline border, `ctaBg` when chosen.
+
+- `PickerPill` gains an optional `count`, drawn in mono after the label, as the Clubs and
+  Nations tabs draw theirs, and spoken after it ("Goalkeepers, 3").
+- `FilterPill` is deleted, with the type styles only it uses. Study was its last user.
+- The wider pills overflow the row's width. The row already scrolls sideways, and the
+  partly hidden last pill shows that it does.
+- Study's tip that rings the pills keeps its target.
+
+## 4. Build
+
+An exam is a round in which every part offers every answer, found by typing instead of a
+grid. The engine, the scoring and the no-partial-credit rule stay; the input is new.
+
+| Piece                            | Change                                                                                                                                                                                                                                          |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `lib/questionEngine.ts`          | `buildExam({ squad, roster, clubs, nationalities, seed })`: every numbered member, shuffled. Each part's `options` is the whole pool (the squad's names, the four positions, every club or nationality) and `correctIndex` the subject's. Pure. |
+| `lib/suggest.ts` (new)           | `suggest(query, options, labelOf, limit = 5)`: folding, word-start matching and ranking as §1 says. Pure.                                                                                                                                       |
+| `lib/bestScore.ts`               | `ms` and `total`; `nextBest` compares score, then time.                                                                                                                                                                                         |
+| `lib/scoring.ts`                 | `scoreKey` accepts `'exam'`: `${squadId}:exam`.                                                                                                                                                                                                 |
+| `stores/session.ts`              | A round's level is `Level \| 'exam'`. `answerPart(null)` is Don't know and ends the player.                                                                                                                                                     |
+| `stores/progress.ts`             | `recordScore` takes the time and, for the exam, the total. `lastPlayed.level` may be `'exam'`.                                                                                                                                                  |
+| `app/play/[squadId]/exam/` (new) | The exam's question screen and Results. The level screens are already 618 and 861 lines, so they get no exam branches. Shared pieces are reused: banner, progress, Back, the clock, Results' player cards and credits.                          |
+| `components/ExamInput.tsx` (new) | The field, the strip (names, clubs, nationalities, or the position chips) and Don't know.                                                                                                                                                       |
+| `components/ExamModeRow.tsx`     | Pressable, with the best.                                                                                                                                                                                                                       |
+| `components/PickerPill.tsx`      | `count`. `FilterPill` deleted.                                                                                                                                                                                                                  |
+
+- **No new dependency.** React Native's `TextInput` and `KeyboardAvoidingView` do it.
+  `app.json` changes only its version. The field sets autocorrect, auto-capitalise,
+  spell-check and autofill off.
+- **Text size:** the strip and its chips stop at `fontScaleCap.display`, as a pinned bar's
+  text does (`design-tokens.md`). Results' list grows and scrolls.
+- **Screen readers:** the field is labelled by the part asked. The number of suggestions
+  shown is announced as it changes. Each suggestion is a button.
+- **Rules updated in the same PR:** `quiz.md` gets Exam mode's prompt and parts and its
+  typed answering. Levels 1–3 stay tap-only, and the team picker's search stays the other
+  exception. `stores.md` gets the best's time.
+- **In-flight overlap:** `docs/sweep-changelog-counts` (local, no PR) edits `CHANGELOG.md`
+  and `docs/release.md`. `sweep-294-local` edits `types/squad.ts`. Whichever lands second
+  rebases.
+
+## 5. Statistics, About and the stores
+
+Exam rounds are reported, so what leaves the device changes: a disclosure review, shipped
+in the store build (guardrail 4).
+
+- `round.started`, `round.completed` and `round.left`: `level` gains the value `'exam'`
+  (the contract allows adding a value). `round.completed` gains `total` (players asked) and
+  `dontKnow` (how many were answered Don't know), on exam rounds only. `round.left` gains
+  `total`. On a Don't-know player, the part it was pressed on and every later part count in
+  `missedName`, `missedPosition` and `missedClubOrNationality`.
+- `source`: an exam from Difficulty is `'ladder'` ("the team's screen" in About), and Retake
+  is `'retry'`. No new value.
+- `tips.closed`: `screen` gains `'exam'`.
+- `result.shared` is unchanged: the exam has no Share.
+- **Time adds nothing new:** `seconds` already goes with every round, and best times stay on
+  the device.
+- **Nothing typed is ever sent.** About already says statistics never include "your answers
+  or anything you type"; that stays true. `lib/__tests__/telemetryEvents.test.ts` pins the
+  allowlist, and every new property is a number or an enum value.
+- **About** (`en.about`, and every catalog's): the statistics paragraph names exam rounds,
+  the players asked and the Don't knows. The storage paragraph reads "your best score, and
+  its time, for each team, difficulty level and Exam mode". The count stays twelve.
+- **The privacy pages** get a new folder: `POLICY_VERSION` `'2.1'`, `POLICY_DIR`
+  `privacy/3/`. The 2.0 folder's applies line gains its upper bound (`scripts/privacy-pages.ts`).
+- **The data dictionary** (`2026-10-26-telemetry-2-0-design.md`) gets the new value and
+  properties.
+- **`store/declarations.md`** is checked against the new statistics, and changed if
+  Apple's or Google's answers change. **`store/app-review-notes.txt`** gets Exam mode in its
+  walkthrough.
+
+## 6. Release prep in the PR
+
+The PR carries everything the cut would otherwise do for this version, so the cut is
+branch, store-build, paste, submit and tag (`docs/release.md`, Cut a release):
+
+1. `app.json` at 2.1.0 (step 1).
+2. `CHANGELOG.md`'s `## [2.1.0] - Unreleased`: Exam mode; time and best time; Study's
+   filters (step 3).
+3. The store listing, with the `escuadra-store-listing` skill (step 4): What's new in all
+   five languages and an Exam mode line in the description. **The listing screenshots stay
+   as they are**, so the cut skips step 7's capture of every language. An exam screenshot
+   can come with a later listing change.
+4. About in all five catalogs and the privacy pages' new folder (step 5). The pages are
+   generated outside the repo, their diff goes in the PR body, and they reach `gh-pages`
+   after merge on the owner's OK.
+5. `design/screens/` regenerated (`design-handoff.md`).
+
+Every new or changed text, in every language, goes to a native-speaker review until clean,
+and meaning changes go to the owner. The PR merges only after every sign-off, so the plan
+drafts About and the listing first and the reviews run while the code is built.
+
+## 7. Working without an issue
+
+Small changes, since this is an experiment:
+
+- **`CLAUDE.md`:** scope may also live in "an approved spec in `docs/superpowers/specs/`".
+  Where an issue settles scope or changes a product guardrail, an approved spec does too.
+- **`CHANGELOG.md` convention:** a PR aimed at a version writes its own line under that
+  version's Unreleased section. The header's "not listed: its milestone is" changes to
+  match.
+- **`docs/release.md`, Cut a release:** step 3 checks the section against the milestone's
+  PRs rather than writing it. Steps 1 and 4 note that a version's PR may already have done
+  them. "A version in progress: its milestone and its release issue" also names the spec.
+- **Milestone `v2.1.0`**, created, holding the PR. Branch `feat/exam-mode`, commits citing
+  the PR number only.
+- **The issue-runner skill is unchanged:** it runs work that starts from an issue. Here the
+  plan carries the finish list: `npm run check`, `design/screens/`, rules, review shots
+  (`review-shots.ts`), and a device checklist in the PR body.
+
+## 8. Testing
+
+- **Unit tests** for the pure pieces: `buildExam` (every numbered member once, free agents
+  with two parts, pools whole, deterministic per seed); `suggest` (folding, each mapped
+  letter, word starts, multi-word queries, the 2-letter floor, ranking, the limit);
+  `nextBest` (score then time, outdated, a time-less old best); the exam's Results view
+  (misses first, Don't know rows); the telemetry allowlist.
+- **The progress store test** keeps `INITIAL` and the resets covering the exam key.
+- **Catalog, budget and About-hash tests** move with the new copy (`i18n.md`).
+- **On devices,** an iPhone and an Android phone (`docs/device-testing.md`), since a web
+  build cannot show the keyboard: the keyboard stays up through a whole exam; the strip
+  sits above it on both platforms; Return answers only with one name shown; Don't know;
+  VoiceOver and TalkBack read the field and the suggestions; the largest text size; Reduce
+  Motion on the reveal.
+
+## 9. The design session
+
+After this spec is approved, the canvas draws:
+
+- The exam question: number and banner, the field, the strip with names, with clubs, with
+  the position chips, no matches, Don't know, and progress.
+- The reveal: the score block, a missed player, a Don't-know player, a right one.
+- Difficulty's Exam mode row, played and not, and the rungs and focused card with a time.
+- The levels' Results with time and best.
+- Study's filter row with the picker's pills.
+
+Both themes. The final English text and its `≤ N chars` budgets are settled on the canvas.
+Translations follow from that text. The Claude Design connector failed its login when
+this spec was written: run `/design-login` before the session.
+
+## Not in this version
+
+- **A countdown.** If one comes, revisit a one-time "Later": a player sent once to the end
+  of the queue, with only an answer or Don't know the second time. With a clock, leaving a
+  player for later becomes a way to manage time; without one it only lets the suggestions
+  seen in between prompt the answer.
+- Sharing an exam result.
+- An exam screenshot in the store listing.
+- Resuming an exam after the app is killed.
