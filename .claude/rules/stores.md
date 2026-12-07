@@ -11,9 +11,12 @@ paths:
   `stores/session.ts` is ephemeral — current round state. A half-finished round
   must not survive an app restart. Put new state in whichever of the two fits;
   add a third store only when neither does, and say why in the PR.
+- A best keeps its time (`ms`) and, for the exam, its `total`; a higher score wins, and an
+  equal score in less time (`nextBest`, `lib/bestScore.ts`). A best from before 2.1.0 has
+  no time until a round equals it.
 - Three resets (#197): `resetSquad` drops one squad's scores, `reset()` clears every score
   and Continue, `factoryReset` returns every field to `INITIAL` but the usage statistics
-  choice and `reviewAskedVersion`. A new field joins `INITIAL`, and
+  choice and `reviewAskedVersion`. They clear the exam's best as the levels'. A new field joins `INITIAL`, and
   `stores/__tests__/progress.test.ts` fails until it does.
 - Zustand's `persist` defaults to `localStorage`, which does not exist here. Use
   `createJSONStorage(() => AsyncStorage)`.
@@ -21,4 +24,4 @@ paths:
   telemetry's random `installId` and its queue of statistics waiting to be sent
   (`telemetryQueue`), next to the Settings opt-out. Switching usage statistics off empties
   the queue. `stores/session.ts` holds the round's active time (`activeMs`), which a new
-  round starts at 0.
+  round starts at 0, and `previousBest`; its `level` may be `'exam'`.

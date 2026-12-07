@@ -3,12 +3,25 @@
 What each version of Escuadra shipped, newest first, in the form of
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions are `app.json`'s.
 
-A version's section is written when its release branch is cut, from the PRs in its
-milestone ([`docs/release.md`](docs/release.md#cut-a-release)). An over-the-air change adds
-its line to its version's section, under the category that fits and with the date it
-shipped, in the change's own PR, or on `main` with its pick when the release branch has no
-`CHANGELOG.md` ([`docs/release.md`](docs/release.md#ship-a-js-fix)).
-Work on `main` that no release branch holds yet is not listed: its milestone is.
+A version's section is checked when its release branch is cut, against the PRs in its
+milestone ([`docs/release.md`](docs/release.md#cut-a-release)). A PR aimed at a version
+writes its own line under that version's Unreleased section, in its own PR. An
+over-the-air change adds its line to its version's section, under the category that fits
+and with the date it shipped, in the change's own PR, or on `main` with its pick when the
+release branch has no `CHANGELOG.md`
+([`docs/release.md`](docs/release.md#ship-a-js-fix)).
+
+## [2.1.0] - Unreleased
+
+### Added
+
+- Exam mode: the whole squad on shirt numbers alone, answered by typing and picking, with every answer revealed at the end.
+- Every round's time on Results, and a best that counts it: the higher score, then the faster time. Difficulty shows each best's time.
+- A flawless round's a la escuadra celebration: the round's shirt numbers rise behind the score.
+
+### Changed
+
+- Study's position filters are the team picker's pills, with each position's count.
 
 ## [2.0.0] - Unreleased
 

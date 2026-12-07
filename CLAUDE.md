@@ -117,7 +117,9 @@ How changes reach users, the branch model and every procedure:
 
 ## Scope
 
-Scope lives in GitHub, in milestones and issues, not in this file. If the issue being
+Scope lives in GitHub, in milestones and issues, not in this file. An approved spec in
+`docs/superpowers/specs/` may hold it too, in place of an issue; where an issue would
+settle scope or change a product guardrail, so does the spec. If the issue being
 worked on asks for something (analytics, photos, a backend call, a new mode,
 monetisation), that is the decision: build it well within the guardrails. Stop and ask
 only when a request would break a legal guardrail, or when no issue covers it and it

@@ -4,6 +4,8 @@ paths:
   - "lib/scoring.ts"
   - "lib/roundView.ts"
   - "lib/prng.ts"
+  - "lib/examPools.ts"
+  - "lib/suggest.ts"
   - "app/play/**"
   - "components/Answer*.tsx"
   - "components/SlotChip.tsx"
@@ -36,6 +38,18 @@ game trivial; same-position and same-squad distractors make it a real test. On
 level 3 the name distractors are drawn from the **same squad**, so they are
 genuinely confusable.
 
+## Exam mode
+
+The whole squad, beside the ladder and always open (spec
+`docs/superpowers/specs/2026-12-07-exam-mode-design.md`). Every numbered member is
+asked once, in a shuffled order, on the shirt number alone: the name, the position,
+then the club or nationality as on level 3. A free agent, or a club value that is no
+club (`NOT_CLUBS` in `lib/examPools.ts`), is asked two parts. Every part is asked even
+after a wrong one, nothing says right or wrong until Results, and "Don't know" ends the
+player, missed. The no-partial-credit rule holds. The best is `${squadId}:exam`, with
+its `total`, since the squad's size changes with the sweep. `buildExam` in
+`lib/questionEngine.ts` stays pure, as `buildRound` does.
+
 ## The question engine
 
 **`lib/questionEngine.ts` stays pure.** No React, no store imports, no I/O.
@@ -51,8 +65,9 @@ worst possible version of these levels. Do not add free-text answering or
 fuzzy name matching to their questions. A new mode may take other input when
 its issue asks for it.
 
-The one exception is the **team picker's search field** (filtering the
-club/nation list as you type): narrowing a list is not answering a
-question, and typing a few letters is the normal way to find one team
-among many. Keep the exception scoped to that field — do not add free-text
-input anywhere else in the app.
+Two fields take typing, and only these. The **team picker's search** narrows the
+club/nation list: narrowing a list is not answering a question. **Exam mode's field**
+finds an answer: two letters show up to five matches, folded and matched at word starts
+(`lib/suggest.ts`), and the answer is always a tap on one, or Return when only one is
+shown, so it is graded exactly as a tap is. No fuzzy matching, and nothing typed is
+ever stored or sent. Do not add free-text input anywhere else.

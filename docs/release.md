@@ -22,7 +22,7 @@ never changes its fingerprint.
 **Where things stand.** What each version shipped: [`CHANGELOG.md`](../CHANGELOG.md).
 Which builds are live, and on which runtime: EAS
 (`npx eas-cli build:list --build-profile production --status finished --limit 5`, both platforms)
-and the store consoles. A version in progress: its milestone and its release issue. None
+and the store consoles. A version in progress: its milestone, and its release issue or approved spec. None
 of it is written here, because a copy goes stale.
 
 ## How an update reaches a device
@@ -87,8 +87,8 @@ What the fingerprint can't see:
   entered in Play Console and App Store Connect from a paste sheet
   ([Change the store listing](#change-the-store-listing)),
   and the web privacy pages (`scripts/privacy-pages.ts`), published on `gh-pages`.
-  The pages are versioned: `privacy.html` is the 1.x policy and
-  2.0's go in `privacy/2/`. A store's privacy URLs (Apple's, one per locale) move to a
+  The pages are versioned: `privacy.html` is the 1.x policy, 2.0's are in `privacy/2/`
+  and 2.1's in `privacy/3/`. A store's privacy URLs (Apple's, one per locale) move to a
   version's pages when that store's App Privacy or Data safety answers are updated for
   it (before review on Apple, when the build is uploaded on Play), because the
   answers and the URLs both belong to the app, not to a version. The pages must
@@ -212,20 +212,23 @@ a PR into the release branch, close the freeze, merge, and take the fix to `main
 
 A new version from `main`:
 
-1. The `app.json` version bump lands on `main` by PR.
+1. The `app.json` version bump lands on `main` by PR. A version's PR may already have
+   done this.
 2. Cut the branch: `git push origin origin/main:refs/heads/release/X.Y.Z`. Fixes found
    from here on go into it by PR and on to `main` by cherry-pick.
-3. On `main`, write the version's section of [`CHANGELOG.md`](../CHANGELOG.md) from the
-   milestone's merged PRs (`gh pr list --state merged --search "milestone:vX.Y.Z"`), and
-   pick it to the branch.
+3. On `main`, check the version's section of [`CHANGELOG.md`](../CHANGELOG.md) against the
+   milestone's merged PRs (`gh pr list --state merged --search "milestone:vX.Y.Z"`),
+   writing any line a PR left out, and pick it to the branch.
 4. On `main`, draft the version's store listing with the `escuadra-store-listing` skill:
    What's new from step 3's section, and any other field or screenshot the version
-   changes. It merges once each translation's native reviewer signs off; pick it to the
-   branch.
+   changes. A version's PR may already have drafted it. It merges once each translation's
+   native reviewer signs off; pick it to the branch.
 5. Only if the release changes what leaves the device (guardrail 4 in `CLAUDE.md`):
    - Give the version its own folder (`POLICY_VERSION` and `POLICY_DIR` in
      `scripts/privacy-pages.ts`, whose comment says what the superseded folder gets), then
-     generate and publish it before the build.
+     generate and publish it before the build. Publishing it is one `gh-pages` commit
+     that also bounds the superseded folder (`boundPreviousPages`, run with `PRIVACY_BOUND`
+     on a `gh-pages` checkout): its applies line gains an upper bound, nothing else.
    - When the builds reach the stores, enter `store/declarations.md`'s App Privacy and
      Data safety answers and move each store's privacy URLs (Apple's, one per locale) to
      the new folder at the same moment: Play when step 6 uploads the build, Apple before
