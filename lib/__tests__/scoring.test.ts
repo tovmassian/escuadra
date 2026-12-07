@@ -20,4 +20,9 @@ describe('scoreKey', () => {
   it('joins squad and level into the bestScores storage key', () => {
     expect(scoreKey('barcelona', 2)).toBe('barcelona:2');
   });
+
+  it("keys the exam's best by its own name", () => {
+    expect(scoreKey('spain', 'exam')).toBe('spain:exam');
+    expect(scoreKey('spain', 2)).toBe('spain:2');
+  });
 });

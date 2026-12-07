@@ -110,7 +110,7 @@ describe('ladderRows', () => {
   // outdated best whatever its value, so a lower score locks the levels above.
   it('locks the levels above again when a lower score replaces an outdated clear', () => {
     const bests = current({ 'bar:1': 10, 'bar:2': 9 }, OLD);
-    bests['bar:1'] = nextBest(bests['bar:1'], 5, NOW);
+    bests['bar:1'] = nextBest(bests['bar:1'], { score: 5, ms: 0 }, NOW);
     const rows = ladderRows('bar', bests, NOW);
     expect(rows.map((r) => r.status)).toEqual(['unlocked', 'locked', 'locked']);
   });

@@ -15,30 +15,62 @@ describe('isOutdated', () => {
 });
 
 describe('nextBest', () => {
-  it('keeps a first round, even a 0/10', () => {
-    expect(nextBest(undefined, 0, NOW)).toEqual({ score: 0, squadUpdated: NOW });
-  });
+  const round = (score: number, ms: number) => ({ score, ms });
 
-  it('keeps the higher of two rounds on the current squad', () => {
-    expect(nextBest({ score: 6, squadUpdated: NOW }, 8, NOW)).toEqual({
-      score: 8,
+  it('keeps a first round, even a 0/10, with its time', () => {
+    expect(nextBest(undefined, round(0, 50_000), NOW)).toEqual({
+      score: 0,
       squadUpdated: NOW,
-    });
-    expect(nextBest({ score: 8, squadUpdated: NOW }, 6, NOW)).toEqual({
-      score: 8,
-      squadUpdated: NOW,
+      ms: 50_000,
     });
   });
 
-  it('keeps an equal score as it was', () => {
-    const prev = { score: 7, squadUpdated: NOW };
-    expect(nextBest(prev, 7, NOW)).toBe(prev);
+  it('keeps the higher of two rounds on the current squad, however fast the lower', () => {
+    const best = { score: 6, squadUpdated: NOW, ms: 90_000 };
+    expect(nextBest(best, round(8, 120_000), NOW)).toEqual({
+      score: 8,
+      squadUpdated: NOW,
+      ms: 120_000,
+    });
+    const eight = { score: 8, squadUpdated: NOW, ms: 120_000 };
+    expect(nextBest(eight, round(6, 10_000), NOW)).toBe(eight);
   });
 
-  it('replaces an outdated best with a round on the current squad, whatever its value', () => {
-    expect(nextBest({ score: 10, squadUpdated: OLD }, 3, NOW)).toEqual({
+  it('takes an equal score in a faster time, and keeps the best on a slower one', () => {
+    const best = { score: 8, squadUpdated: NOW, ms: 100_000 };
+    expect(nextBest(best, round(8, 90_000), NOW)).toEqual({
+      score: 8,
+      squadUpdated: NOW,
+      ms: 90_000,
+    });
+    expect(nextBest(best, round(8, 100_000), NOW)).toBe(best);
+    expect(nextBest(best, round(8, 110_000), NOW)).toBe(best);
+  });
+
+  it('gives a best from before 2.1.0 its time on the first equal round', () => {
+    const timeless = { score: 8, squadUpdated: NOW };
+    expect(nextBest(timeless, round(8, 200_000), NOW)).toEqual({
+      score: 8,
+      squadUpdated: NOW,
+      ms: 200_000,
+    });
+  });
+
+  it('replaces an outdated best whatever its score', () => {
+    const old = { score: 10, squadUpdated: OLD, ms: 30_000 };
+    expect(nextBest(old, round(3, 300_000), NOW)).toEqual({
       score: 3,
       squadUpdated: NOW,
+      ms: 300_000,
+    });
+  });
+
+  it("keeps an exam's total", () => {
+    expect(nextBest(undefined, { score: 23, ms: 250_000, total: 27 }, NOW)).toEqual({
+      score: 23,
+      squadUpdated: NOW,
+      ms: 250_000,
+      total: 27,
     });
   });
 });

@@ -12,6 +12,9 @@ import type { Position, RosterEntry, Squad } from '@/types/squad';
 
 export type Level = 1 | 2 | 3;
 
+/** What a round plays: a level, or Exam mode, which stands beside the ladder. */
+export type RoundLevel = Level | 'exam';
+
 export type QuestionPart =
   | { kind: 'name'; options: string[]; correctIndex: number }
   | { kind: 'position'; options: Position[]; correctIndex: number }
