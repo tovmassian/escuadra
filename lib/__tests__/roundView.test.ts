@@ -703,3 +703,12 @@ describe('drawsRound', () => {
     expect(drawsRound(at('complete', 'spain', 2), 'spain', 2, null)).toBe(true);
   });
 });
+
+it('starts a new round when the session plays a level and the screen opens the exam', () => {
+  expect(startsNewRound({ phase: 'playing', squadId: 'spain', level: 1 }, 'spain', 'exam')).toBe(
+    true,
+  );
+  expect(
+    startsNewRound({ phase: 'playing', squadId: 'spain', level: 'exam' }, 'spain', 'exam'),
+  ).toBe(false);
+});

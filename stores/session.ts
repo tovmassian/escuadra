@@ -6,7 +6,16 @@
 // killed and reopened. Do not "helpfully" add persistence here later — that's
 // the bug this comment exists to prevent.
 import { create } from 'zustand';
-import { buildRound, isQuestionCorrect, type Level, type Question } from '@/lib/questionEngine';
+import type { BestScore } from '@/lib/bestScore';
+import type { ExamPools } from '@/lib/examPools';
+import {
+  buildExam,
+  buildRound,
+  isQuestionCorrect,
+  type Level,
+  type Question,
+  type RoundLevel,
+} from '@/lib/questionEngine';
 import type { RosterEntry, Squad } from '@/types/squad';
 
 export interface AnsweredPart {
@@ -19,6 +28,9 @@ export interface QuestionResult {
   parts: (AnsweredPart | null)[];
   /** null until the question's last part is answered. */
   correct: boolean | null;
+  /** Exam mode: the part Don't know was pressed on. That part and every later
+   *  one stay unanswered, and the player is missed (spec 2026-12-07 §1). */
+  dontKnowAt?: number;
 }
 
 export type SessionPhase = 'idle' | 'playing' | 'complete';
@@ -26,7 +38,7 @@ export type SessionPhase = 'idle' | 'playing' | 'complete';
 interface SessionState {
   squadId: string | null;
   squadName: string | null;
-  level: Level | null;
+  level: RoundLevel | null;
   questions: Question[];
   currentIndex: number;
   /** Drives progressive reveal/collapse within one question (L2 has 2 parts, L3 has 3). */
@@ -42,11 +54,19 @@ interface SessionState {
    *  stretch by stretch, so a round resumed after Back keeps it. A new round
    *  starts it at 0. */
   activeMs: number;
+  /** The best this round had to beat, noted by the question screen as the round
+   *  completes, before its score is recorded. Results reads it for its time box
+   *  (spec 2026-12-07 §2). Undefined on a first round; a new round clears it. */
+  previousBest: BestScore | undefined;
 
   startRound: (squad: Squad, roster: RosterEntry[], level: Level, seed?: number) => void;
-  /** Grades the current part, advances to the next part, or finalizes the
-   *  question (via `isQuestionCorrect` — no partial credit) on the last part. */
-  answerPart: (pickedIndex: number) => void;
+  startExam: (squad: Squad, roster: RosterEntry[], pools: ExamPools, seed?: number) => void;
+  /** Grades the current part and moves on. On a level a wrong part ends the
+   *  question and the screen calls `advanceQuestion`. On the exam every part is
+   *  asked, nothing is said until Results, and the last part moves straight to
+   *  the next player; `null` is Don't know, which ends the player. */
+  answerPart: (pickedIndex: number | null) => void;
+  setPreviousBest: (best: BestScore | undefined) => void;
   /** Continue button: moves to the next question, or flips phase to 'complete'. */
   advanceQuestion: () => void;
   setEarlierRounds: (earlierRounds: boolean) => void;
@@ -58,7 +78,6 @@ interface SessionState {
 const initialState = {
   squadId: null,
   squadName: null,
-  level: null,
   questions: [],
   currentIndex: 0,
   currentPartIndex: 0,
@@ -66,62 +85,96 @@ const initialState = {
   phase: 'idle' as SessionPhase,
   earlierRounds: false,
   activeMs: 0,
+  previousBest: undefined as BestScore | undefined,
+  level: null as RoundLevel | null,
 };
+
+function roundState(squad: Squad, level: RoundLevel, questions: Question[]) {
+  return {
+    squadId: squad.id,
+    squadName: squad.name,
+    level,
+    questions,
+    currentIndex: 0,
+    currentPartIndex: 0,
+    results: questions.map((question) => ({
+      question,
+      parts: question.parts.map(() => null),
+      correct: null,
+    })),
+    phase: 'playing' as SessionPhase,
+    earlierRounds: false,
+    activeMs: 0,
+    previousBest: undefined,
+  };
+}
 
 export const useSession = create<SessionState>()((set, get) => ({
   ...initialState,
 
   startRound: (squad, roster, level, seed) => {
-    const questions = buildRound({ squad, roster, level, seed: seed ?? Date.now() });
-    set({
-      squadId: squad.id,
-      squadName: squad.name,
-      level,
-      questions,
-      currentIndex: 0,
-      currentPartIndex: 0,
-      results: questions.map((question) => ({
-        question,
-        parts: question.parts.map(() => null),
-        correct: null,
-      })),
-      phase: 'playing',
-      earlierRounds: false,
-      activeMs: 0,
+    set(roundState(squad, level, buildRound({ squad, roster, level, seed: seed ?? Date.now() })));
+  },
+
+  startExam: (squad, roster, pools, seed) => {
+    const questions = buildExam({
+      squad,
+      roster,
+      clubs: pools.clubs,
+      nationalities: pools.nationalities,
+      seed: seed ?? Date.now(),
     });
+    set(roundState(squad, 'exam', questions));
   },
 
   answerPart: (pickedIndex) => {
-    const { questions, currentIndex, currentPartIndex, results } = get();
+    const { level, questions, currentIndex, currentPartIndex, results } = get();
     const question = questions[currentIndex];
     const part = question?.parts[currentPartIndex];
     const existing = results[currentIndex];
     if (!question || !part || !existing) return;
+    const exam = level === 'exam';
+    if (pickedIndex === null && !exam) return;
 
-    const isCorrect = pickedIndex === part.correctIndex;
     const nextParts = existing.parts.slice();
-    nextParts[currentPartIndex] = { pickedIndex, correct: isCorrect };
-
-    const isLastPart = currentPartIndex === question.parts.length - 1;
-    // No partial credit, so a wrong pick already dooms the question — stop
-    // asking the remaining parts and grade it immediately instead of
-    // marching through position/nationality/club for a question that's
-    // already lost.
-    const isQuestionOver = !isCorrect || isLastPart;
-    const overallCorrect = isQuestionOver
-      ? isQuestionCorrect(
+    let over: boolean;
+    if (pickedIndex === null) {
+      over = true;
+    } else {
+      const isCorrect = pickedIndex === part.correctIndex;
+      nextParts[currentPartIndex] = { pickedIndex, correct: isCorrect };
+      const isLastPart = currentPartIndex === question.parts.length - 1;
+      // No partial credit, so on a level a wrong pick already dooms the
+      // question: stop asking. The exam asks every part and says nothing
+      // until Results (spec 2026-12-07 §1).
+      over = isLastPart || (!exam && !isCorrect);
+    }
+    const correct = over
+      ? pickedIndex !== null &&
+        isQuestionCorrect(
           question,
           nextParts.map((p) => p?.pickedIndex ?? null),
         )
       : null;
 
     const nextResults = results.slice();
-    nextResults[currentIndex] = { ...existing, parts: nextParts, correct: overallCorrect };
+    nextResults[currentIndex] = {
+      ...existing,
+      parts: nextParts,
+      correct,
+      ...(pickedIndex === null ? { dontKnowAt: currentPartIndex } : {}),
+    };
 
-    set({
-      results: nextResults,
-      currentPartIndex: isQuestionOver ? currentPartIndex : currentPartIndex + 1,
-    });
+    if (exam && over) {
+      const last = currentIndex >= questions.length - 1;
+      set({
+        results: nextResults,
+        currentPartIndex: 0,
+        ...(last ? { phase: 'complete' as SessionPhase } : { currentIndex: currentIndex + 1 }),
+      });
+      return;
+    }
+    set({ results: nextResults, currentPartIndex: over ? currentPartIndex : currentPartIndex + 1 });
   },
 
   advanceQuestion: () => {
@@ -134,6 +187,8 @@ export const useSession = create<SessionState>()((set, get) => ({
   },
 
   setEarlierRounds: (earlierRounds) => set({ earlierRounds }),
+
+  setPreviousBest: (previousBest) => set({ previousBest }),
 
   addActiveMs: (ms) => set((s) => ({ activeMs: s.activeMs + Math.max(0, ms) })),
 

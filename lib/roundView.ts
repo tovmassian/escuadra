@@ -4,7 +4,7 @@
 import { nationalityName } from '@/i18n/displayNames';
 import type { Messages } from '@/i18n/en';
 import type { SupportedLanguage } from '@/i18n/resolveLanguage';
-import type { Level, Question, QuestionPart } from '@/lib/questionEngine';
+import type { Level, Question, QuestionPart, RoundLevel } from '@/lib/questionEngine';
 import type { QuestionResult, SessionPhase } from '@/stores/session';
 import type { Position, Squad } from '@/types/squad';
 import { sizes } from '@/theme/tokens';
@@ -34,9 +34,9 @@ export function progressOutcomes(results: QuestionResult[], currentIndex: number
  * the last round's, never kept: kept, it reopened that round's Results (#222).
  */
 export function startsNewRound(
-  session: { phase: SessionPhase; squadId: string | null; level: Level | null },
+  session: { phase: SessionPhase; squadId: string | null; level: RoundLevel | null },
   squadId: string,
-  level: Level,
+  level: RoundLevel,
 ): boolean {
   return !(session.phase === 'playing' && session.squadId === squadId && session.level === level);
 }
@@ -54,11 +54,11 @@ export function drawsRound(
   session: {
     phase: SessionPhase;
     squadId: string | null;
-    level: Level | null;
+    level: RoundLevel | null;
     questions: readonly Question[];
   },
   squadId: string,
-  level: Level,
+  level: RoundLevel,
   replaced: readonly Question[] | null,
 ): boolean {
   return (
