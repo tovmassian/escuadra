@@ -494,6 +494,22 @@ export const typography = {
   statMono: { fontFamily: 'IBMPlexMono-SemiBold', fontWeight: '600' as const, fontSize: 15 },
   statMonoSmall: { fontFamily: 'IBMPlexMono-SemiBold', fontWeight: '600' as const, fontSize: 13 },
   statMonoTiny: { fontFamily: 'IBMPlexMono-SemiBold', fontWeight: '600' as const, fontSize: 12 },
+  // Results' time box (spec 2026-12-07 §2): TIME and YOUR BEST or BEFORE over
+  // their values, and the NEW BEST tag.
+  timeLabel: {
+    fontFamily: 'IBMPlexMono-SemiBold',
+    fontWeight: '600' as const,
+    fontSize: 11,
+    letterSpacing: 1.5,
+    textTransform: 'uppercase' as const,
+  },
+  timeValue: { fontFamily: 'IBMPlexMono-Bold', fontSize: 22 },
+  timeTag: {
+    fontFamily: 'IBMPlexMono-Bold',
+    fontSize: 10,
+    letterSpacing: 1,
+    textTransform: 'uppercase' as const,
+  },
   // Team-row names — one step down from `body`.
   rowTitle: { fontFamily: 'Inter-SemiBold', fontWeight: '600' as const, fontSize: 15 },
   // The lockup's lowercase 'escuadra', in Archivo SemiExpanded ExtraBold, as the 2.0 canvas sets it.
@@ -1185,6 +1201,10 @@ export const roundWall = {
   rise: t(900),
   opacity: { dark: 0.13, light: 0.16 },
 } as const;
+
+// The NEW BEST tag's fill: `success` at this alpha, per theme (the
+// ExamPerfect board's successBg).
+export const newBestTint = { dark: 0.16, light: 0.12 } as const;
 
 // The launch intro, "the strike" (#182; the 2.0 canvas's OpenStrike artboard). ms
 // from the first frame, read off the canvas's 4 s CSS loop at 40 ms per percent.

@@ -8,6 +8,7 @@ import {
   resultActions,
   resultCopy,
   resultTier,
+  timeBox,
 } from '../resultsView';
 import type { QuestionResult } from '@/stores/session';
 
@@ -222,5 +223,55 @@ describe('resultTier', () => {
     // If the pass bar ever moves (e.g. to 5/10), the tier split moves with
     // it automatically — this pins that behaviour rather than a literal 8.
     expect(resultTier(5, 10)).toBe('fail');
+  });
+});
+
+describe('timeBox', () => {
+  const NOW = '2026-12-01';
+  const OLD = '2026-10-01';
+
+  it('a first round: its time, and itself as the best', () => {
+    expect(timeBox(undefined, { score: 7, ms: 100_000 }, NOW)).toEqual({
+      ms: 100_000,
+      newBest: false,
+      other: { kind: 'yourBest', score: 7, total: 10, ms: 100_000 },
+    });
+  });
+
+  it('a round below the best: its time, and the best', () => {
+    const best = { score: 9, squadUpdated: NOW, ms: 80_000 };
+    expect(timeBox(best, { score: 8, ms: 60_000 }, NOW)).toEqual({
+      ms: 60_000,
+      newBest: false,
+      other: { kind: 'yourBest', score: 9, total: 10, ms: 80_000 },
+    });
+  });
+
+  it('a new best: tagged, with the best it beat', () => {
+    const best = { score: 9, squadUpdated: NOW, ms: 80_000 };
+    expect(timeBox(best, { score: 9, ms: 70_000 }, NOW)).toEqual({
+      ms: 70_000,
+      newBest: true,
+      other: { kind: 'before', score: 9, total: 10, ms: 80_000 },
+    });
+  });
+
+  it('a best from before the squad changed is not shown as beaten', () => {
+    const old = { score: 10, squadUpdated: OLD };
+    expect(timeBox(old, { score: 6, ms: 90_000 }, NOW)).toEqual({
+      ms: 90_000,
+      newBest: false,
+      other: { kind: 'yourBest', score: 6, total: 10, ms: 90_000 },
+    });
+  });
+
+  it("an exam's totals", () => {
+    const best = { score: 20, squadUpdated: NOW, ms: 400_000, total: 27 };
+    expect(timeBox(best, { score: 23, ms: 300_000, total: 27 }, NOW).other).toEqual({
+      kind: 'before',
+      score: 20,
+      total: 27,
+      ms: 400_000,
+    });
   });
 });

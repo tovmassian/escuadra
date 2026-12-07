@@ -21,8 +21,15 @@ import { useReduceMotion } from '@/hooks/useReduceMotion';
 
 // The round in ten segments (spec §3.1), each labelled with its shirt number.
 // They fill left to right on arrival (spec §6). Reduce Motion: they fade in
-// together.
-export function RoundStrip({ items }: { items: { no: number; correct: boolean }[] }) {
+// together. `settled`: the celebration was skipped, so they are filled at once
+// (spec 2026-12-07 §4).
+export function RoundStrip({
+  items,
+  settled = false,
+}: {
+  items: { no: number; correct: boolean }[];
+  settled?: boolean;
+}) {
   const t = useT();
   return (
     <View
@@ -34,24 +41,35 @@ export function RoundStrip({ items }: { items: { no: number; correct: boolean }[
       )}
     >
       {items.map((item, i) => (
-        <Segment key={i} index={i} no={item.no} correct={item.correct} />
+        <Segment key={i} index={i} no={item.no} correct={item.correct} settled={settled} />
       ))}
     </View>
   );
 }
 
-function Segment({ index, no, correct }: { index: number; no: number; correct: boolean }) {
+function Segment({
+  index,
+  no,
+  correct,
+  settled,
+}: {
+  index: number;
+  no: number;
+  correct: boolean;
+  settled: boolean;
+}) {
   const colors = useThemeColors();
   const reduced = useReduceMotion();
-  const fill = useSharedValue(0);
+  const fill = useSharedValue(settled ? 1 : 0);
   useEffect(() => {
+    if (settled) return;
     fill.value = reduced
       ? withTiming(1, { duration: durations.transition })
       : withDelay(
           index * resultsTimeline.segmentStagger,
           withTiming(1, { duration: resultsTimeline.segmentFill }),
         );
-  }, [index, reduced, fill]);
+  }, [index, reduced, settled, fill]);
   const filled = useAnimatedStyle(() => ({ opacity: fill.value }));
   return (
     <View style={styles.cell}>

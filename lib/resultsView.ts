@@ -4,6 +4,7 @@
 import { A_LA_ESCUADRA_TITLE } from '@/i18n/names';
 import type { Messages } from '@/i18n/en';
 import type { SupportedLanguage } from '@/i18n/resolveLanguage';
+import { isOutdated, nextBest, type BestScore, type RoundRecord } from '@/lib/bestScore';
 import { isPosition, optionText, positionLabel } from '@/lib/roundView';
 import type { QuestionPart } from '@/lib/questionEngine';
 import { PASS_RATIO, ROUND_LENGTH } from '@/lib/scoring';
@@ -150,4 +151,35 @@ function missedText(
     return `${before} · ${results.wrongPart[part.kind](right, picked)}`;
   }
   return '';
+}
+
+export interface TimeBoxModel {
+  /** This round's time. */
+  ms: number;
+  /** This round beat a current best: TIME is tagged NEW BEST. */
+  newBest: boolean;
+  /** Beside TIME: YOUR BEST, or BEFORE with the best this round beat. */
+  other: { kind: 'yourBest' | 'before'; score: number; total: number; ms?: number } | null;
+}
+
+/** Results' time box (spec 2026-12-07 §2 and §10 proposals 9 and 11). A first
+ *  round, or one after the squad changed, is itself the best; a round that beats
+ *  a current best is tagged and shows what it beat; any other shows the best. */
+export function timeBox(
+  prev: BestScore | undefined,
+  round: RoundRecord,
+  lastUpdated: string,
+): TimeBoxModel {
+  const of = (b: { score: number; ms?: number; total?: number }) => ({
+    score: b.score,
+    total: b.total ?? ROUND_LENGTH,
+    ...(b.ms === undefined ? {} : { ms: b.ms }),
+  });
+  if (prev === undefined || isOutdated(prev, lastUpdated)) {
+    return { ms: round.ms, newBest: false, other: { kind: 'yourBest', ...of(round) } };
+  }
+  if (nextBest(prev, round, lastUpdated) !== prev) {
+    return { ms: round.ms, newBest: true, other: { kind: 'before', ...of(prev) } };
+  }
+  return { ms: round.ms, newBest: false, other: { kind: 'yourBest', ...of(prev) } };
 }
