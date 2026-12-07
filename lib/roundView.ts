@@ -93,7 +93,7 @@ export interface Slot {
   value: string | null;
 }
 
-const PART_SLOT: Record<QuestionPart['kind'], SlotKey> = {
+export const PART_SLOT: Record<QuestionPart['kind'], SlotKey> = {
   name: 'NAME',
   position: 'POS',
   nationality: 'NAT',

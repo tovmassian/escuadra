@@ -894,6 +894,10 @@ export const typography = {
   },
   // First run's "Star a team and it waits for you here."
   homeHint: { fontFamily: 'Inter-Medium', fontWeight: '500' as const, fontSize: 14 },
+  // Exam mode's suggestion: the typed prefix is `bodyStrong`, the rest this.
+  examRow: { fontFamily: 'Inter-Medium', fontWeight: '500' as const, fontSize: 17 },
+  // Exam mode's position chip: the code, over its word.
+  examPositionCode: { fontFamily: 'IBMPlexMono-Bold', fontSize: 20 },
   // ---- 2.0 How to play (#183) ----
   // "HOW TO PLAY · 1/3".
   tipKicker: {
@@ -1379,6 +1383,10 @@ export const sizes = {
   // A row in the picker's Your squads card (#179): a little taller than the list's.
   pickerCardRow: 66,
   pickerPill: 40,
+  // Exam mode's list (spec 2026-12-07 §10 proposal 1, the board's numbers): a
+  // suggestion row, over the 44 pt tap minimum; the position chips, two by two.
+  examRow: 46,
+  examPositionChip: 64,
   pickerTab: 44,
   searchField: 52,
   rail: { width: 44, letter: 14 },
