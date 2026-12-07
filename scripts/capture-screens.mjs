@@ -51,11 +51,15 @@ const OUT_DIR = outDirFor(PROFILE, LANGUAGE);
 // Fixed so a round is reproducible and design can diff turn against turn.
 const SEED = 20260821;
 // The level-1 and nationality shots are in the store listing, and want a subject
-// worth putting in front of a newcomer. These seeds put Lamine Yamal (19, FW) first
+// worth putting in front of a newcomer. These seeds put Lamine Yamal (10, FW) first
 // in Spain's level 1, and Kylian Mbappé (10, FW) first in Real Madrid's level 3,
-// against four different flags. Only those two captures use them, so every other
-// screen still diffs on SEED.
+// against four different flags. `LEVEL23_SEED` puts Pedri (20, MF, Barcelona) first in
+// Spain's levels 2 and 3. SEED itself lands on Marc Roca (3), who has no Commons photo,
+// so a question shot on it would show the team's colours and no credit: every question
+// capture opens on a seed whose first player has a photo. Only those captures use the
+// dedicated seeds, so every other screen still diffs on SEED.
 const LEVEL1_SEED = 20260827;
+const LEVEL23_SEED = 20260818;
 const NATIONALITY_SEED = 20260845;
 
 // How long to wait after a navigation. The root layout holds the splash until
@@ -218,8 +222,8 @@ async function openCapture(browser, { colorScheme, suffix }) {
 const L3_THIRD_PART_SHOTS = [
   {
     file: '08-question-l3',
-    path: `/play/esp/3?seed=${SEED}`,
-    name: 'Marc Roca',
+    path: `/play/esp/3?seed=${LEVEL23_SEED}`,
+    name: 'Pedri',
     position: 'MF',
   },
   {
@@ -319,11 +323,12 @@ const BARCELONA_ALL_CORRECT = [
 // failed round opens the share sheet in both formats and the passed round opens
 // its photo credits. A flawless Barcelona round, whose Results are not shot,
 // opens the share sheet on Image, for the picture's celebrating variant in a
-// club's colours, as the store listing shows it.
+// club's colours, as the store listing shows it. A flawless round's shot skips the
+// celebration by a touch, so it is its end frame whatever the machine's speed.
 const RESULTS_SHOTS = [
   { file: '09-results', answers: ROUND_FIRST_OPTION, then: captureShareSheet },
   { file: '09-results-passed', answers: ROUND_ONE_MISS, then: captureCredits },
-  { file: '09-results-flawless', answers: ROUND_ALL_CORRECT },
+  { file: '09-results-flawless', answers: ROUND_ALL_CORRECT, skipCelebration: true },
   { squad: 'bar', answers: BARCELONA_ALL_CORRECT, then: captureShareSheetImage },
 ];
 
@@ -334,8 +339,12 @@ const RESULTS_SHOTS = [
  * Level 1 asks a single part per question, so each question is one answer tap
  * plus its next control.
  */
-async function captureResults(capture, { file, squad, answers, then }) {
+async function captureResults(capture, { file, squad, answers, skipCelebration, then }) {
   await playRound(capture, answers, squad);
+  if (skipCelebration) {
+    await capture.page.getByTestId('results-primary').waitFor({ state: 'attached' });
+    await touchScreen(capture);
+  }
   // The long pole is the round strip, the strike and the card rise.
   await capture.page.waitForTimeout(SETTLE_MS);
   if (file) await capture.shoot(file);
@@ -406,6 +415,9 @@ async function captureShareSheetImage(capture) {
 // answered from there. An exam is reached by URL, but its Results only by playing it,
 // as a level's are.
 const EXAM_PATH = `/play/esp/exam?seed=${SEED}`;
+// How long an answered part may take to give way to the next, and how often that is looked at.
+const EXAM_ADVANCE_TIMEOUT_MS = 10_000;
+const EXAM_POLL_MS = 50;
 
 // Where the first exam round goes wrong, by question index (0-based): a wrong
 // position, a wrong name and a Don't know, so Results shows both kinds of miss.
@@ -445,7 +457,28 @@ async function examPick(capture, text) {
     .filter({ hasText: new RegExp(`^${text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`) })
     .first()
     .click();
-  await capture.page.waitForTimeout(TAP_TO_NEXT_MS);
+}
+
+/** The exam screen's heading: the prompt, which differs on every part of every question. */
+async function examHeading(capture) {
+  return (await capture.page.getByRole('heading').first().innerText()).trim();
+}
+
+/**
+ * Wait for the exam to move on from the part whose heading was `previous`: the next part's
+ * prompt, the next player's number, or Results. Every part has its own heading, so a read
+ * after this is never of the screen just answered.
+ */
+async function waitForNextExamScreen(capture, previous) {
+  const deadline = Date.now() + EXAM_ADVANCE_TIMEOUT_MS;
+  while (!capture.page.url().includes('/results')) {
+    capture.assertLive();
+    if ((await examHeading(capture)) !== previous) return;
+    if (Date.now() > deadline) {
+      throw new Error(`the exam never moved on from "${previous}"`);
+    }
+    await capture.page.waitForTimeout(EXAM_POLL_MS);
+  }
 }
 
 /**
@@ -463,7 +496,7 @@ async function playExam(capture, misses = {}) {
   for (let step = 0; step < roster.size * 3 + 3; step++) {
     if (capture.page.url().includes('/results')) return;
 
-    const heading = (await capture.page.getByRole('heading').first().innerText()).trim();
+    const heading = await examHeading(capture);
     const shirt = heading.match(/\d+/);
     const positionPart = (await capture.page.getByTestId('exam-position-GK').count()) > 0;
     const part = positionPart ? 'position' : shirt ? 'name' : 'club';
@@ -476,16 +509,17 @@ async function playExam(capture, misses = {}) {
 
     const miss = misses[index]?.part === part ? misses[index].how : null;
     if (miss === 'dontKnow') {
-      await capture.tapId('exam-dont-know', { wait: TAP_TO_NEXT_MS });
+      await capture.tapId('exam-dont-know', { wait: 0 });
     } else if (part === 'position') {
       const answer = miss ? (player.position === 'GK' ? 'FW' : 'GK') : player.position;
-      await capture.tapId(`exam-position-${answer}`, { wait: TAP_TO_NEXT_MS });
+      await capture.tapId(`exam-position-${answer}`, { wait: 0 });
     } else if (part === 'name') {
       const wrong = [...roster.values()].find((other) => other.name !== player.name);
       await examPick(capture, miss ? wrong.name : player.name);
     } else {
       await examPick(capture, player.club);
     }
+    await waitForNextExamScreen(capture, heading);
   }
   throw new Error(`played ${index + 1} exam questions and never landed on /results`);
 }
@@ -515,8 +549,11 @@ async function captureExamQuestion(capture) {
 async function touchScreen(capture) {
   capture.assertLive();
   await capture.page.evaluate(() => {
-    const target = document.elementFromPoint(window.innerWidth / 2, window.innerHeight / 2);
-    const touch = new Touch({ identifier: 1, target, clientX: 180, clientY: 320, force: 1 });
+    const x = window.innerWidth / 2;
+    const y = window.innerHeight / 2;
+    const target = document.elementFromPoint(x, y);
+    if (!target) throw new Error(`touchScreen: nothing on the page at (${x}, ${y})`);
+    const touch = new Touch({ identifier: 1, target, clientX: x, clientY: y, force: 1 });
     const init = { bubbles: true, cancelable: true, touches: [touch], changedTouches: [touch] };
     target.dispatchEvent(new TouchEvent('touchstart', { ...init, targetTouches: [touch] }));
     target.dispatchEvent(new TouchEvent('touchend', { ...init, touches: [], targetTouches: [] }));
@@ -563,23 +600,24 @@ async function captureStudy(capture) {
   await capture.shoot('05-study-hidden');
 }
 
-/** A squad's `lastUpdated`, from the generated manifest. */
-async function squadLastUpdated(squadId) {
+/** A squad's entry in the generated manifest. */
+async function manifestEntry(squadId) {
   const manifest = JSON.parse(
     await readFile(new URL('../data/index.json', import.meta.url), 'utf8'),
   );
   const entry = manifest.find((s) => s.id === squadId);
   if (!entry) throw new Error(`no squad ${squadId} in data/index.json`);
-  return entry.lastUpdated;
+  return entry;
+}
+
+/** A squad's `lastUpdated`, from the generated manifest. */
+async function squadLastUpdated(squadId) {
+  return (await manifestEntry(squadId)).lastUpdated;
 }
 
 /** How many players a squad has, which is the length of its exam. */
 async function squadSize(squadId) {
-  const manifest = JSON.parse(
-    await readFile(new URL('../data/index.json', import.meta.url), 'utf8'),
-  );
-  const entry = manifest.find((s) => s.id === squadId);
-  if (!entry) throw new Error(`no squad ${squadId} in data/index.json`);
+  const entry = await manifestEntry(squadId);
   // Nations sit under `nation/`, clubs under their league.
   const folder = entry.kind === 'nation' ? 'nation' : `club/${entry.league}`;
   const squad = JSON.parse(
@@ -715,10 +753,10 @@ async function captureRoundTips(capture) {
   // The two rounds below write Spain's best score and last-played, which the picker, Study
   // and Difficulty shots after this would show; the store is put back as it was when done.
   const progress = await readProgress(capture);
-  await captureTips(capture, `/play/esp/1?seed=${SEED}`, '06b-question-l1', 2);
-  await capture.open(`/play/esp/2?seed=${SEED}`);
+  await captureTips(capture, `/play/esp/1?seed=${LEVEL1_SEED}`, '06b-question-l1', 2);
+  await capture.open(`/play/esp/2?seed=${LEVEL23_SEED}`);
   await shootTipSteps(capture, ['07b-question-l2-tip']);
-  await capture.open(`/play/esp/3?seed=${SEED}`);
+  await capture.open(`/play/esp/3?seed=${LEVEL23_SEED}`);
   await shootTipSteps(capture, ['08b-question-l3-tip']);
 
   const seen = ['picker', 'difficulty', 'study', 'question-1', 'question-2', 'question-3'];
@@ -979,13 +1017,14 @@ async function captureTheme(browser, colorScheme, suffix) {
     // current 10/10, so the focused card is green. Arsenal's scores show on no
     // picker shot, since those ran above.
     // Its exam is a full one, so the Exam mode row is green too.
+    const arsenalExam = await squadSize('ars');
     await seedBestScores(
       capture,
       {
         'ars:1': { score: 9, ms: 84_000 },
         'ars:2': { score: 8, ms: 131_000 },
         'ars:3': { score: 10, ms: 167_000 },
-        'ars:exam': { score: await squadSize('ars'), ms: 398_000, total: await squadSize('ars') },
+        'ars:exam': { score: arsenalExam, ms: 398_000, total: arsenalExam },
       },
       await squadLastUpdated('ars'),
     );
@@ -1009,20 +1048,22 @@ async function captureTheme(browser, colorScheme, suffix) {
     await capture.open(`/play/esp/1?seed=${LEVEL1_SEED}`);
     await capture.shoot('06-question-l1');
 
-    await capture.open(`/play/esp/2?seed=${SEED}`);
+    await capture.open(`/play/esp/2?seed=${LEVEL23_SEED}`);
     await capture.shoot('07-question-l2');
 
     for (const shot of L3_THIRD_PART_SHOTS) {
       await captureLevel3ThirdPart(capture, shot);
     }
 
-    await captureExamQuestion(capture);
+    // Exam mode's shots are for the design handoff alone, as no listing uses one: each
+    // plays whole exams, which a store or language profile has no reason to wait for.
+    if (PROFILE === PROFILES.design) await captureExamQuestion(capture);
 
     for (const shot of RESULTS_SHOTS) {
       await captureResults(capture, shot);
     }
 
-    await captureExamResults(capture);
+    if (PROFILE === PROFILES.design) await captureExamResults(capture);
   } finally {
     await capture.close();
   }

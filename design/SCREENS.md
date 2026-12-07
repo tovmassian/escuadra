@@ -227,7 +227,10 @@ view, How to play tips, cached player photos), `KEEPS` (the usage-statistics cho
 a red `RESET ESCUADRA` button. No capture taps a confirm button.
 
 Question captures carry real Commons photos, each credited on screen by the
-line under the footer; a capture waits for its images to load.
+line under the footer; a capture waits for its images to load. Each opens on a seed
+whose first player has a photo (Lamine Yamal at level 1, Pedri at levels 2 and 3, and
+Kylian Mbappé on the nationality shot); the round seed the other captures use opens
+on a player with none, which would show the team's colours and no credit.
 
 All four question screens share one layout, top to bottom. The photo fills the
 top edge to edge, with the round's progress bar, the close button, the team's
@@ -239,12 +242,13 @@ player must name or is told; the prompt in the display face, with a `1/2` or
 `3/3` part counter on the right from level 2 up; a two-column grid of answers;
 the footer, which reads "Tap your answer" until a pick; and the photo credit.
 
-`06-question-l1.png` is Spain's Lamine Yamal, captured on arrival, unanswered. The slot
+`06-question-l1.png` is Spain's Lamine Yamal (10), captured on arrival, unanswered. The slot
 chips show what level 1 gives for free (position, age, club) beside `NAME ?`, the active
-slot with the accent outline; the prompt is `WHO WEARS 19?` over four name
+slot with the accent outline; the prompt is `WHO WEARS 10?` over four name
 options and has no part counter, as there is only one part.
 
-`07-question-l2.png` is captured on arrival, unanswered, like the level-1 shot.
+`07-question-l2.png` is Spain's Pedri (20), captured on arrival, unanswered, like the
+level-1 shot; `WHO WEARS 20?`.
 What differs is the slots: position is no longer given, so `POS` is a dashed,
 empty slot waiting behind `NAME ?`, and the prompt carries `1/2`.
 
@@ -253,7 +257,7 @@ question is in play at once — `NAME` and `POS` slots settled green with their
 answers filled in, the last slot (`CLUB ?` or `NAT ?`) active, the counter at
 `3/3`, and the last part's four options still open. They are two different
 questions, not one screen twice: `squad.kind` decides what the third part asks.
-`08-question-l3.png` is a **nation** squad (Spain), so it asks the player's
+`08-question-l3.png` is a **nation** squad (Spain, Pedri), so it asks the player's
 **club** (`WHICH CLUB?`, text options); `08-question-l3-nationality.png` is a
 **club** squad (Real Madrid, Kylian Mbappé), so it asks their **nationality**
 (`NATIONALITY?`) — and only nationality options carry flag images.
