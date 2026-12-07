@@ -156,7 +156,7 @@ export const it: Messages = {
     },
     exam: {
       heading: 'Scrivi, poi scegli',
-      body: 'Scrivi 2 lettere e scegli dall’elenco. Le risposte giuste e quelle sbagliate arrivano alla fine.',
+      body: 'Scrivi 2 lettere e scegli dall’elenco. Giusto o sbagliato, lo scopri alla fine.',
     },
   },
   languageSheet: {
@@ -231,9 +231,10 @@ export const it: Messages = {
     leave: 'Esci dall’esame',
     flawlessVerdict: (team: string, season: string, count: number) =>
       `${team} · ${season}, modalità esame. Tutti e ${count}, solo con i numeri di maglia.`,
-    // "Giusto", as the round says after a right answer.
-    rightCount: (count: number) =>
-      count === 1 ? `GIUSTO · ${count} GIOCATORE` : `GIUSTI · ${count} GIOCATORI`,
+    // "Giusto", as the round says after a right answer; no "giocatori", as
+    // `results.missedCount` has none: "i giocatori giusti" reads as the right
+    // players for the job.
+    rightCount: (count: number) => (count === 1 ? `GIUSTO · ${count}` : `GIUSTI · ${count}`),
     you: (given: string) => `tu: ${given}`,
     partSpoken: {
       right: (slot: string, value: string) => `${slot}: ${value}, esatto`,
@@ -409,8 +410,9 @@ export const it: Messages = {
     roundSpoken: (right: number, total: number) =>
       `Partita: ${right} ${right === 1 ? 'risposta giusta' : 'risposte giuste'} su ${total}`,
     time: 'Tempo',
-    // "Il tuo record" is 13 chars against 12.
-    yourBest: 'Tuo record',
+    // "Record", as ladder.bestOutdated labels the best; "Il tuo record" is 13
+    // chars against 12.
+    yourBest: 'Record',
     before: 'Prima',
     newBest: 'Nuovo record',
     timeSpoken: (time: string) => `Tempo: ${time}`,
@@ -608,7 +610,7 @@ export const it: Messages = {
         {
           heading: 'Cosa viene salvato sul tuo dispositivo',
           paragraphs: [
-            `${ESCUADRA} salva dodici informazioni in locale, sul tuo dispositivo: il tuo record, e il suo tempo, per ogni squadra, livello di difficoltà e per la modalità esame, da cui l’app ricava quali livelli hai superato; la squadra e il livello o la modalità esame della tua ultima partita; le squadre che hai contrassegnato con una stella; la tua preferenza per l’aspetto (“Sistema”, “Chiaro” o “Scuro”); la tua scelta della lingua; se la vibrazione è attiva; se la schermata “Rosa” mostra schede o un elenco; quali schermate ti hanno già mostrato i loro consigli di “Come si gioca” e se li hai saltati; quale versione dell’app ha chiesto per ultima al tuo telefono di mostrare un invito a valutarla; le statistiche d’uso in attesa di essere inviate; la tua scelta sulle statistiche d’uso; e l’identificativo casuale usato da queste statistiche. Anche il controllo degli aggiornamenti dell’app conserva un proprio identificativo casuale sul tuo dispositivo.`,
+            `${ESCUADRA} salva dodici informazioni in locale, sul tuo dispositivo: il tuo record, e il suo tempo, per ogni squadra, in ogni livello di difficoltà e in modalità esame, da cui l’app ricava quali livelli hai superato; la squadra e il livello o la modalità esame della tua ultima partita; le squadre che hai contrassegnato con una stella; la tua preferenza per l’aspetto (“Sistema”, “Chiaro” o “Scuro”); la tua scelta della lingua; se la vibrazione è attiva; se la schermata “Rosa” mostra schede o un elenco; quali schermate ti hanno già mostrato i loro consigli di “Come si gioca” e se li hai saltati; quale versione dell’app ha chiesto per ultima al tuo telefono di mostrare un invito a valutarla; le statistiche d’uso in attesa di essere inviate; la tua scelta sulle statistiche d’uso; e l’identificativo casuale usato da queste statistiche. Anche il controllo degli aggiornamenti dell’app conserva un proprio identificativo casuale sul tuo dispositivo.`,
             `Questi dati si trovano nello spazio di archiviazione privato dell’app. Di queste dodici informazioni, ${ESCUADRA} di per sé ne invia alcune fuori dal tuo dispositivo, e solo mentre le statistiche d’uso sono attive: l’identificativo, sotto forma di hash, con ogni statistica; la tua lingua con ogni statistica; le tue scelte per l’aspetto e la vibrazione all’avvio dell’app; la vista scelta per la schermata “Rosa” quando la apri; la squadra e il livello o la modalità esame di ogni partita che giochi, e il tuo record corrispondente quando la finisci; di quali schermate hai chiuso i consigli di “Come si gioca”, e se li hai saltati; all’incirca quante squadre hai contrassegnato con una stella e con quante hai giocato; e le statistiche in attesa di essere inviate. Se elimini l’app, tutti questi dati vengono cancellati dal tuo dispositivo, insieme alle eventuali foto nella cache. Puoi anche cancellarli: i record di una squadra dalla schermata di quella squadra o, da “Impostazioni”, in “I tuoi dati”, tutti i tuoi record o, con “Ripristina ${ESCUADRA}”, tutto ciò che è elencato sopra e le eventuali foto nella cache, tranne la tua scelta sulle statistiche d’uso, la versione dell’app che ha chiesto per ultima al tuo telefono di mostrare un invito a valutarla e l’identificativo del controllo degli aggiornamenti dell’app. “Ripristina ${ESCUADRA}” assegna alle statistiche d’uso un nuovo identificativo casuale. ${ESCUADRA} non crea backup propri e non sincronizza i dati, ma i backup del tuo dispositivo (su iOS, su iCloud o su un computer; su Android, su Google) possono includere questi dati. Lo sviluppatore non ha accesso a questo spazio di archiviazione.`,
           ],
         },
