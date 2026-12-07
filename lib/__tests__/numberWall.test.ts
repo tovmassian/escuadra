@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { WALL_ROWS, layoutRow, numberWidth, rowOffset, type WallRowSpec } from '@/lib/numberWall';
-import { numberWall } from '@/theme/tokens';
+import {
+  WALL_ROWS,
+  layoutRow,
+  numberWidth,
+  roundWallLayout,
+  rowOffset,
+  type WallRowSpec,
+} from '@/lib/numberWall';
+import { numberWall, roundWall } from '@/theme/tokens';
 
 const em = numberWall.fontSize / 1000;
 const row: WallRowSpec = { from: 1, to: 3, filled: { 2: 'mark' }, direction: 'left', phase: 0 };
@@ -90,6 +97,36 @@ describe('WALL_ROWS', () => {
       {},
       { 19: 'primary' },
     ]);
+  });
+});
+
+describe('roundWallLayout', () => {
+  const tens = Array.from({ length: 10 }, (_, i) => i + 1);
+  const exam = Array.from({ length: 23 }, (_, i) => i + 1);
+
+  it('lays the numbers in rows that start apart and slide from alternate sides', () => {
+    const rows = roundWallLayout([10, 3, 1, 7, 2, 4, 5, 6, 8, 9], 360);
+    expect(rows).toHaveLength(roundWall.rows);
+    expect(rows.map((r) => r.items[0]?.n)).toEqual([1, 5, 9]);
+    expect(rows.map((r) => r.from)).toEqual(['left', 'right', 'left']);
+    expect(roundWallLayout(exam, 360).map((r) => r.items[0]?.n)).toEqual([1, 9, 17]);
+  });
+
+  it('starts each row at its shift and runs past the viewport', () => {
+    for (const [r, row] of roundWallLayout(tens, 390).entries()) {
+      expect(row.items[0]?.x).toBe(roundWall.shift[r]);
+      const last = row.items[row.items.length - 1];
+      if (!last) throw new Error('empty row');
+      expect(last.x + numberWidth(last.n, roundWall.fontSize, 0)).toBeGreaterThanOrEqual(
+        390 - roundWall.gap,
+      );
+    }
+  });
+
+  it('repeats a short round to fill the row', () => {
+    const row = roundWallLayout([7], 360)[0];
+    expect(row?.items.every((item) => item.n === 7)).toBe(true);
+    expect(row?.items.length).toBeGreaterThan(3);
   });
 });
 

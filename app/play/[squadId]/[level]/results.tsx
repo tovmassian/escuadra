@@ -10,11 +10,11 @@ import { useTitleFocus } from '@/hooks/useTitleFocus';
 import { squadDisplayName } from '@/i18n/displayNames';
 import { useLanguage, useT } from '@/i18n/useT';
 import { popIn, riseIn, slideIn } from '@/lib/entering';
+import { beats } from '@/lib/celebration';
 import { feedback } from '@/lib/haptics';
 import { photoCreditRows, photoFor } from '@/lib/photos';
 import type { Level } from '@/lib/questionEngine';
 import {
-  actionsAt,
   missedLine,
   missedSpoken,
   resultActions,
@@ -114,7 +114,7 @@ export default function Results() {
   // out the layer never opens, so Results keeps its tips for next time.
   const [celebrated, setCelebrated] = useState(false);
   useEffect(() => {
-    const timer = setTimeout(() => setCelebrated(true), resultsTimeline.tips);
+    const timer = setTimeout(() => setCelebrated(true), resultsTimeline.celebrated);
     return () => clearTimeout(timer);
   }, []);
   // Not behind a sheet opened before then, or Study pushed over Results: the
@@ -154,7 +154,7 @@ export default function Results() {
       let shown = true;
       const timer = setTimeout(
         () => askForReview({ flawless, earlierRounds }, () => shown),
-        resultsTimeline.reviewPrompt,
+        resultsTimeline.celebrated + resultsTimeline.reviewPromptAfter,
       );
       return () => {
         shown = false;
@@ -257,7 +257,8 @@ export default function Results() {
   // The tier's beat (spec §6): a fail's title and cards come at once the strip
   // has mostly filled; a pass waits for the strip, then the strike.
   const beat = tier === 'fail' ? resultsTimeline.failBeat : resultsTimeline.passBeat;
-  const actionAt = (k: number) => actionsAt(tier) + k * resultsTimeline.actionsStagger;
+  const actionAt = (k: number) =>
+    beats(tier, round.results.length).actions + k * resultsTimeline.actionsStagger;
 
   const retry = (atLevel: Level) => {
     if (leaving.current) return;

@@ -21,25 +21,21 @@ added to, taken from or dividing a spacing step, and a numeric `hitSlop`.
 
 Team identity colour is content, not a token: `team-identity.md`.
 
-Colour specifically comes from the **active palette**, via
-`useThemeColors()` — never a module-scope capture. `StyleSheet.create` at
-module scope is evaluated once at import, so a component built that way
-looks correct and silently ignores the theme. The two exceptions are pictures
-that draw in `palettes.dark` on purpose: `ShareCard`, the share picture, which
-looks the same whichever theme it is shared from, and Play's feature graphic
-(`app/store/feature-graphic.tsx`), one fixed listing asset, which hands the palette
-to Home's `NumberWall` through its `palette` prop. Both palettes in
-`theme/tokens.ts` implement the same `Palette` interface: add a role to
-both or to neither.
+Colour specifically comes from the **active palette**, via `useThemeColors()` — never a module-scope
+capture. `StyleSheet.create` at module scope is evaluated once at import, so a component built that
+way looks correct and silently ignores the theme. The two exceptions are pictures that draw in
+`palettes.dark` on purpose: `ShareCard`, the share picture, which looks the same whichever theme it
+is shared from, and Play's feature graphic (`app/store/feature-graphic.tsx`), one fixed listing
+asset, which hands the palette to Home's `NumberWall` through its `palette` prop. Both palettes in
+`theme/tokens.ts` implement the same `Palette` interface: add a role to both or to neither.
 
 ## Theming
 
-**Theming is two palettes and a hook.** `theme/tokens.ts` holds
-`palettes.dark` and `palettes.light`; `theme/resolveTheme.ts` is the pure
-preference-to-name resolver, kept React-free so Vitest (which runs in a node
-environment and cannot load `react-native`) can test it; `theme/useTheme.ts`
-exposes `useThemeName()` and `useThemeColors()`. The persisted preference
-lives in `stores/progress.ts` — it is not a third store (`stores.md`).
+**Theming is two palettes and a hook.** `theme/tokens.ts` holds `palettes.dark` and
+`palettes.light`; `theme/resolveTheme.ts` is the pure preference-to-name resolver, kept React-free
+so Vitest (which runs in a node environment and cannot load `react-native`) can test it;
+`theme/useTheme.ts` exposes `useThemeName()` and `useThemeColors()`. The persisted preference lives
+in `stores/progress.ts` — it is not a third store (`stores.md`).
 
 ## Motion
 
@@ -62,7 +58,13 @@ screen it fades. It is a written exception (owner approved, 2026-10-22): once pe
 a tap skips it, Reduce Motion shows its end frame, and it never plays with a screen reader on.
 
 The round-over celebration is a carve-out too: its timelines (`strikeTiming`,
-`resultsTimeline` in `theme/tokens.ts`) may run past 300 ms.
+`resultsTimeline` in `theme/tokens.ts`) may run past 300 ms. A flawless round's is a
+written exception (owner approved, 2026-12-07; spec
+`docs/superpowers/specs/2026-12-07-exam-mode-design.md` §4): timed from its strip's
+length (`lib/celebration.ts`), about 1.8 s for a level's 10 and 2.8 s for an exam's
+23, with the round's shirt numbers rising behind the score once and standing still
+(`roundWall`). A tap skips it to its end frame, Reduce Motion shows that frame, and
+with a screen reader on nothing plays. The tips and the rating prompt wait for its end.
 
 Reduce Motion is read live, through `useReduceMotion` (`hooks/useReduceMotion.ts`), and
 the root layout keeps Reanimated's own default on it (`ReducedMotionConfig`). Reanimated's

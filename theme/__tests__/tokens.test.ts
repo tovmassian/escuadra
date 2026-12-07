@@ -521,7 +521,9 @@ describe('results motion', () => {
       passBeat +
         (strike.trail ? strike.trail.delay + strike.trail.stagger + strike.trail.duration : 0),
     ];
-    expect(resultsTimeline.reviewPrompt).toBeGreaterThan(Math.max(...ends));
+    expect(resultsTimeline.celebrated + resultsTimeline.reviewPromptAfter).toBeGreaterThan(
+      Math.max(...ends),
+    );
   });
 });
 

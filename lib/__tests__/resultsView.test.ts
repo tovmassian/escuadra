@@ -1,10 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { en } from '@/i18n/en';
 import type { QuestionPart } from '@/lib/questionEngine';
-import { ROUND_LENGTH } from '@/lib/scoring';
-import { resultsTimeline } from '@/theme/tokens';
 import {
-  actionsAt,
   isFlawless,
   missedLine,
   missedSpoken,
@@ -101,28 +98,6 @@ describe('resultCopy', () => {
       title: 'A la escuadra',
       verdict: 'Spain · 2026, level 2. Nothing missed.',
     });
-  });
-});
-
-// Spec §6: the actions rise last.
-describe('actionsAt', () => {
-  it("rises actionsAfter past the tier's beat after a fail or a pass", () => {
-    expect(actionsAt('fail')).toBe(resultsTimeline.failBeat + resultsTimeline.actionsAfter);
-    expect(actionsAt('passed')).toBe(resultsTimeline.passBeat + resultsTimeline.actionsAfter);
-  });
-
-  it('follows the last of the ten circles after a 10/10, one actionsStagger on', () => {
-    const lastCircle =
-      resultsTimeline.passBeat + (ROUND_LENGTH - 1) * resultsTimeline.circleStagger;
-    expect(actionsAt('excellent')).toBe(lastCircle + resultsTimeline.actionsStagger);
-  });
-
-  // Results' tips ring the actions, so the three must have risen before the tips show.
-  it('has every action risen before the tips show, after any tier', () => {
-    for (const tier of ['fail', 'passed', 'excellent'] as const) {
-      const lastRisen = actionsAt(tier) + 2 * resultsTimeline.actionsStagger + resultsTimeline.rise;
-      expect(lastRisen, tier).toBeLessThanOrEqual(resultsTimeline.tips);
-    }
   });
 });
 

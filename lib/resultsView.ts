@@ -8,7 +8,6 @@ import { isPosition, optionText, positionLabel } from '@/lib/roundView';
 import type { QuestionPart } from '@/lib/questionEngine';
 import { PASS_RATIO, ROUND_LENGTH } from '@/lib/scoring';
 import type { QuestionResult } from '@/stores/session';
-import { resultsTimeline } from '@/theme/tokens';
 
 /**
  * A la escuadra — the flawless round the product is named for.
@@ -58,18 +57,6 @@ export interface ResultActions {
 export function resultActions(passed: boolean, hasNextLevel: boolean): ResultActions {
   const primary: PrimaryAction = passed ? (hasNextLevel ? 'nextLevel' : 'chooseTeam') : 'retry';
   return { primary, secondary: 'study', retryIcon: primary !== 'retry' };
-}
-
-/**
- * When the actions start to rise, in ms from Results opening. Spec §6 has them
- * last: `actionsAfter` past the tier's beat, or, after a 10/10, one
- * `actionsStagger` after the last of its circles, so the cascade runs on from
- * the circles to the buttons.
- */
-export function actionsAt(tier: ResultTier): number {
-  const { failBeat, passBeat, actionsAfter, circleStagger, actionsStagger } = resultsTimeline;
-  if (tier === 'excellent') return passBeat + (ROUND_LENGTH - 1) * circleStagger + actionsStagger;
-  return (tier === 'fail' ? failBeat : passBeat) + actionsAfter;
 }
 
 export interface ResultCopy {

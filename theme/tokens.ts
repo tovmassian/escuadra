@@ -1141,16 +1141,49 @@ export const resultsTimeline = {
   circleStagger: t(40),
   actionsAfter: t(220),
   actionsStagger: t(40),
-  // After an a la escuadra round, the store-rating request (#57,
-  // lib/storeReview.ts) waits this long. The wait starts each time Results
-  // gains focus, so first as it opens, and again when the share or
-  // photo-credits sheet closes. The celebration is over by 1,200 ms (the
-  // strike's flash fading), and a beat more lets the score be seen before the
-  // OS may show its dialog. A pause, not an animation.
-  reviewPrompt: t(2000),
-  // How to play's tips on a first Results (#184) wait this long, until the
-  // celebration is over (by 1,200 ms, as above). A pause, not an animation.
-  tips: t(1200),
+  // A pass's or fail's celebration is over by here, the strike's flash fading.
+  // How to play's tips on a first Results (#184) wait for the celebration's
+  // end: this, or a flawless round's end (`lib/celebration.ts`). A pause.
+  celebrated: t(1200),
+  // After an a la escuadra round's celebration ends, the store-rating request
+  // (#57, lib/storeReview.ts) waits this much more, so the score is seen before
+  // the OS may show its dialog. The wait starts again each time Results gains
+  // focus and when the share or photo-credits sheet closes. A pause.
+  reviewPromptAfter: t(800),
+  // A flawless round (spec 2026-12-07 §4), after its strip's last segment has
+  // filled (`stripEnd`): the strike at once, then the title, the verdict, the
+  // wall rising behind the score, the circles' label, the time box, and the
+  // circles, `circleStagger` apart. Read off the canvas's ExamPerfect board.
+  flawless: {
+    title: t(480),
+    verdict: t(520),
+    wall: t(500),
+    label: t(560),
+    time: t(600),
+    list: t(600),
+  },
+} as const;
+
+// The round's shirt numbers behind a flawless score (spec 2026-12-07 §4; the
+// canvas's ExamPerfect and LevelPerfect boards): `rows` rows of outlined numbers
+// in `success`, `fontSize` pt Archivo with no tracking, `gap` apart, each row
+// starting `shift` pt in and sliding `slide` pt in from alternate sides over
+// `rise` ms on the `rise` curve, the whole wall at the theme's `opacity`. It
+// enters once and stands still: no second ambient loop. Part of the flawless
+// celebration's written exception (.claude/rules/design-tokens.md).
+export const roundWall = {
+  fontSize: 84,
+  rowHeight: 81,
+  baseline: 69,
+  stroke: 1.5,
+  gap: 20,
+  rowGap: 4,
+  rows: 3,
+  shift: [-18, -64, -6],
+  top: -8,
+  slide: 56,
+  rise: t(900),
+  opacity: { dark: 0.13, light: 0.16 },
 } as const;
 
 // The launch intro, "the strike" (#182; the 2.0 canvas's OpenStrike artboard). ms
