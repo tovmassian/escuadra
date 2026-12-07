@@ -123,9 +123,9 @@ const FACTS: Record<Language, Facts> = {
     longDate: ['21 de agosto de 2026', '1 de octubre de 2026'],
     players: ['0 jugadores', '1 jugador', '2 jugadores'],
     timeSpoken: [
-      '1 hora 2 minutos 7 segundos',
-      '1 minuto 42 segundos',
-      '2 minutos 0 segundos',
+      '1 hora, 2 minutos y 7 segundos',
+      '1 minuto y 42 segundos',
+      '2 minutos y 0 segundos',
       '1 segundo',
     ],
     positionCodes: { GK: 'POR', DF: 'DEF', MF: 'MED', FW: 'DEL' },
