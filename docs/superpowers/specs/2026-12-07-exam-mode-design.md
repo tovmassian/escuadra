@@ -2,11 +2,11 @@
 
 Version 2.1.0, a store build. No GitHub issue: this slice tries a spec → plan → PR → release
 flow instead of issues and the board, and **this spec is the decision record** that an issue
-would otherwise be (§7). The owner approved every section in a brainstorming session on
-2026-12-07. The design canvas (§9) holds the screens. Its proposals are sealed here, after
+would otherwise be (§8). The owner approved every section in a brainstorming session on
+2026-12-07. The design canvas (§10) holds the screens. Its proposals are sealed here, after
 the owner's review, before the plan is written.
 
-The slice has three parts:
+The slice has four parts:
 
 1. **Exam mode.** The "Soon" row on Difficulty and Settings becomes a playable mode: the
    whole squad, on shirt numbers alone, answered by typing, with every answer revealed at
@@ -15,6 +15,8 @@ The slice has three parts:
    the fastest time for that score.
 3. **Study's filters.** Study's position pills, still the 1.x `FilterPill`, become the team
    picker's 2.0 pills.
+4. **A la escuadra, honoured.** A flawless round, a level's or the exam's, opens Results
+   with a longer celebration: the round's shirt numbers rise behind the score as a wall.
 
 ## 1. Exam mode
 
@@ -53,7 +55,7 @@ reaches level 3, and Study is used more than rounds are finished.
   shows **up to 5** names from the squad. **Tapping a name answers.** Return answers only
   when exactly one name is shown. Text that matches no one cannot be submitted, so nothing
   is graded fuzzily: the answer is always an exact pick.
-- **Matching** (`lib/suggest.ts`, §4): both sides are folded to plain lower-case letters.
+- **Matching** (`lib/suggest.ts`, §5): both sides are folded to plain lower-case letters.
   Accents are stripped (NFD, combining marks removed), and letters that do not decompose are
   mapped (`ø`→`o`, `æ`→`ae`, `œ`→`oe`, `ß`→`ss`, `ł`→`l`, `đ`/`ð`→`d`, `þ`→`th`, `ı`→`i`).
   Spaces, hyphens, apostrophes and dots separate words. A name matches when the query is a
@@ -82,7 +84,7 @@ reaches level 3, and Study is used more than rounds are finished.
 Results is where the answers appear:
 
 - The score ("23/27"), the time, and the best. A flawless exam is **a la escuadra**, with
-  its own, longer celebration (§9, proposal 11) and the same rating prompt rule (#57),
+  the a la escuadra celebration (§4) and the same rating prompt rule (#57),
   whose wait starts once that celebration is over.
 - **Every player, misses first,** each group by shirt number. A card shows the number, the
   name, position and club or nationality. A missed part shows what was given, or "Don't
@@ -126,7 +128,34 @@ picker's `PickerPill`: 40 pt inside a 44 pt target, hairline border, `ctaBg` whe
   partly hidden last pill shows that it does.
 - Study's tip that rings the pills keeps its target.
 
-## 4. Build
+## 4. A la escuadra, honoured
+
+Drawn for a 23/23 exam at the design session. At the review (2026-12-07) the owner asked
+for it on the levels' flawless rounds too.
+
+- **The beats,** in order:
+  - the strip fills, one segment every `segmentStagger` (40 ms);
+  - the strike (`strikeTiming.excellent`) lands on the score's corner;
+  - **new:** the round's shirt numbers rise behind the score as an outlined wall in
+    `success`, rows sliding in from alternate sides, and settle faint. It is drawn like
+    Home's wall (`lib/numberWall.ts`, outlined SVG numbers), but enters once and then
+    stands still, so it is no second ambient loop;
+  - the circles pop in, `circleStagger` (40 ms) apart, then the actions rise.
+- **Length:** about 1.8 s for a level's 10 and 2.8 s for an exam's 23, against 1.2 s
+  today. `resultsTimeline` times each beat from the strip's length.
+- **Rules:** a tap skips to the end frame. Reduce Motion shows the end frame.
+  With a screen reader on nothing plays and the score is announced. The wall is decorative
+  and hidden from screen readers.
+- **The waits move:** the rating prompt (`reviewPrompt`, #57) and a first Results' tips
+  (`tips`) start waiting when the celebration ends, not at a fixed 1.2 s.
+- **A written exception** to the 300 ms rule, owner approved 2026-12-07, goes in
+  `design-tokens` beside the launch intro's, with its timings in `theme/tokens.ts`.
+- **Only a flawless round.** A passed or failed round keeps today's motion, and the share
+  picture does not change.
+- **Screens:** `design/screens/` is re-captured, since the end frame shows the wall. The
+  store listing keeps its submitted image of a flawless Results (`09-results-flawless`).
+
+## 5. Build
 
 An exam is a round in which every part offers every answer, found by typing instead of a
 grid. The engine, the scoring and the no-partial-credit rule stay; the input is new.
@@ -143,6 +172,8 @@ grid. The engine, the scoring and the no-partial-credit rule stay; the input is 
 | `components/ExamInput.tsx` (new) | The field, the strip (names, clubs, nationalities, or the position chips) and Don't know.                                                                                                                                                       |
 | `components/ExamModeRow.tsx`     | Pressable, with the best.                                                                                                                                                                                                                       |
 | `components/PickerPill.tsx`      | `count`. `FilterPill` deleted.                                                                                                                                                                                                                  |
+| `theme/tokens.ts`                | `resultsTimeline` times §4's beats from the strip's length, with the wall's beat. `reviewPrompt` and `tips` count from the celebration's end.                                                                                                   |
+| Results' flawless header         | One shared piece, used by both Results screens: the score, the strike, the wall (`lib/numberWall.ts` rows from the round's numbers) and the circles.                                                                                            |     |
 
 - **No new dependency.** React Native's `TextInput` and `KeyboardAvoidingView` do it.
   `app.json` changes only its version. The field sets autocorrect, auto-capitalise,
@@ -158,7 +189,7 @@ grid. The engine, the scoring and the no-partial-credit rule stay; the input is 
   and `docs/release.md`. `sweep-294-local` edits `types/squad.ts`. Whichever lands second
   rebases.
 
-## 5. Statistics, About and the stores
+## 6. Statistics, About and the stores
 
 Exam rounds are reported, so what leaves the device changes: a disclosure review, shipped
 in the store build (guardrail 4).
@@ -188,14 +219,14 @@ in the store build (guardrail 4).
   Apple's or Google's answers change. **`store/app-review-notes.txt`** gets Exam mode in its
   walkthrough.
 
-## 6. Release prep in the PR
+## 7. Release prep in the PR
 
 The PR carries everything the cut would otherwise do for this version, so the cut is
 branch, store-build, paste, submit and tag (`docs/release.md`, Cut a release):
 
 1. `app.json` at 2.1.0 (step 1).
 2. `CHANGELOG.md`'s `## [2.1.0] - Unreleased`: Exam mode; time and best time; Study's
-   filters (step 3).
+   filters; the a la escuadra celebration (step 3).
 3. The store listing, with the `escuadra-store-listing` skill (step 4): What's new in all
    five languages and an Exam mode line in the description. **The listing screenshots stay
    as they are**, so the cut skips step 7's capture of every language. An exam screenshot
@@ -209,7 +240,7 @@ Every new or changed text, in every language, goes to a native-speaker review un
 and meaning changes go to the owner. The PR merges only after every sign-off, so the plan
 drafts About and the listing first and the reviews run while the code is built.
 
-## 7. Working without an issue
+## 8. Working without an issue
 
 Small changes, since this is an experiment:
 
@@ -227,29 +258,32 @@ Small changes, since this is an experiment:
   plan carries the finish list: `npm run check`, `design/screens/`, rules, review shots
   (`review-shots.ts`), and a device checklist in the PR body.
 
-## 8. Testing
+## 9. Testing
 
 - **Unit tests** for the pure pieces: `buildExam` (every numbered member once, free agents
   with two parts, pools whole, deterministic per seed); `suggest` (folding, each mapped
   letter, word starts, multi-word queries, the 2-letter floor, ranking, the limit);
   `nextBest` (score then time, outdated, a time-less old best); the exam's Results view
-  (misses first, Don't know rows); the telemetry allowlist.
+  (misses first, Don't know rows); the celebration's timeline for 10 and for 23 segments,
+  and the wall's rows from a round's numbers; the telemetry allowlist.
 - **The progress store test** keeps `INITIAL` and the resets covering the exam key.
 - **Catalog, budget and About-hash tests** move with the new copy (`i18n.md`).
 - **On devices,** an iPhone and an Android phone (`docs/device-testing.md`), since a web
   build cannot show the keyboard: the keyboard stays up through a whole exam; the strip
   sits above it on both platforms; Return answers only with one name shown; Don't know;
   VoiceOver and TalkBack read the field and the suggestions; the largest text size; Reduce
-  Motion on the reveal.
+  Motion on the reveal; a flawless level round and a flawless exam (the celebration plays
+  once, a tap skips it, Reduce Motion and a screen reader get the end frame, the rating
+  prompt waits for it).
 
-## 9. The design session
+## 10. The design session
 
 After this spec is approved, the canvas draws:
 
 - The exam question: number and banner, the field, the strip with names, with clubs, with
   the position chips, no matches, Don't know, and progress.
-- The reveal: the score block, a missed player, a Don't-know player, a right one, and the
-  23/23 page.
+- The reveal: the score block, a missed player, a Don't-know player, a right one, the 23/23
+  page and a level's 10/10.
 - Difficulty's Exam mode row, played and not, and the rungs and focused card with a time.
 - The levels' Results with time and best.
 - Study's filter row with the picker's pills.
@@ -275,10 +309,11 @@ artboard takes the app's sizes and colours from `theme/tokens.ts` and those scre
 - **Study's position pills:** the board's pill row had collapsed to nothing, so the board
   showed only the cards. It now shows the pills (proposal 10).
 
-**Awaiting the owner's second review.** The proposals below become sealed decisions, or
-change, once the owner has reviewed them.
+**Sealed on 2026-12-07.** The owner approved every proposal below as drawn, and widened
+proposal 11's celebration to the levels' flawless rounds (§4). The canvas draws that too, on
+a level 1 round.
 
-Proposed on the canvas:
+Sealed on the canvas:
 
 1. **Question layout:** shirt number and the three part chips side by side on the team
    banner, then the part's heading, the field with **Don't know beside it**, and the
@@ -308,7 +343,7 @@ Proposed on the canvas:
 9. **Level Results:** TIME and YOUR BEST in a box under the verdict.
 10. **Study:** the position filters become the picker's 40 pt pills, the active one in
     `ctaBg`, with the count after the label. The last pill runs off the edge.
-11. **An exam a la escuadra (23/23)** opens Results with its own celebration, about 2.8 s:
+11. **An exam a la escuadra (23/23)** opens Results with §4's celebration, about 2.8 s:
     - the strip fills, 40 ms a segment;
     - the strike (`strikeTiming.excellent`) lands on the score's corner;
     - the squad's shirt numbers rise behind the score as an outlined wall in `success`,
@@ -322,8 +357,7 @@ Proposed on the canvas:
     - **Rules it keeps:** a tap skips the celebration, Reduce Motion shows its end frame (the
       canvas's Motion tweak), and it never plays with a screen reader on.
 
-    It runs longer than a level's 1.2 s, so it needs the owner's OK as a written exception
-    in `design-tokens` and in the tokens.
+    Approved as a written exception to the 300 ms rule (§4).
 
 12. **Difficulty a la escuadra:** a current 10/10 on the last level turns the focused card
     green, as today. A current 23/23 turns the Exam mode row green the same way: outline,
