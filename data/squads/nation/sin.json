@@ -5,12 +5,12 @@
   "season": "2026",
   "primaryColor": "#ED2939",
   "secondaryColor": "#FFFFFF",
-  "verified": true,
+  "verified": false,
   "marker": {
     "bands": ["#ED2939", "#FFFFFF"],
     "orientation": "horizontal"
   },
-  "lastUpdated": "2026-11-16",
+  "lastUpdated": "2026-12-07",
   "source": "https://en.wikipedia.org/wiki/Singapore_national_football_team",
   "members": [
     {
@@ -22,10 +22,6 @@
       "no": 2
     },
     {
-      "playerId": "ryhan-stewart",
-      "no": 3
-    },
-    {
       "playerId": "saifullah-akbar",
       "no": 4
     },
@@ -34,49 +30,16 @@
       "no": 5
     },
     {
-      "playerId": "kyoga-nakamura",
-      "no": 6
-    },
-    {
-      "playerId": "song-uiyoung",
-      "no": 7
-    },
-    {
       "playerId": "shah-shahiran",
       "no": 8
-    },
-    {
-      "playerId": "farhan-zulkifli",
-      "no": 9
     },
     {
       "playerId": "nathan-mao",
       "no": 10
     },
     {
-      "playerId": "glenn-kweh",
-      "no": 11
-    },
-    {
       "playerId": "syazwan-buhari",
       "no": 12
-    },
-    {
-      "playerId": "harhys-stewart",
-      "no": 13
-    },
-    {
-      "playerId": "hariss-harun",
-      "no": 14,
-      "captain": true
-    },
-    {
-      "playerId": "lionel-tan",
-      "no": 15
-    },
-    {
-      "playerId": "hami-syahin",
-      "no": 16
     },
     {
       "playerId": "haziq-kamarudin",
@@ -85,18 +48,6 @@
     {
       "playerId": "jacob-mahler",
       "no": 18
-    },
-    {
-      "playerId": "ilhan-fandi",
-      "no": 19
-    },
-    {
-      "playerId": "shawal-anuar",
-      "no": 20
-    },
-    {
-      "playerId": "safuwan-baharudin",
-      "no": 21
     },
     {
       "playerId": "joel-chew",
@@ -113,6 +64,78 @@
     {
       "playerId": "woo-chun-wei",
       "no": 25
+    },
+    {
+      "playerId": "aizil-yazid",
+      "no": null
+    },
+    {
+      "playerId": "ajay-robson",
+      "no": null
+    },
+    {
+      "playerId": "akram-azman",
+      "no": null
+    },
+    {
+      "playerId": "amir-syafiz",
+      "no": null
+    },
+    {
+      "playerId": "andy-reefqy",
+      "no": null
+    },
+    {
+      "playerId": "bill-mamadou",
+      "no": null
+    },
+    {
+      "playerId": "christopher-van-huizen",
+      "no": null
+    },
+    {
+      "playerId": "daniel-goh",
+      "no": null
+    },
+    {
+      "playerId": "faris-ramli",
+      "no": null
+    },
+    {
+      "playerId": "ikram-mikhail",
+      "no": null
+    },
+    {
+      "playerId": "iryan-fandi",
+      "no": null
+    },
+    {
+      "playerId": "jared-gallagher",
+      "no": null
+    },
+    {
+      "playerId": "jonan-tan",
+      "no": null
+    },
+    {
+      "playerId": "jordan-emaviwe",
+      "no": null
+    },
+    {
+      "playerId": "khairin-nadim",
+      "no": null
+    },
+    {
+      "playerId": "kieran-teo",
+      "no": null
+    },
+    {
+      "playerId": "syed-firdaus-hassan",
+      "no": null
+    },
+    {
+      "playerId": "zharfan-rohaizad",
+      "no": null
     }
   ]
 }
