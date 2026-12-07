@@ -3,8 +3,8 @@
 Version 2.1.0, a store build. No GitHub issue: this slice tries a spec → plan → PR → release
 flow instead of issues and the board, and **this spec is the decision record** that an issue
 would otherwise be (§7). The owner approved every section in a brainstorming session on
-2026-12-07. A Claude Design session follows this spec (§9). Its canvas link and sealed
-decisions are added here before the plan is written.
+2026-12-07. The design canvas (§9) holds the screens. Its proposals are sealed here, after
+the owner's review, before the plan is written.
 
 The slice has three parts:
 
@@ -253,8 +253,45 @@ After this spec is approved, the canvas draws:
 - Study's filter row with the picker's pills.
 
 Both themes. The final English text and its `≤ N chars` budgets are settled on the canvas.
-Translations follow from that text. The Claude Design connector failed its login when
-this spec was written: run `/design-login` before the session.
+Translations follow from that text.
+
+**The canvas:** [Escuadra 2.1 · Exam mode](https://claude.ai/artifact/9RNiBW3Ns7L5DXHasLTyrW),
+a Design canvas private to the owner, drawn on 2026-12-07 from this spec, the 2.0 tokens
+and Spain's squad. The Claude Design connector refused its login that day, so it was drawn
+as an artifact canvas rather than on the 2.0 handoff canvas. Every artboard has a dark and
+light Theme tweak. **Awaiting the owner's review.** The proposals below become sealed
+decisions, or change, once the owner has reviewed it.
+
+Proposed on the canvas:
+
+1. **Question layout:** shirt number and the three part chips side by side on the team
+   banner, then the part's heading, the field with **Don't know beside it**, and the
+   suggestions as a list of up to 5 rows above the keyboard. Progress is "7/23" plus a
+   continuous bar, since 23 segments would be too thin to read.
+2. **The chips stay neutral:** a given answer shows as plain text, never green or red,
+   until Results.
+3. **The keyboard stays up for the position part.** The field reads "Pick a position
+   below" and the four positions appear as a 2×2 grid. The alternative is to let the
+   keyboard drop for the chips and come back for the club, once per player.
+4. **Club ranking:** clubs that match rank by how many players in the bundled data play
+   there, then A–Z, so "re" gives Real Madrid, Rennes, Real Betis, Real Sociedad, Red Star
+   Belgrade. Names and nationalities rank A–Z. This refines §1's ranking for clubs.
+5. **The club pool leaves out values that are not clubs.** The data has "Retired" as a club
+   for 2 players. The plan checks the pool for others.
+6. **Fewer than 2 letters, and no match,** each show a dashed note where the list goes:
+   "Type 2 letters" and "No one in the squad matches …", "Check the spelling, or tap Don't
+   know."
+7. **The reveal:** score, then TIME and YOUR BEST in mono, then one bar segment per player.
+   Misses come as cards with the photo (team bands when there is none) and one row per
+   part, a wrong part followed by "you: …". Don't know is one row. The right players come
+   as compact rows (number, name, position · club, a tick). Then Retake exam, Study this
+   squad, and Photo credits.
+8. **Difficulty:** each cleared rung shows its time beside the score. The focused card's
+   line reads "YOUR BEST · 8/10 · 1:42". The Exam mode row becomes a solid, tappable row
+   with the best score and time, or "NOT TAKEN YET", and a chevron.
+9. **Level Results:** TIME and YOUR BEST in a box under the verdict.
+10. **Study:** the picker's 40 pt pills with the count after the label. The last pill runs
+    off the edge.
 
 ## Not in this version
 
