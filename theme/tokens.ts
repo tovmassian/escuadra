@@ -677,6 +677,19 @@ export const typography = {
   },
   // A player card's name and its line.
   cardName: { fontFamily: 'Inter-Bold', fontSize: 15 },
+  // Exam mode's Results: a missed card's shirt number, name, its rows' slot
+  // labels and values, and a right row's number and name.
+  examCardNumber: { fontFamily: 'Archivo-ExtraCondensedBlack', fontSize: 36, lineHeight: 33 },
+  examCardName: { fontFamily: 'Inter-ExtraBold', fontSize: 18 },
+  examPartLabel: {
+    fontFamily: 'IBMPlexMono-SemiBold',
+    fontWeight: '600' as const,
+    fontSize: 10.5,
+    letterSpacing: 1,
+  },
+  examPartValue: { fontFamily: 'Inter-SemiBold', fontWeight: '600' as const, fontSize: 14 },
+  examRowNumber: { fontFamily: 'Archivo-ExtraCondensedBlack', fontSize: 28 },
+  examRowName: { fontFamily: 'Inter-Bold', fontSize: 16 },
   cardLine: { fontFamily: 'Inter-Medium', fontWeight: '500' as const, fontSize: 11.5 },
   // The shirt number under each round-strip segment.
   stripNumber: { fontFamily: 'IBMPlexMono-SemiBold', fontWeight: '600' as const, fontSize: 10.5 },
@@ -1323,6 +1336,13 @@ export const sizes = {
   // Study's grid card (its width comes from the column) and Results' missed
   // player card.
   playerCard: { studyHeight: 218, results: { width: 140, height: 184 } },
+  // Exam mode's Results (spec 2026-12-07 §10 proposal 7, the board's numbers): a
+  // missed card's photo, its rows' slot-label column, and a right player's row
+  // with its number column.
+  examCardPhoto: { width: 76, height: 100 },
+  examPartLabel: 40,
+  examRightRow: 52,
+  examRowNumber: 34,
   // Study's list-view avatar.
   avatar: 46,
   // Study's top-bar controls: the Hide names pill's height and the view
