@@ -55,7 +55,7 @@ const SEED = 20260821;
 // in Spain's level 1, and Kylian Mbappé (10, FW) first in Real Madrid's level 3,
 // against four different flags. Only those two captures use them, so every other
 // screen still diffs on SEED.
-const LEVEL1_SEED = 20260823;
+const LEVEL1_SEED = 20260827;
 const NATIONALITY_SEED = 20260845;
 
 // How long to wait after a navigation. The root layout holds the splash until
@@ -219,8 +219,8 @@ const L3_THIRD_PART_SHOTS = [
   {
     file: '08-question-l3',
     path: `/play/esp/3?seed=${SEED}`,
-    name: 'Robin Le Normand',
-    position: 'DF',
+    name: 'Marc Roca',
+    position: 'MF',
   },
   {
     file: '08-question-l3-nationality',
@@ -260,38 +260,39 @@ async function captureLevel3ThirdPart(capture, shot) {
 
 /** The correct answer to each question — a flawless round. */
 const ROUND_ALL_CORRECT = [
-  'Robin Le Normand',
-  'Víctor Muñoz',
-  'Josep Martínez',
-  'Rodri',
-  'Roberto Fernández',
+  'Marc Roca',
+  'Ferran Torres',
+  'Joan García',
+  'Pablo Barrios',
+  'Fabián Ruiz',
   'Mikel Merino',
   'Aymeric Laporte',
+  'Marc Pubill',
+  'Lamine Yamal',
   'Dean Huijsen',
-  'Dani Olmo',
-  'Iván Fresneda',
 ];
 
 /** The same round with the last question deliberately missed — 9/10. */
-const ROUND_ONE_MISS = [...ROUND_ALL_CORRECT.slice(0, -1), 'Dean Huijsen'];
+const ROUND_ONE_MISS = [...ROUND_ALL_CORRECT.slice(0, -1), 'Marc Cucurella'];
 
 /**
- * The first listed option of each question, which lands 1/10. This is the
- * round the failed-tier capture has always shown — it used to be produced by
- * blindly clicking the topmost option — so it stays spelled out here to keep
- * `09-results.png` from moving under an unrelated refactor.
+ * The first listed option of each question, which lands 2/10 (the first option
+ * is right on questions 1 and 7). This is the round the failed-tier capture has
+ * always shown — it used to be produced by blindly clicking the topmost option —
+ * so it stays spelled out here to keep `09-results.png` from moving under an
+ * unrelated refactor.
  */
 const ROUND_FIRST_OPTION = [
-  'Marc Cucurella',
-  'Roberto Fernández',
-  'Unai Simón',
-  'Dani Olmo',
-  'Lamine Yamal',
-  'Fermín López',
-  'Robin Le Normand',
-  'Iván Fresneda',
+  'Marc Roca',
+  'Mikel Oyarzabal',
+  'Álvaro Valles',
+  'Martín Zubimendi',
   'Álex Baena',
-  'Iván Fresneda',
+  'Pedri',
+  'Aymeric Laporte',
+  'Pedro Porro',
+  'Víctor Muñoz',
+  'Álex Grimaldo',
 ];
 
 /** The correct answer to each question of `bar` level 1 at SEED: a flawless club round. */
