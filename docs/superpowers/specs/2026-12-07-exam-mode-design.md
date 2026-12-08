@@ -4,13 +4,15 @@ Version 2.1.0, a store build. No GitHub issue: this slice tries a spec → plan 
 flow instead of issues and the board, and **this spec is the decision record** that an issue
 would otherwise be (§8). The owner approved every section in a brainstorming session on
 2026-12-07. The design canvas (§10) holds the screens. Its proposals are sealed here, after
-the owner's review, before the plan is written.
+the owner's review, before the plan is written. Sharing an exam, with the exam's pass mark,
+was added on 2026-12-08, once the PR was open, in a second brainstorming session (§1,
+Sharing an exam).
 
 The slice has four parts:
 
 1. **Exam mode.** The "Soon" row on Difficulty and Settings becomes a playable mode: the
    whole squad, on shirt numbers alone, answered by typing, with every answer revealed at
-   the end.
+   the end and a result to share.
 2. **Time on every level.** Each round shows its time. A best becomes the highest score, then
    the fastest time for that score.
 3. **Study's filters.** Study's position pills, still the 1.x `FilterPill`, become the team
@@ -83,14 +85,40 @@ reaches level 3, and Study is used more than rounds are finished.
 
 Results is where the answers appear:
 
-- The score ("23/27"), the time, and the best. A flawless exam is **a la escuadra**, with
-  the a la escuadra celebration (§4) and the same rating prompt rule (#57),
-  whose wait starts once that celebration is over.
+- The score ("23/27"), the time, and the best, in one of three states, as on the levels:
+  - **Failed,** under the pass mark: the corner beside the score is drawn in `error`, where
+    a failed level's is grey. The title is "These are the ones to learn", with "Score 19/23
+    to pass." under it, as a failed level says what unlocks the next.
+  - **Passed,** at the pass mark or above: the strike lands on the corner, with a passed
+    level's motion, and the title is "Exam passed". Passing unlocks nothing.
+  - **A la escuadra,** a flawless exam: the a la escuadra celebration (§4) and the same
+    rating prompt rule (#57), whose wait starts once that celebration is over.
+- **The pass mark** is the levels' `PASS_RATIO` (80%): the smallest score `c` with
+  `c / total ≥ PASS_RATIO`, as `resultTier` decides it. One function serves both the state
+  and the "to pass" line, so the two cannot drift apart. That is 19 of 23, 20 of 24 and 23
+  of 28.
 - **Every player, misses first,** each group by shirt number. A card shows the number, the
   name, position and club or nationality. A missed part shows what was given, or "Don't
   know", beside the right answer. A card shows the player's photo, credited, where Commons
   has one: "no images" is for the exam itself, and the reveal is study material.
-- **Retake exam**, **Study this squad**, and Close. No Share in this version.
+- **Retake exam**, **Study this squad**, Close, and Share in the top bar.
+
+### Sharing an exam
+
+Added on 2026-12-08 (owner). The levels' share sheet, picture and text
+(`components/ShareSheet.tsx`, `components/ShareCard.tsx`, `lib/shareResult.ts`) learn the
+exam; there is no second card.
+
+- **The sheet:** the same Image and Text tabs, opened from Share in the top bar.
+- **The picture:** the eyebrow "SPAIN · 2026 · EXAM MODE", the score, and the corner as
+  Results draws it, red on a fail. The title speaks to whoever receives it: "Still
+  learning", "Exam passed" or "A LA ESCUADRA". One square per player with its shirt number,
+  **7 to a row** when a round has more than 10, so the largest squad's 28 take 4 rows. The
+  same question and link close it.
+- **The text:** "Escuadra · Spain · Exam mode", then the score and one 🟩 or 🟥 per player,
+  then the link. No time, as the levels' text has none.
+- **Levels keep their grey fail corner.** The owner chose red for the exam, the graded test;
+  levels are practice. During a round the corner already turns red on a miss.
 
 ### How to play
 
@@ -174,6 +202,9 @@ grid. The engine, the scoring and the no-partial-credit rule stay; the input is 
 | `components/PickerPill.tsx`      | `count`. `FilterPill` deleted.                                                                                                                                                                                                                  |
 | `theme/tokens.ts`                | `resultsTimeline` times §4's beats from the strip's length, with the wall's beat. `reviewPrompt` and `tips` count from the celebration's end.                                                                                                   |
 | `components/ResultsHeader.tsx`   | Results' head, one shared piece on both Results screens: the wall (`lib/numberWall.ts` rows from the round's numbers), the score and its strike, the title, the verdict, the time box. The circles are `RosterCircles`, also shared.            |
+| `lib/resultsView.ts`             | The pass mark for any round length. The exam's state is `resultTier`'s, so it has `passed`. One place picks the fail corner's colour for a round's level: `error` for the exam, `border` for a level.                                           |
+| `lib/shareResult.ts`             | A round's level is `Level \| 'exam'`: the exam's header, eyebrow and passed title.                                                                                                                                                              |
+| `components/ShareCard.tsx`       | 7 squares to a row past 10 (`sizes.shareCard`), and the fail corner's colour from `lib/resultsView.ts`, as `ResultScore` takes it.                                                                                                              |
 
 - **No new dependency.** React Native's `TextInput` and `KeyboardAvoidingView` do it.
   `app.json` changes only its version. The field sets autocorrect, auto-capitalise,
@@ -204,7 +235,10 @@ in the store build (guardrail 4).
 - `source`: an exam from Difficulty is `'ladder'` ("the team's screen" in About), and Retake
   is `'retry'`. No new value.
 - `tips.closed`: `screen` gains `'exam'`.
-- `result.shared` is unchanged: the exam has no Share.
+- `result.shared`: `level` gains `'exam'` (2026-12-08). No new property: the team and the
+  squad give the total. About's "a result was passed to your phone's share menu, with the
+  team, …, the level, the score …" stays word for word, since the same paragraph already
+  counts an exam as a level for a round finished or left (owner, 2026-12-08).
 - **Time adds nothing new:** `seconds` already goes with every round, and best times stay on
   the device. An exam's is capped at an hour, not a level's 10 minutes, since an exam often
   runs past 10: it adds values to `seconds`, with the same meaning, and About's "roughly how
@@ -275,7 +309,9 @@ Small changes, since this is an experiment:
   letter, word starts, multi-word queries, the 2-letter floor, ranking, the limit);
   `nextBest` (score then time, outdated, a time-less old best); the exam's Results view
   (misses first, Don't know rows); the celebration's timeline for 10 and for 23 segments,
-  and the wall's rows from a round's numbers; the telemetry allowlist.
+  and the wall's rows from a round's numbers; the telemetry allowlist; the pass mark for
+  10, 15, 23 and 28 and the exam's three states; the exam's share text and picture view
+  (header, eyebrow, the three titles, 7 to a row).
 - **The progress store test** keeps `INITIAL` and the resets covering the exam key.
 - **Catalog, budget and About-hash tests** move with the new copy (`i18n.md`).
 - **On devices,** an iPhone and an Android phone (`docs/device-testing.md`), since a web
@@ -323,6 +359,9 @@ artboard takes the app's sizes and colours from `theme/tokens.ts` and those scre
 **Sealed on 2026-12-07,** except proposal 3, which the owner sealed on 2026-12-08. The owner
 approved every other proposal below as drawn, and widened proposal 11's celebration to the
 levels' flawless rounds (§4). The canvas draws that too, on a level 1 round.
+
+**Sharing an exam** (§1) is not on the canvas. It reuses the levels' share design (2.0) and
+Results' corner, and the owner approved it on 2026-12-08 from today's `design/screens/`.
 
 Sealed on the canvas:
 
@@ -382,6 +421,6 @@ Sealed on the canvas:
   of the queue, with only an answer or Don't know the second time. With a clock, leaving a
   player for later becomes a way to manage time; without one it only lets the suggestions
   seen in between prompt the answer.
-- Sharing an exam result.
 - An exam screenshot in the store listing.
+- A red fail corner on the levels (§1, Sharing an exam).
 - Resuming an exam after the app is killed.
