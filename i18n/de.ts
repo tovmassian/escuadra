@@ -512,7 +512,7 @@ export const de: Messages = {
           heading: 'Spielerfotos',
           paragraphs: [
             'Die Spielerfotos stammen von Wikimedia Commons. Jedes ist entweder gemeinfrei oder wird unter der Lizenz verwendet, unter der es auf Commons steht: CC BY-SA, CC BY, CC0 oder die Commons-eigene Lizenz „Attribution“. Die Fotos werden so zugeschnitten, dass sie die Fläche ausfüllen, auf der sie erscheinen. In der Frageansicht wird ein Foto, das zu klein ist, um die Fläche auszufüllen, stattdessen vollständig gezeigt, über einer vergrößerten, abgedunkelten Kopie seiner selbst, die die Fläche ausfüllt. Wo Text der App über einem Foto liegt, legt die App einen Schatten über diesen Teil des Bildschirms, und nach einer falschen Antwort dimmt sie das Foto. Die Fotodateien selbst werden nicht bearbeitet. Nicht jeder Spieler hat ein Foto.',
-            `Urheber, Lizenz und das Wort „${CROPPED}“ stehen unter der Frage, solange ein Foto zu sehen ist, und noch einmal unter „${PHOTO_CREDITS}“: in der Ergebnisansicht für die ganze Runde und am Ende der Kaderansicht für jeden Spieler, den sie aufführt. Tippe auf den Urheber, um die Seite des Fotos auf Wikimedia Commons zu öffnen, oder auf die Lizenz, um ihre Bedingungen zu lesen.`,
+            `Urheber, Lizenz und das Wort „${CROPPED}“ stehen unter der Frage, solange ein Foto zu sehen ist, und noch einmal unter „${PHOTO_CREDITS}“: in der Ergebnisansicht für jedes Foto, das die Runde gezeigt hat, und am Ende der Kaderansicht für jeden Spieler, den sie aufführt. Tippe auf den Urheber, um die Seite des Fotos auf Wikimedia Commons zu öffnen, oder auf die Lizenz, um ihre Bedingungen zu lesen.`,
           ],
         },
         {

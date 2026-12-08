@@ -656,7 +656,7 @@ export const en = {
           heading: 'Player photos',
           paragraphs: [
             "Player photos come from Wikimedia Commons. Each one is either in the public domain or used under the licence it carries on Commons: CC BY-SA, CC BY, CC0 or Commons' own Attribution licence. Photos are cropped to fill the space they appear in. On the question screen, a photo too small to fill the space is shown whole instead, over an enlarged, darkened copy of itself that fills it. Where the app's text sits over a photo, the app shades that part of the screen, and it dims the photo after a wrong answer. The photo files themselves are not edited. Not every player has a photo.",
-            `The author, the licence and the word "${CROPPED}" appear under the question for as long as a photo is on screen, and again under "${PHOTO_CREDITS}" in the results, for the whole round, and at the end of the Study screen, for every player it lists. Tap the author for the photo's page on Wikimedia Commons, or the licence for its terms.`,
+            `The author, the licence and the word "${CROPPED}" appear under the question for as long as a photo is on screen, and again under "${PHOTO_CREDITS}" in the results, for every photo the round showed, and at the end of the Study screen, for every player it lists. Tap the author for the photo's page on Wikimedia Commons, or the licence for its terms.`,
           ],
         },
         {

@@ -112,7 +112,7 @@ it('pins the English About the translations were made from', () => {
     .filter((leaf) => leaf.path.startsWith('about.'))
     .map((leaf) => `${leaf.path}\t${leaf.text}`)
     .join('\n');
-  expect(createHash('sha256').update(text).digest('hex').slice(0, 16)).toBe('dfa35b27c33caf2e');
+  expect(createHash('sha256').update(text).digest('hex').slice(0, 16)).toBe('ea4c74961e4412b3');
 });
 
 describe.each(SUPPORTED_LANGUAGES)('the %s catalog', (language) => {

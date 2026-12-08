@@ -12,6 +12,7 @@ import { TipsLayer } from '@/components/TipsLayer';
 import { useAppActive } from '@/hooks/useAppActive';
 import { useFocusHandOff } from '@/hooks/useFocusHandOff';
 import { useRoundClock } from '@/hooks/useRoundClock';
+import { useRoundPhotoPrefetch } from '@/hooks/useRoundPhotoPrefetch';
 import { useScreenReader } from '@/hooks/useScreenReader';
 import { useShot } from '@/hooks/useShot';
 import { useTips } from '@/hooks/useTips';
@@ -20,7 +21,7 @@ import { squadDisplayName } from '@/i18n/displayNames';
 import { useLanguage, useT } from '@/i18n/useT';
 import { riseIn } from '@/lib/entering';
 import { feedback } from '@/lib/haptics';
-import { photoFor, roundPhotoUrls } from '@/lib/photos';
+import { photoFor } from '@/lib/photos';
 import type { Level } from '@/lib/questionEngine';
 import { isFlawless } from '@/lib/resultsView';
 import { missesByPart, previousBestValue } from '@/lib/roundStats';
@@ -59,7 +60,6 @@ import {
   typography,
 } from '@/theme/tokens';
 import { useThemeColors, useThemeName } from '@/theme/useTheme';
-import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useIsFocused, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -192,15 +192,7 @@ export default function Question() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session.phase]);
 
-  // A round's photos are fetched when it starts (spec §9), so no question
-  // waits on its photo. The result is ignored: it is false as soon as one
-  // fails, and a failure only means the team colours show a moment longer.
-  useEffect(() => {
-    if (session.squadId !== squadId || session.questions.length === 0) return;
-    const urls = roundPhotoUrls(session.questions, getPlayer);
-    if (urls.length > 0) Image.prefetch(urls, { cachePolicy: 'disk' }).catch(() => {});
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [session.questions]);
+  useRoundPhotoPrefetch(session.questions, session.squadId === squadId);
 
   const verdict = session.results[session.currentIndex]?.correct ?? null;
 

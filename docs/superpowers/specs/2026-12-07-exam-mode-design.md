@@ -209,6 +209,12 @@ in the store build (guardrail 4).
 - **Nothing typed is ever sent.** About already says statistics never include "your answers
   or anything you type"; that stays true. `lib/__tests__/telemetryEvents.test.ts` pins the
   allowlist, and every new property is a number or an enum value.
+- **Photos load as the exam starts** (owner, 2026-12-08). An exam fetches every player's
+  photo as it starts, as a level round does (`useRoundPhotoPrefetch`), though its questions
+  show none. Its Results show only the players missed, so loading their photos there would
+  tell Wikimedia which ones they were. About's privacy paragraph ("a round's photos when
+  the round starts") stays as published. Its credits line changes from "for the whole
+  round" to "for every photo the round showed".
 - **About** (`en.about`, and every catalog's): the statistics paragraph names exam rounds,
   the players asked and the Don't knows. The storage paragraph reads "your best score, and
   its time, for each team, difficulty level and Exam mode". The count stays twelve.

@@ -547,7 +547,7 @@ export const it: Messages = {
           heading: 'Foto dei giocatori',
           paragraphs: [
             'Le foto dei giocatori provengono da Wikimedia Commons. Ognuna è di pubblico dominio oppure è usata con la licenza riportata su Commons: CC BY-SA, CC BY, CC0 o la licenza “Attribution” propria di Commons. Le foto vengono ritagliate per riempire lo spazio in cui compaiono. Nella schermata delle domande, una foto troppo piccola per riempire quello spazio viene invece mostrata intera, sopra una copia ingrandita e scurita di sé stessa che lo riempie. Dove il testo dell’app si sovrappone a una foto, l’app ombreggia quella parte dello schermo, e scurisce la foto dopo una risposta sbagliata. I file delle foto in sé non vengono modificati. Non tutti i giocatori hanno una foto.',
-            `L’autore, la licenza e la parola “${CROPPED}” compaiono sotto la domanda finché una foto è sullo schermo, e di nuovo sotto “${PHOTO_CREDITS}” nei risultati, per l’intera partita, e in fondo alla schermata “Rosa”, per ogni giocatore elencato. Tocca l’autore per aprire la pagina della foto su Wikimedia Commons, o la licenza per leggerne le condizioni.`,
+            `L’autore, la licenza e la parola “${CROPPED}” compaiono sotto la domanda finché una foto è sullo schermo, e di nuovo sotto “${PHOTO_CREDITS}” nei risultati, per ogni foto mostrata nella partita, e in fondo alla schermata “Rosa”, per ogni giocatore elencato. Tocca l’autore per aprire la pagina della foto su Wikimedia Commons, o la licenza per leggerne le condizioni.`,
           ],
         },
         {

@@ -555,7 +555,7 @@ export const fr: Messages = {
           heading: 'Photos des joueurs',
           paragraphs: [
             'Les photos des joueurs proviennent de Wikimedia Commons. Chacune relève du domaine public ou est utilisée sous la licence qui l’accompagne sur Commons : CC BY-SA, CC BY, CC0 ou la licence « Attribution » propre à Commons. Les photos sont recadrées pour remplir l’espace où elles apparaissent. Sur l’écran des questions, une photo trop petite pour remplir cet espace est alors affichée en entier, sur une copie agrandie et assombrie d’elle-même qui le remplit. Là où du texte de l’application se superpose à une photo, l’application applique un ombrage à cette partie de l’écran, et elle atténue la photo après une mauvaise réponse. Les fichiers des photos eux-mêmes ne sont pas modifiés. Tous les joueurs n’ont pas de photo.',
-            `L’auteur, la licence et le mot « ${CROPPED} » s’affichent sous la question tant qu’une photo est à l’écran, et à nouveau sous « ${PHOTO_CREDITS} » dans les résultats, pour toute la partie, et à la fin de l’écran Effectif, pour chaque joueur qui y figure. Appuie sur l’auteur pour afficher la page de la photo sur Wikimedia Commons, ou sur la licence pour en voir les conditions.`,
+            `L’auteur, la licence et le mot « ${CROPPED} » s’affichent sous la question tant qu’une photo est à l’écran, et à nouveau sous « ${PHOTO_CREDITS} » dans les résultats, pour chaque photo que la partie a montrée, et à la fin de l’écran Effectif, pour chaque joueur qui y figure. Appuie sur l’auteur pour afficher la page de la photo sur Wikimedia Commons, ou sur la licence pour en voir les conditions.`,
           ],
         },
         {

@@ -9,6 +9,7 @@ import { useAppActive } from '@/hooks/useAppActive';
 import { useFocusHandOff } from '@/hooks/useFocusHandOff';
 import { useKeyboardUp } from '@/hooks/useKeyboardUp';
 import { useRoundClock } from '@/hooks/useRoundClock';
+import { useRoundPhotoPrefetch } from '@/hooks/useRoundPhotoPrefetch';
 import { useTips } from '@/hooks/useTips';
 import { useTitleFocus } from '@/hooks/useTitleFocus';
 import { squadDisplayName } from '@/i18n/displayNames';
@@ -144,6 +145,9 @@ export default function Exam() {
       session.squadId === squadId &&
       session.level === 'exam',
   );
+  // Every player's photo, as the exam starts: its Results show only the ones
+  // missed, so loading them there would tell Wikimedia which ones they were.
+  useRoundPhotoPrefetch(session.questions, session.squadId === squadId && session.level === 'exam');
   const inputRef = useRef<ViewInstance>(null);
   const headingRef = useRef<TextInstance>(null);
   // A screen reader starts on the part's heading, as it starts on a level's prompt.
