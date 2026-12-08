@@ -2,6 +2,8 @@
 // Vitest can test it. The package list itself is lib/licences.generated.ts,
 // written by scripts/gen-licences.ts from the bundle's source maps.
 
+import { compareIn } from '@/lib/collate';
+
 /** One package Metro bundles into the app, as the sheet lists it. */
 export interface BundledPackage {
   name: string;
@@ -109,7 +111,6 @@ export function softwareRows(
       },
     })),
   ];
-  return rows
-    .sort((a, b) => a.sortName.localeCompare(b.sortName, 'en', { sensitivity: 'base' }))
-    .map((r) => r.row);
+  const byName = compareIn('en', { sensitivity: 'base' });
+  return rows.sort((a, b) => byName(a.sortName, b.sortName)).map((r) => r.row);
 }

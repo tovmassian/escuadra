@@ -1,6 +1,7 @@
 // The exam's answer pools (spec 2026-12-07 §1 and §10 proposals 4–5): every club
 // and every nationality in the bundled data, since the exam offers every answer
 // and the field narrows them. Pure, so the ranking is tested.
+import { compareIn } from '@/lib/collate';
 import type { Player } from '@/types/squad';
 
 /** Values the data holds as a club that are not one (scanned 2026-12-07). Left
@@ -26,8 +27,9 @@ export function examPools(players: readonly Player[]): ExamPools {
     nationalities.add(p.nationality);
     if (isClub(p.club)) counts.set(p.club, (counts.get(p.club) ?? 0) + 1);
   }
+  const byName = compareIn('en');
   const clubs = [...counts.keys()].sort(
-    (a, b) => (counts.get(b) ?? 0) - (counts.get(a) ?? 0) || a.localeCompare(b, 'en'),
+    (a, b) => (counts.get(b) ?? 0) - (counts.get(a) ?? 0) || byName(a, b),
   );
-  return { clubs, nationalities: [...nationalities].sort((a, b) => a.localeCompare(b, 'en')) };
+  return { clubs, nationalities: [...nationalities].sort(byName) };
 }

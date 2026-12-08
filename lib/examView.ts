@@ -3,6 +3,7 @@
 // on the banner. No React, so Vitest runs it.
 import { nationalityName } from '@/i18n/displayNames';
 import type { SupportedLanguage } from '@/i18n/resolveLanguage';
+import { compareIn } from '@/lib/collate';
 import type { Question, QuestionPart } from '@/lib/questionEngine';
 import { PART_SLOT, type Slot } from '@/lib/roundView';
 import { MIN_QUERY, fold, queryLength } from '@/lib/suggest';
@@ -24,8 +25,9 @@ export function examChoices(part: QuestionPart, language: SupportedLanguage): Ex
     index,
     label: part.kind === 'nationality' ? nationalityName(option, language) : option,
   }));
+  const byLabel = compareIn(language);
   return part.kind === 'name' || part.kind === 'nationality'
-    ? choices.sort((a, b) => a.label.localeCompare(b.label, language))
+    ? choices.sort((a, b) => byLabel(a.label, b.label))
     : choices;
 }
 

@@ -1,6 +1,7 @@
 // Pure team-picker row model. Kept out of the screen so it is unit-testable.
 import type { Messages } from '@/i18n/en';
 import { isOutdated, type BestScore } from '@/lib/bestScore';
+import { compareIn } from '@/lib/collate';
 import { CONFEDERATIONS, confederationOf, type Confederation } from '@/lib/confederations';
 import { flagFor } from '@/lib/flags';
 import { PASS_RATIO, ROUND_LENGTH, scoreKey } from '@/lib/scoring';
@@ -135,7 +136,7 @@ export function nationsCaption(filter: ConfederationFilter, messages: Messages):
  *  (`squadDisplayName`), injected so this module stays language-free. */
 export interface SquadNames {
   nameOf: (squad: SquadManifestEntry) => string;
-  /** The language the list is sorted in: `localeCompare`'s locale. */
+  /** The language the list is sorted in: `compareIn`'s locale. */
   locale: string;
 }
 
@@ -162,6 +163,7 @@ export function visibleSquads(
   query = '',
 ): SquadManifestEntry[] {
   const q = fold(query.trim());
+  const byName = compareIn(names.locale);
   return squads
     .filter(
       (s) =>
@@ -169,7 +171,7 @@ export function visibleSquads(
         (kind !== 'club' || league === 'ALL' || s.league === league) &&
         (q === '' || fold(names.nameOf(s)).includes(q) || fold(s.name).includes(q)),
     )
-    .sort((a, b) => names.nameOf(a).localeCompare(names.nameOf(b), names.locale));
+    .sort((a, b) => byName(names.nameOf(a), names.nameOf(b)));
 }
 
 /** A displayed name's first letter, folded as search folds it: "Ägypten" is
