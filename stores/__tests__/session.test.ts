@@ -364,6 +364,39 @@ describe('an exam', () => {
     expect(useSession.getState().phase).toBe('complete');
   });
 
+  it("completes on Don't know on the last player, with that player's parts unanswered", () => {
+    start();
+    for (let i = 0; i < 3; i++) useSession.getState().answerPart(right());
+    useSession.getState().answerPart(null);
+    const s = useSession.getState();
+    expect(s.phase).toBe('complete');
+    expect(s.results[0]?.correct).toBe(true);
+    expect(s.results[1]?.dontKnowAt).toBe(0);
+    expect(s.results[1]?.parts.every((p) => p === null)).toBe(true);
+    expect(s.results[1]?.correct).toBe(false);
+  });
+
+  it("ends the player on Don't know at the first part", () => {
+    start();
+    useSession.getState().answerPart(null);
+    const s = useSession.getState();
+    expect(s.results[0]?.dontKnowAt).toBe(0);
+    expect(s.results[0]?.parts.every((p) => p === null)).toBe(true);
+    expect(s.results[0]?.correct).toBe(false);
+    expect(s.currentIndex).toBe(1);
+    expect(s.currentPartIndex).toBe(0);
+  });
+
+  it("keeps a player wrong when the last part is right after an earlier Don't know", () => {
+    start();
+    useSession.getState().answerPart(null);
+    for (let i = 0; i < 3; i++) useSession.getState().answerPart(right());
+    const s = useSession.getState();
+    expect(s.phase).toBe('complete');
+    expect(s.results[0]?.correct).toBe(false);
+    expect(s.results[1]?.correct).toBe(true);
+  });
+
   it("ignores Don't know on a level", () => {
     useSession.getState().startRound(
       examSquad,

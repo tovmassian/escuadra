@@ -19,6 +19,11 @@ describe('clockText', () => {
     expect(clockText(1_500)).toBe('0:02');
     expect(clockText(-40)).toBe('0:00');
   });
+
+  it('carries a rounded-up second into the minute and the hour', () => {
+    expect(clockText(59_500)).toBe('1:00');
+    expect(clockText(3_599_500)).toBe('1:00:00');
+  });
 });
 
 describe('clockParts', () => {

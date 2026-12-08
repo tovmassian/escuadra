@@ -56,6 +56,11 @@ describe('nextBest', () => {
     });
   });
 
+  it('keeps a best from before 2.1.0 against a lower round, however fast', () => {
+    const timeless = { score: 8, squadUpdated: NOW };
+    expect(nextBest(timeless, round(7, 10_000), NOW)).toBe(timeless);
+  });
+
   it('replaces an outdated best whatever its score', () => {
     const old = { score: 10, squadUpdated: OLD, ms: 30_000 };
     expect(nextBest(old, round(3, 300_000), NOW)).toEqual({

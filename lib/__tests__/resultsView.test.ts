@@ -256,6 +256,33 @@ describe('timeBox', () => {
     });
   });
 
+  it('an equal score in a slower time keeps the best', () => {
+    const best = { score: 9, squadUpdated: NOW, ms: 80_000 };
+    expect(timeBox(best, { score: 9, ms: 95_000 }, NOW)).toEqual({
+      ms: 95_000,
+      newBest: false,
+      other: { kind: 'yourBest', score: 9, total: 10, ms: 80_000 },
+    });
+  });
+
+  it('an equal score that adds a time to a best with none is a new best, as the best changed', () => {
+    const timeless = { score: 9, squadUpdated: NOW };
+    expect(timeBox(timeless, { score: 9, ms: 95_000 }, NOW)).toEqual({
+      ms: 95_000,
+      newBest: true,
+      other: { kind: 'before', score: 9, total: 10 },
+    });
+  });
+
+  it('a lower round against a best with no time keeps that best', () => {
+    const timeless = { score: 9, squadUpdated: NOW };
+    expect(timeBox(timeless, { score: 8, ms: 20_000 }, NOW)).toEqual({
+      ms: 20_000,
+      newBest: false,
+      other: { kind: 'yourBest', score: 9, total: 10 },
+    });
+  });
+
   it('a best from before the squad changed is not shown as beaten', () => {
     const old = { score: 10, squadUpdated: OLD };
     expect(timeBox(old, { score: 6, ms: 90_000 }, NOW)).toEqual({
