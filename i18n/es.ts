@@ -227,7 +227,6 @@ export const es: Messages = {
     noMatchHint: 'Revisa la ortografía o toca “No lo sé”.',
     suggestionsSpoken: (count: number) =>
       count === 0 ? 'Sin coincidencias' : count === 1 ? '1 coincidencia' : `${count} coincidencias`,
-    positionsSpoken: 'Posiciones',
     leave: 'Salir del examen',
     flawlessVerdict: (team: string, season: string, count: number) =>
       `${team} · ${season}, modo examen. Los ${count}, solo con los dorsales.`,

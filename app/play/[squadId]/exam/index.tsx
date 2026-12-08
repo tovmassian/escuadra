@@ -6,6 +6,8 @@ import { SlotChip } from '@/components/SlotChip';
 import { TeamMarker } from '@/components/TeamMarker';
 import { TipsLayer } from '@/components/TipsLayer';
 import { useAppActive } from '@/hooks/useAppActive';
+import { useFocusHandOff } from '@/hooks/useFocusHandOff';
+import { useKeyboardUp } from '@/hooks/useKeyboardUp';
 import { useRoundClock } from '@/hooks/useRoundClock';
 import { useTips } from '@/hooks/useTips';
 import { useTitleFocus } from '@/hooks/useTitleFocus';
@@ -29,7 +31,6 @@ import { router, useIsFocused, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   KeyboardAvoidingView,
-  Platform,
   ScrollView,
   StyleSheet,
   Text,
@@ -147,6 +148,16 @@ export default function Exam() {
   const headingRef = useRef<TextInstance>(null);
   // A screen reader starts on the part's heading, as it starts on a level's prompt.
   const titleFocus = useTitleFocus(headingRef, !tips.open);
+  // A later part or player starts on its heading too (#226): the tapped
+  // suggestion or chip goes with the answer, so VoiceOver waits on the progress
+  // bar, which stays, and moves to the heading once the next part is up.
+  const progressRef = useRef<ViewInstance>(null);
+  const handOff = useFocusHandOff(
+    headingRef,
+    progressRef,
+    `${session.currentIndex}:${session.currentPartIndex}`,
+  );
+  const keyboardUp = useKeyboardUp();
   // The keyboard takes the lower half, so the screen scrolls under it; the
   // layer scrolls a tip's target into view.
   const scrollRef = useRef<ScrollViewInstance>(null);
@@ -174,7 +185,8 @@ export default function Exam() {
 
   const styles = StyleSheet.create({
     root: { flex: 1, backgroundColor: colors.background },
-    column: { flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom },
+    // The keyboard covers the bottom inset, and `padding` lifts the content to it.
+    column: { flex: 1, paddingTop: insets.top, paddingBottom: keyboardUp ? 0 : insets.bottom },
     topBar: {
       minHeight: sizes.roundButton,
       flexDirection: 'row',
@@ -264,7 +276,9 @@ export default function Exam() {
     router.back();
   };
 
-  const keyboardBehavior = Platform.OS === 'ios' ? 'padding' : undefined;
+  // `padding` on both platforms: SDK 58 draws edge to edge, so Android no longer
+  // resizes the window for the keyboard.
+  const keyboardBehavior = 'padding';
 
   return (
     <KeyboardAvoidingView style={styles.root} behavior={keyboardBehavior}>
@@ -309,7 +323,11 @@ export default function Exam() {
           </View>
         </View>
         <View style={styles.progress} {...titleFocus.chrome}>
-          <ExamProgress n={session.currentIndex + 1} total={session.questions.length} />
+          <ExamProgress
+            ref={progressRef}
+            n={session.currentIndex + 1}
+            total={session.questions.length}
+          />
         </View>
 
         <ScrollView
@@ -369,6 +387,7 @@ export default function Exam() {
                 style={styles.heading}
                 maxFontSizeMultiplier={fontScaleCap.display}
                 accessibilityRole="header"
+                accessibilityLiveRegion="polite"
                 // In its own case: Android hands TalkBack the capitals the style
                 // draws, and a voice spells "WHO" out (#187).
                 accessibilityLabel={heading}
@@ -391,7 +410,8 @@ export default function Exam() {
               choices={choices}
               heading={heading}
               partKey={`${session.currentIndex}:${session.currentPartIndex}`}
-              onAnswer={(index) => session.answerPart(index)}
+              active={!tips.open}
+              onAnswer={(index) => handOff(() => session.answerPart(index))}
             />
           </View>
         </ScrollView>

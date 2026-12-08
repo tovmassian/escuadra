@@ -224,7 +224,6 @@ export const de: Messages = {
     noMatchHint: 'Prüfe die Schreibweise oder tippe auf „Weiß nicht“.',
     suggestionsSpoken: (count: number) =>
       count === 0 ? 'Keine Vorschläge' : count === 1 ? '1 Vorschlag' : `${count} Vorschläge`,
-    positionsSpoken: 'Positionen',
     leave: 'Prüfung abbrechen',
     flawlessVerdict: (team: string, season: string, count: number) =>
       `${team} · ${season}, Prüfungsmodus. Alle ${count}, allein anhand der Rückennummern.`,

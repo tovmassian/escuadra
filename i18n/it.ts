@@ -225,7 +225,6 @@ export const it: Messages = {
     noMatchHint: 'Controlla l’ortografia o tocca “Non lo so”.',
     suggestionsSpoken: (count: number) =>
       count === 0 ? 'Nessun risultato' : count === 1 ? '1 risultato' : `${count} risultati`,
-    positionsSpoken: 'Ruoli',
     leave: 'Esci dall’esame',
     flawlessVerdict: (team: string, season: string, count: number) =>
       `${team} · ${season}, modalità esame. Tutti e ${count}, solo con i numeri di maglia.`,

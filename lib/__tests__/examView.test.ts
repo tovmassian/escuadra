@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { examChoices, examSlots, matchSplit } from '@/lib/examView';
+import { examChoices, examSlots, matchSplit, pressIgnored } from '@/lib/examView';
 import type { Question } from '@/lib/questionEngine';
 import type { QuestionResult } from '@/stores/session';
 
@@ -84,5 +84,17 @@ describe('matchSplit', () => {
   it('leaves a label whole when nothing matches', () => {
     expect(matchSplit('Pedri', 'zz')).toEqual(['Pedri', '', '']);
     expect(matchSplit('Pedri', 'p')).toEqual(['Pedri', '', '']);
+  });
+});
+
+describe('pressIgnored', () => {
+  it('ignores a press just after the part appeared, the double tap', () => {
+    expect(pressIgnored(1_000, 1_000)).toBe(true);
+    expect(pressIgnored(1_100, 1_000)).toBe(true);
+  });
+
+  it('takes a press once the guard has passed', () => {
+    expect(pressIgnored(1_250, 1_000)).toBe(false);
+    expect(pressIgnored(3_000, 1_000)).toBe(false);
   });
 });

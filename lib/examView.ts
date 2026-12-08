@@ -7,6 +7,7 @@ import type { Question, QuestionPart } from '@/lib/questionEngine';
 import { PART_SLOT, type Slot } from '@/lib/roundView';
 import { MIN_QUERY, fold, queryLength } from '@/lib/suggest';
 import type { QuestionResult } from '@/stores/session';
+import { durations } from '@/theme/tokens';
 
 /** An option as the list shows it: `index` is its place in the part's options,
  *  which is what an answer picks. */
@@ -68,4 +69,11 @@ export function matchSplit(label: string, query: string): [string, string, strin
     }
   }
   return [label, '', ''];
+}
+
+/** A press this soon after the exam moved to its next part is a double tap on
+ *  the answer before it: the suggestion's row sits over the next part's chips.
+ *  `shownAt` is when the part appeared; both are in ms on one clock. */
+export function pressIgnored(now: number, shownAt: number): boolean {
+  return now - shownAt < durations.examPartGuard;
 }

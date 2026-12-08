@@ -260,8 +260,6 @@ export const en = {
     /** Announced as the list changes. */
     suggestionsSpoken: (count: number) =>
       count === 0 ? 'No matches' : count === 1 ? '1 match' : `${count} matches`,
-    /** The four position chips, spoken as a group. */
-    positionsSpoken: 'Positions',
     /** The close button's spoken name. */
     leave: 'Leave the exam',
     /** A flawless exam's verdict. */

@@ -1023,6 +1023,10 @@ export const durations = {
   partStagger: 20, // between tiles rising in for the next part
   tileStagger: 25, // between tiles rising in for the next question
   autoAdvance: 1200,
+  // Not an animation either: after the exam moves to its next part, a press is
+  // ignored this long, so a double tap on a suggestion cannot answer the next
+  // part's chip beneath it (`pressIgnored`, lib/examView.ts).
+  examPartGuard: 250,
 } as const;
 
 // Dragging a bottom sheet down by its handle or title (`Sheet`). The drag takes

@@ -44,8 +44,8 @@ this rule and the tokens (`CLAUDE.md`, Guardrails). The app is played in fast re
 and slow transitions become infuriating by question six. `durations.autoAdvance`
 (1,200 ms) is a pause, not an animation: the wait after a correct answer before
 the round moves on, which a tap skips and which never runs with a screen reader
-on. It sits outside the rule, as does `skeleton`, a shimmer's loop period
-rather than an animation.
+on. It sits outside the rule, as do `skeleton`, a shimmer's loop period, and
+`examPartGuard`, the 250 ms after an exam's part changes in which a press is ignored.
 
 Home's number wall (#181) drifts, slow and endless, at `numberWall.speed`. It is ambient, not a
 transition, so it is the rule's written exception (owner approved, 2026-10-22). It stands still
@@ -61,8 +61,8 @@ The round-over celebration is a carve-out too: its timelines (`strikeTiming`,
 `resultsTimeline` in `theme/tokens.ts`) may run past 300 ms. A flawless round's is a
 written exception (owner approved, 2026-12-07; spec
 `docs/superpowers/specs/2026-12-07-exam-mode-design.md` §4): timed from its strip's
-length (`lib/celebration.ts`), about 1.8 s for a level's 10 and 2.8 s for an exam's
-23, with the round's shirt numbers rising behind the score once and standing still
+length (`lib/celebration.ts`), about 2 s for a level's 10 and 3 s for an exam's 23
+(3.4 s for the largest squad's 28), with the round's shirt numbers rising behind the score once and standing still
 (`roundWall`). A tap skips it to its end frame, Reduce Motion shows that frame, and
 with a screen reader on nothing plays. The tips and the rating prompt wait for its end.
 

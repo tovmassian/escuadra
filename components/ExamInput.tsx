@@ -12,7 +12,7 @@ import {
 } from 'react-native';
 import { Flag } from './Flag';
 import { useT } from '@/i18n/useT';
-import { matchSplit, type ExamChoice } from '@/lib/examView';
+import { matchSplit, pressIgnored, type ExamChoice } from '@/lib/examView';
 import { flagFor } from '@/lib/flags';
 import { feedback } from '@/lib/haptics';
 import type { QuestionPart } from '@/lib/questionEngine';
@@ -54,6 +54,7 @@ export function ExamInput({
   choices,
   heading,
   partKey,
+  active,
   onAnswer,
 }: {
   /** The field and list together: the exam's tip rings them. */
@@ -65,6 +66,9 @@ export function ExamInput({
   heading: string;
   /** Changes with each part: the text clears. */
   partKey: string;
+  /** False while a tip covers the screen: the field takes no focus, so the
+   *  keyboard stays down, and takes it when this turns true. */
+  active: boolean;
   /** An option's index in `part.options`, or null for Don't know. */
   onAnswer: (index: number | null) => void;
 }) {
@@ -80,9 +84,17 @@ export function ExamInput({
   const typing = !position;
 
   useEffect(() => {
+    if (!active) return;
     if (position && POSITION_KEYBOARD === 'down') Keyboard.dismiss();
     else field.current?.focus();
-  }, [partKey, position]);
+  }, [partKey, position, active]);
+
+  // When this part appeared: a press just after is a double tap on the answer
+  // before it, whose row sits over this part's chips (`pressIgnored`).
+  const shownAt = useRef(0);
+  useEffect(() => {
+    shownAt.current = Date.now();
+  }, [partKey]);
 
   const shown = useMemo(
     () => (typing ? suggest(text, choices, (c) => c.label) : []),
@@ -97,6 +109,7 @@ export function ExamInput({
   }, [typing, enough, shown.length, t]);
 
   const answer = (index: number | null) => {
+    if (pressIgnored(Date.now(), shownAt.current)) return;
     feedback('tap');
     onAnswer(index);
   };
@@ -206,7 +219,9 @@ export function ExamInput({
           placeholder={placeholder}
           placeholderTextColor={colors.textMuted}
           accessibilityLabel={heading}
-          autoFocus
+          // While the chips are the answer the field only holds the keyboard up.
+          accessibilityState={{ disabled: !typing }}
+          autoFocus={active}
           autoCorrect={false}
           autoCapitalize="none"
           spellCheck={false}
@@ -235,7 +250,7 @@ export function ExamInput({
       </View>
 
       {position ? (
-        <View style={styles.chips} accessibilityLabel={t.exam.positionsSpoken}>
+        <View style={styles.chips}>
           {POSITIONS.map((p) => {
             const index = part.options.indexOf(p);
             return (

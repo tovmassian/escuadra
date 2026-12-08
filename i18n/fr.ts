@@ -237,7 +237,6 @@ export const fr: Messages = {
     noMatchHint: 'Vérifie l’orthographe, ou appuie sur « Aucune idée ».',
     suggestionsSpoken: (count: number) =>
       count === 0 ? 'Aucun résultat' : count === 1 ? '1 résultat' : `${count} résultats`,
-    positionsSpoken: 'Postes',
     leave: 'Quitter l’examen',
     flawlessVerdict: (team: string, season: string, count: number) =>
       `${team} · ${season}, mode examen. Tous les ${count}, rien qu’avec les numéros de maillot.`,
