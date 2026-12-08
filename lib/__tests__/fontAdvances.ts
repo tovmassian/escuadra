@@ -2,8 +2,8 @@
 // measure set text: `cmap` maps the character to its glyph and `hmtx` holds the
 // glyph's advance, in `head`'s units per em. Only the Unicode BMP subtable
 // (format 4) is read, which covers every letter a catalog sets. Kerning is left
-// out; in capitals it only narrows a line, so a width measured here is an upper
-// bound.
+// out; in capitals it mostly narrows a line (the font kerns through GPOS, which is not
+// checked), so a width measured here is an upper bound.
 import { readFileSync } from 'node:fs';
 
 export function fontAdvances(file: URL): (char: string) => number {

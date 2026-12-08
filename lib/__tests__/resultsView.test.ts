@@ -15,7 +15,7 @@ import {
   timeBox,
 } from '../resultsView';
 import { CATALOGS } from '@/i18n/catalogs';
-import { sizes, typography } from '@/theme/tokens';
+import { fontScaleCap, sizes, typography } from '@/theme/tokens';
 import { fontAdvances } from './fontAdvances';
 import { passMark } from '@/lib/scoring';
 import type { QuestionResult } from '@/stores/session';
@@ -371,9 +371,12 @@ describe('stampText', () => {
 
   it("never breaks a catalog's stamp word, keeps every line to `maxLetters` wide, and never sets one below 10 pt", () => {
     const { maxLetters } = sizes.stamp;
-    // The app's smallest type: the picker's rail letters. At `maxLetters` 10
-    // the stamp's 13 pt reaches it at 13 letters, so a 14-letter word fails.
-    const floor = 10;
+    // The app's smallest type: the picker's rail letters, 10 pt and the smallest
+    // font size in `typography`. At `maxLetters` 10 the stamp's 13 pt reaches it
+    // at 13 letters, so a 14-letter word fails.
+    const floor = typography.railLetter.fontSize;
+    expect(floor).toBe(10);
+    expect(floor).toBe(Math.min(...Object.values(typography).map((type) => type.fontSize)));
     for (const [language, messages] of Object.entries(CATALOGS)) {
       for (const stamp of ['failed', 'passed', 'excellent'] as const) {
         const word = stampWord(stamp, messages);
@@ -387,6 +390,26 @@ describe('stampText', () => {
             maxLetters,
           );
         }
+      }
+    }
+  });
+
+  // A picture-only exception to the 10 pt floor: the picture scales the whole stamp
+  // by `stampScale`, so its two 13-letter words set at 8.5 pt on its 360 pt layout.
+  // It is one fixed image, and its stamp reads by its frame and colour first.
+  // Results keeps the floor, in the test above.
+  it("sets a catalog's stamp words on the share picture at 10 pt × `stampScale` or more: the picture's floor, an accepted exception", () => {
+    const { maxLetters } = sizes.stamp;
+    const { stampScale } = sizes.shareCard;
+    const floor = typography.railLetter.fontSize * stampScale;
+    for (const [language, messages] of Object.entries(CATALOGS)) {
+      for (const stamp of ['failed', 'passed', 'excellent'] as const) {
+        const word = stampWord(stamp, messages);
+        const { fit } = stampText(word, maxLetters);
+        expect(
+          typography.stamp.fontSize * fit * stampScale,
+          `${language} ${word}`,
+        ).toBeGreaterThanOrEqual(floor);
       }
     }
   });
@@ -412,6 +435,13 @@ describe('stampText', () => {
         }
       }
     }
+  });
+
+  it('leaves `sizes.stamp.room` wide enough for a `maxWidth` stamp at `fontScaleCap.display`', () => {
+    const box = sizes.stamp;
+    // The frame is fixed; only the text between it grows with the system's text size.
+    const frame = 2 * (box.border + box.inset + box.innerBorder + box.padX);
+    expect(box.room).toBeGreaterThanOrEqual((box.maxWidth - frame) * fontScaleCap.display + frame);
   });
 });
 

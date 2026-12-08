@@ -120,9 +120,9 @@ replaces the first version's red fail corner.
 - **Its word and colour,** by `resultTier`: Failed in `error`, Passed in `accentLine` (the
   brand's violet, a passed level's strike), Excellent in `success`. Excellent is a flawless
   exam only. The words are `exam.stampFailed`, `exam.stampPassed` and
-  `exam.stampExcellent`. A phrase sets a word to a line ("Nicht bestanden" → NICHT /
-  BESTANDEN), and a word longer than ten letters sets smaller, never below 10 pt
-  (`stampText`).
+  `exam.stampExcellent`. A phrase breaks only between its words, into lines of up to
+  ten letters ("Nicht bestanden" → NICHT / BESTANDEN), and a longer word sets smaller,
+  never below 10 pt on Results (`stampText`).
 - **It lands** (`stampMotion`: from larger and transparent to rest, under 300 ms): on a pass
   or a flawless exam at the strike's beat, with that beat's haptic as it lands; on a fail
   once the strip has filled, `stripEnd(segments)`, with no haptic. A flawless score still

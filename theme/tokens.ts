@@ -624,7 +624,8 @@ export const typography = {
   // words, into lines of up to `sizes.stamp.maxLetters` letters; a longer word
   // sets smaller, never below 10 pt (`stampText`). No stamp is wider than
   // `sizes.stamp.maxWidth`, which fits right of any exam count on a 360 pt
-  // screen with 33 pt to spare.
+  // screen with 33 pt to spare at 1×; at 1.2× a `maxWidth` stamp reaches about
+  // 15 pt into the side padding.
   stamp: {
     fontFamily: 'Archivo-SemiExpandedExtraBold',
     fontSize: 13,
@@ -1442,10 +1443,16 @@ export const sizes = {
     gridGap: 26, // title to the squares
     // The picture's stamp, over its "/N" as on Results (`sizes.stamp.overTail`,
     // here at this layout), is Results' at `stampScale`, before the card's own
-    // scale: a `sizes.stamp.maxWidth` stamp, 127.5 pt here, fits right of "33"
-    // inside the 304 pt content width (169.2 for "33", 4 in, 130 with a
-    // two-line stamp's tilt: 303.2). It sits 4 in, not Results' 8: here its
-    // corner is below a 7's bar, and the nearest ink, an 8's bowl, is 2 pt clear.
+    // scale: a `sizes.stamp.maxWidth` stamp, 127.5 pt here, fits right of any
+    // count inside the 304 pt content width: the count, then 4 in and 130 for a
+    // two-line stamp with its tilt. "33" is 169.2, 303.2 in all; the worst count,
+    // "30", is 170.0, 304.0 in all, which reaches the 304 with 0 pt to spare. It
+    // sits 4 in, not Results' 8: here its corner is below a 7's bar, and the
+    // nearest ink, an 8's bowl, is 2 pt clear.
+    // The picture's floor is an accepted exception: the two 13-letter words (de
+    // AUSGEZEICHNET, es SOBRESALIENTE) set at 13 × 0.85 × 10/13 = 8.5 pt here, under
+    // the app's 10 pt floor. The picture is one fixed image, and its stamp reads by
+    // its frame and colour first; Results keeps the 10 pt floor.
     stampScale: 0.85,
     stampOverTail: { left: 4, lift: 10 },
   },
