@@ -619,6 +619,16 @@ export const typography = {
     marginVertical: -22,
     letterSpacing: -4,
   },
+  // The exam's stamp beside Results' score (spec 2026-12-07 §1, The stamp): the
+  // titles' display face, in capitals, a long word wrapping to two lines.
+  stamp: {
+    fontFamily: 'Archivo-SemiExpandedExtraBold',
+    fontSize: 20,
+    lineHeight: 22,
+    letterSpacing: 2,
+    textTransform: 'uppercase' as const,
+    textAlign: 'center' as const,
+  },
   // The shirt number on a player card (Results, Study).
   cardNumber: {
     fontFamily: 'Archivo-ExtraCondensedBlack',
@@ -1168,6 +1178,11 @@ export const strikeTiming: Record<'excellent' | 'passed', StrikeTiming> = {
   },
 };
 
+// The exam's stamp landing beside Results' score (spec 2026-12-07 §1, The stamp):
+// it starts `fromScale` times its size and presses down to 1 over `duration` ms,
+// under the 300 ms rule.
+export const stampMotion = { fromScale: 1.6, duration: 180 } as const;
+
 // The Results screen's timeline (spec §6), at MOTION_TIME_SCALE 1. It is the
 // celebration carve-out, so it may run past the mid-round 300 ms budget.
 // - The strip fills first, segment by segment.
@@ -1327,6 +1342,19 @@ export const sizes = {
     results: { arm: 40, bar: 10 },
     ladder: { arm: 20, bar: 5 },
   },
+  // The exam's stamp (spec 2026-12-07 §1, The stamp): the tilt in degrees, the
+  // outer border, the drawn inner rectangle's line, the gap between them, the
+  // word's padding inside the inner rectangle, and the two radii.
+  stamp: {
+    rotate: -8,
+    border: 3,
+    innerBorder: 1,
+    inset: 3,
+    padX: 10,
+    padY: 4,
+    radius: 6,
+    innerRadius: 3,
+  },
   // Answer tile heights per grid (spec §2.3).
   answerTile: {
     names4: { normal: 58, compact: 52 }, // 2 x 2
@@ -1384,6 +1412,9 @@ export const sizes = {
     squareRadius: 10,
     titleGap: 14, // score to title
     gridGap: 26, // title to the squares
+    // The picture's stamp is drawn this much larger than Results', before the
+    // card's own scale.
+    stampScale: 1.4,
   },
   // Every bottom sheet (`Sheet`): its grab handle and its close button.
   sheet: { handleWidth: 36, handleHeight: 5, close: 36 },

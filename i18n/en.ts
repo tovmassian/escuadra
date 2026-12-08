@@ -270,6 +270,13 @@ export const en = {
     passedTitle: 'Exam passed',
     /** Under a failed exam's title. `target` is "19/23", or "19 of 23" spoken. */
     toPass: (target: string) => `Score ${target} to pass.`,
+    /** The stamp beside an exam's score (spec 2026-12-07 §1, The stamp), drawn in
+     *  capitals inside a rectangle; a long word wraps to two lines. ≤ 16 chars */
+    stampFailed: 'Failed',
+    /** ≤ 16 chars */
+    stampPassed: 'Passed',
+    /** ≤ 16 chars */
+    stampExcellent: 'Excellent',
     /** ≤ 24 chars: the right players' eyebrow, in capitals. */
     rightCount: (count: number) =>
       count === 1 ? `RIGHT · ${count} PLAYER` : `RIGHT · ${count} PLAYERS`,

@@ -39,11 +39,39 @@ export function resultTier(correct: number, attempted: number): ResultTier {
   return 'fail';
 }
 
+/** The exam's stamp beside its score (spec 2026-12-07 §1, The stamp): its tier,
+ *  with a fail read as Failed. A level is never stamped; it keeps its corner. */
+export type Stamp = 'failed' | 'passed' | 'excellent';
+
+export function resultStamp(level: RoundLevel, tier: ResultTier): Stamp | null {
+  if (level !== 'exam') return null;
+  return tier === 'fail' ? 'failed' : tier;
+}
+
+export function stampWord(stamp: Stamp, messages: Messages): string {
+  const { exam } = messages;
+  if (stamp === 'failed') return exam.stampFailed;
+  return stamp === 'passed' ? exam.stampPassed : exam.stampExcellent;
+}
+
+/** The score's spoken label on Results: "18 of 23", then the stamp's word if any. */
+export function scoreLabel(
+  correct: number,
+  attempted: number,
+  stamp: Stamp | null,
+  messages: Messages,
+): string {
+  const score = messages.common.scoreSpoken(correct, attempted);
+  return stamp === null ? score : `${score}, ${stampWord(stamp, messages)}`;
+}
+
 /** How a failed round's corner is drawn (spec 2026-12-07 §1, Sharing an exam):
  *  `miss`, in `error`, on the exam, the graded test; `muted`, grey, on a level,
  *  which is practice. Results' score and the share picture both read it. */
+/** @deprecated Task 3 removes this. */
 export type CornerTone = 'muted' | 'miss';
 
+/** @deprecated Task 3 removes this. */
 export function failCornerTone(level: RoundLevel): CornerTone {
   return level === 'exam' ? 'miss' : 'muted';
 }

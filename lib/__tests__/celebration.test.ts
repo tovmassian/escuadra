@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { beats, stripEnd } from '@/lib/celebration';
+import { stampMotion } from '@/theme/tokens';
 
 describe('stripEnd', () => {
   it("is today's pass beat for a level's 10", () => {
@@ -12,6 +13,7 @@ describe('beats', () => {
   it("keeps a fail's and a pass's timeline as it was", () => {
     expect(beats('fail', 10)).toEqual({
       strike: null,
+      stamp: null,
       title: 300,
       verdict: 340,
       time: 380,
@@ -24,6 +26,7 @@ describe('beats', () => {
     });
     expect(beats('passed', 10)).toEqual({
       strike: 480,
+      stamp: null,
       title: 480,
       verdict: 520,
       time: 560,
@@ -39,6 +42,7 @@ describe('beats', () => {
   it("moves a passed exam's timeline until its strip has filled", () => {
     expect(beats('passed', 23)).toEqual({
       strike: 1000,
+      stamp: null,
       title: 1000,
       verdict: 1040,
       time: 1080,
@@ -55,6 +59,7 @@ describe('beats', () => {
   it("times a level's flawless 10 from its strip: about 2 s", () => {
     expect(beats('excellent', 10)).toEqual({
       strike: 480,
+      stamp: null,
       title: 960,
       verdict: 1000,
       wall: 980,
@@ -70,6 +75,7 @@ describe('beats', () => {
   it("times an exam's flawless 23 as the canvas does: actions at 2.7 s", () => {
     expect(beats('excellent', 23)).toEqual({
       strike: 1000,
+      stamp: null,
       title: 1480,
       verdict: 1520,
       wall: 1500,
@@ -80,5 +86,38 @@ describe('beats', () => {
       lands: 1700,
       end: 3000,
     });
+  });
+});
+
+describe("beats, with the exam's stamp", () => {
+  it('has no stamp unless asked, so a level is unchanged', () => {
+    expect(beats('fail', 10).stamp).toBeNull();
+    expect(beats('passed', 10).stamp).toBeNull();
+    expect(beats('excellent', 10).stamp).toBeNull();
+  });
+
+  it("lands a pass's stamp on the strike's beat, with the haptic as it lands", () => {
+    const plain = beats('passed', 23);
+    const stamped = beats('passed', 23, true);
+    expect(stamped.stamp).toBe(plain.strike);
+    expect(stamped.lands).toBe((plain.strike ?? 0) + stampMotion.duration);
+    expect(stamped.end).toBe(plain.end);
+  });
+
+  it("lands a flawless exam's stamp on the strike's beat", () => {
+    const plain = beats('excellent', 23);
+    const stamped = beats('excellent', 23, true);
+    expect(stamped.stamp).toBe(plain.strike);
+    expect(stamped.lands).toBe((plain.strike ?? 0) + stampMotion.duration);
+    expect(stamped.end).toBe(plain.end);
+  });
+
+  it("lands a fail's stamp once its strip has filled, silently, and waits for it", () => {
+    const plain = beats('fail', 33);
+    const stamped = beats('fail', 33, true);
+    expect(stamped.stamp).toBe(stripEnd(33));
+    expect(stamped.lands).toBeNull();
+    expect(stamped.end).toBe(Math.max(plain.end, stripEnd(33) + stampMotion.duration));
+    expect(stamped.title).toBe(plain.title);
   });
 });

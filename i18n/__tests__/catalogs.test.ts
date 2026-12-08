@@ -59,6 +59,8 @@ const SAME_AS_ENGLISH: Partial<Record<Exclude<Language, 'en'>, readonly string[]
     // "Licences" is the French word too.
     'settings.licences',
     'about.licences.label',
+    // "Excellent" is the French word too, on the exam's stamp.
+    'exam.stampExcellent',
   ],
   es: [
     // Club is the Spanish word too, and CLUB its chip code.

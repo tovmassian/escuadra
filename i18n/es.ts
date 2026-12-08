@@ -232,6 +232,9 @@ export const es: Messages = {
       `${team} · ${season}, modo examen. Los ${count}, solo con los dorsales.`,
     passedTitle: 'Examen aprobado',
     toPass: (target: string) => `Consigue ${target} para aprobar.`,
+    stampFailed: 'Suspenso',
+    stampPassed: 'Aprobado',
+    stampExcellent: 'Sobresaliente',
     // "Acierto", as the round says after a right answer.
     rightCount: (count: number) =>
       count === 1 ? `ACIERTO · ${count} JUGADOR` : `ACIERTOS · ${count} JUGADORES`,

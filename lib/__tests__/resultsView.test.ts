@@ -2,13 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { en } from '@/i18n/en';
 import type { QuestionPart } from '@/lib/questionEngine';
 import {
-  failCornerTone,
   isFlawless,
   missedLine,
   missedSpoken,
   resultActions,
   resultCopy,
+  resultStamp,
   resultTier,
+  scoreLabel,
+  stampWord,
   timeBox,
 } from '../resultsView';
 import { passMark } from '@/lib/scoring';
@@ -317,11 +319,36 @@ describe('passMark and resultTier', () => {
   });
 });
 
-describe('failCornerTone', () => {
-  it("draws a failed exam's corner as a miss, and a failed level's muted", () => {
-    expect(failCornerTone('exam')).toBe('miss');
-    expect(failCornerTone(1)).toBe('muted');
-    expect(failCornerTone(2)).toBe('muted');
-    expect(failCornerTone(3)).toBe('muted');
+describe('resultStamp', () => {
+  it('stamps an exam by its tier: Failed, Passed, or Excellent on a flawless one', () => {
+    expect(resultStamp('exam', 'fail')).toBe('failed');
+    expect(resultStamp('exam', 'passed')).toBe('passed');
+    expect(resultStamp('exam', 'excellent')).toBe('excellent');
+  });
+
+  it('never stamps a level', () => {
+    for (const level of [1, 2, 3] as const) {
+      for (const tier of ['fail', 'passed', 'excellent'] as const) {
+        expect(resultStamp(level, tier)).toBeNull();
+      }
+    }
+  });
+});
+
+describe('stampWord', () => {
+  it("reads each stamp's word from the catalog", () => {
+    expect(stampWord('failed', en)).toBe('Failed');
+    expect(stampWord('passed', en)).toBe('Passed');
+    expect(stampWord('excellent', en)).toBe('Excellent');
+  });
+});
+
+describe('scoreLabel', () => {
+  it("speaks the score, then the stamp's word", () => {
+    expect(scoreLabel(18, 23, 'failed', en)).toBe(`${en.common.scoreSpoken(18, 23)}, Failed`);
+  });
+
+  it('speaks only the score without a stamp', () => {
+    expect(scoreLabel(8, 10, null, en)).toBe(en.common.scoreSpoken(8, 10));
   });
 });

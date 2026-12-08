@@ -2,9 +2,10 @@
 // from Results opening. Pure, so the timeline is tested. A fail keeps the 2.0
 // timeline, and a pass does too, moved later when its strip is longer than a
 // level's 10 (an exam's); a flawless round times its beats from its strip's
-// length, so an exam's 23 runs longer than a level's 10.
+// length, so an exam's 23 runs longer than a level's 10. The exam's stamp lands at
+// the strike's beat, or once a fail's strip has filled.
 import type { ResultTier } from '@/lib/resultsView';
-import { resultsTimeline, strikeTiming } from '@/theme/tokens';
+import { resultsTimeline, stampMotion, strikeTiming } from '@/theme/tokens';
 
 /** When the strip's last segment has filled: 480 ms for 10, `passBeat`. */
 export function stripEnd(segments: number): number {
@@ -14,6 +15,8 @@ export function stripEnd(segments: number): number {
 export interface Beats {
   /** The strike mounts and a flawless score pops. Null on a fail. */
   strike: number | null;
+  /** The exam's stamp starts to land (spec §1, The stamp). Null without a stamp. */
+  stamp: number | null;
   title: number;
   verdict: number;
   time: number;
@@ -31,7 +34,7 @@ export interface Beats {
   end: number;
 }
 
-export function beats(tier: ResultTier, segments: number): Beats {
+export function beats(tier: ResultTier, segments: number, stamped = false): Beats {
   const tl = resultsTimeline;
   if (tier === 'excellent') {
     const s = stripEnd(segments);
@@ -40,6 +43,7 @@ export function beats(tier: ResultTier, segments: number): Beats {
     const strike = strikeTiming.excellent;
     return {
       strike: s,
+      stamp: stamped ? s : null,
       title: s + tl.flawless.title,
       verdict: s + tl.flawless.verdict,
       time: s + tl.flawless.time,
@@ -47,7 +51,7 @@ export function beats(tier: ResultTier, segments: number): Beats {
       list,
       wall: s + tl.flawless.wall,
       actions,
-      lands: s + strike.ballDelay + strike.ballDuration,
+      lands: stamped ? s + stampMotion.duration : s + strike.ballDelay + strike.ballDuration,
       end: actions + 2 * tl.actionsStagger + tl.rise,
     };
   }
@@ -61,6 +65,7 @@ export function beats(tier: ResultTier, segments: number): Beats {
   const strike = strikeTiming.passed;
   return {
     strike: tier === 'fail' ? null : beat,
+    stamp: !stamped ? null : tier === 'fail' ? stripEnd(segments) : beat,
     title: beat,
     verdict: beat + tl.actionsStagger,
     time: beat + 2 * tl.actionsStagger,
@@ -68,7 +73,13 @@ export function beats(tier: ResultTier, segments: number): Beats {
     list: beat,
     wall: null,
     actions: beat + tl.actionsAfter,
-    lands: tier === 'fail' ? null : beat + strike.ballDelay + strike.ballDuration,
-    end: tl.celebrated + shift,
+    lands:
+      tier === 'fail'
+        ? null
+        : beat + (stamped ? stampMotion.duration : strike.ballDelay + strike.ballDuration),
+    end:
+      tier === 'fail' && stamped
+        ? Math.max(tl.celebrated, stripEnd(segments) + stampMotion.duration)
+        : tl.celebrated + shift,
   };
 }

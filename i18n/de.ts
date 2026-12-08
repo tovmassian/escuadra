@@ -229,6 +229,9 @@ export const de: Messages = {
       `${team} · ${season}, Prüfungsmodus. Alle ${count}, allein anhand der Rückennummern.`,
     passedTitle: 'Prüfung bestanden',
     toPass: (target: string) => `Mit ${target} bestehst du die Prüfung.`,
+    stampFailed: 'Nicht bestanden',
+    stampPassed: 'Bestanden',
+    stampExcellent: 'Ausgezeichnet',
     // "Treffer", as the round says after a right answer.
     rightCount: (count: number) => `TREFFER · ${count} SPIELER`,
     you: (given: string) => `du: ${given}`,
