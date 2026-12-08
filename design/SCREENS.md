@@ -308,7 +308,7 @@ links. The sheet is as tall as the list, and scrolls only past the screen's
 height. Study opens the same sheet, its rows named the same way, or by shirt
 number only while Hide names is on.
 
-The four exam captures are Spain's exam at the same seed as the level shots. Exam mode
+The four exam captures are Spain's exam at `SEED`, the level-1 Results runs' seed. Exam mode
 asks all 23 players, one at a time, by shirt number alone: no photo, no options, no
 stats. `10-exam-question.png` is the first question, `WHO WEARS 3?`, with `pe` typed in
 the field: the number on the team's bands with the escuadra corner, the `NAME ?`
