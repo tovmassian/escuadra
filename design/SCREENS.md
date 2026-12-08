@@ -181,7 +181,10 @@ under emulated Reduce Motion, which holds that frame still.
 | `screens/09-results-credits.png`              | Results — photo credits sheet                                              |
 | `screens/10-exam-question.png`                | Exam mode, a question: the suggestions showing under "pe"                  |
 | `screens/10-exam-position.png`                | Exam mode, the position chips, after a name is picked                      |
-| `screens/10-exam-results.png`                 | Exam mode, Results with misses, one of them Don't know                     |
+| `screens/10-exam-results.png`                 | Exam mode, Results — passed, with misses, one of them Don't know           |
+| `screens/10-exam-results-failed.png`          | Exam mode, Results — failed, with the red corner                           |
+| `screens/10-exam-results-share.png`           | Exam mode, Results — share sheet, Image                                    |
+| `screens/10-exam-results-share-text.png`      | Exam mode, Results — share sheet, Text                                     |
 | `screens/10-exam-results-flawless.png`        | Exam mode, Results — a la escuadra, 23/23, at its end frame                |
 
 The four team picker captures are a fresh install, so no row has a score: every row
@@ -311,7 +314,7 @@ links. The sheet is as tall as the list, and scrolls only past the screen's
 height. Study opens the same sheet, its rows named the same way, or by shirt
 number only while Hide names is on.
 
-The four exam captures are Spain's exam at `SEED`, the level-1 Results runs' seed. Exam mode
+The seven exam captures are Spain's exam at `SEED`, the level-1 Results runs' seed. Exam mode
 asks all 23 players, one at a time, by shirt number alone: no photo, no options, no
 stats. `10-exam-question.png` is the first question, `WHO WEARS 3?`, with `pe` typed in
 the field: the number on the team's bands with the escuadra corner, the `NAME ?`
@@ -323,15 +326,24 @@ dimmed to `Pick a position below` and four chips, `GK Keeper`, `DF Defender`, `M
 Midfield` and `FW Forward`.
 
 `10-exam-results.png` is an exam with a wrong position, a wrong name and a Don't know,
-so 20/23: the grey corner, the fail tier's title, the time box with `TIME` and `YOUR
-BEST`, the 23-segment strip (three red) and `MISSED · 3 PLAYERS` over a card per miss
-with all its parts, the wrong ones in red (`Don't know`, `you: GK`, `you: David Raya`)
-and the right ones plain, then `RIGHT · 20 PLAYERS` below the fold.
+so 20/23, a pass (the mark is 19): the strike on the corner, `EXAM PASSED` with no line
+under it, the time box with `TIME` and `YOUR BEST`, the 23-segment strip (three red) and
+`MISSED · 3 PLAYERS` over a card per miss with all its parts, the wrong ones in red
+(`Don't know`, `you: GK`, `you: David Raya`) and the right ones plain, then `RIGHT · 20
+PLAYERS` at the bottom edge, its rows below the fold. `10-exam-results-failed.png` is the
+exam with two misses more, so 18/23: the corner's bars in red, `THESE ARE THE ONES TO
+LEARN` and `Score 19/23 to pass.`, the time box with `YOUR BEST 20/23`, the strip with
+five red and `MISSED · 5 PLAYERS` over five cards, three in frame.
+`10-exam-results-share.png` is its share sheet on Image: the picture under Spain's bands
+with `SPAIN · 2026 · EXAM MODE`, `18/23` with the red corner, `STILL LEARNING` and 23
+squares, 7 to a row. `10-exam-results-share-text.png` is the Text tab: `Escuadra · Spain ·
+Exam mode` over `18/23` and the squares in one row, which runs past the bubble's edge, so
+the sheet cuts off the last two.
 `10-exam-results-flawless.png` is the same exam retaken without a miss, at its end frame
 (the capture touches the screen to skip the celebration's 3 s): `23/23` in green with the shirt numbers
 behind it, `A LA ESCUADRA`, the time box with `NEW BEST` over `BEFORE 20/23`, an all-green
 strip and the 23 players in circles with their surnames (a player with no photo shows
-the team's bands and number). Both times are the exam's taps at 2 s each, so they
+the team's bands and number). The times are the exam's taps at 2 s each, so they
 repeat from run to run.
 
 The three Study captures are Inter Milan, a club squad, so each line under a

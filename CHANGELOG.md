@@ -15,7 +15,7 @@ release branch has no `CHANGELOG.md`
 
 ### Added
 
-- Exam mode: the whole squad on shirt numbers alone, answered by typing and picking, with every answer revealed at the end (#303).
+- Exam mode: the whole squad on shirt numbers alone, answered by typing and picking, with every answer revealed at the end. It passes at 80%, and its result can be shared as a picture or text (#303).
 - Every round's time on Results, and a best that counts it: the higher score, then the faster time. Difficulty shows each best's time (#303).
 - A flawless round's a la escuadra celebration: the round's shirt numbers rise behind the score (#303).
 

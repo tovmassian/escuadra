@@ -463,6 +463,13 @@ const EXAM_MISSES = {
   5: { part: 'name', how: 'dontKnow' },
 };
 
+// A failed exam: two misses more, so 18/23, under the pass mark of 19.
+const EXAM_FAIL_MISSES = {
+  ...EXAM_MISSES,
+  7: { part: 'name', how: 'dontKnow' },
+  9: { part: 'position', how: 'wrong' },
+};
+
 /** Spain's squad by shirt number: `{ name, position, club }`, read from the bundled data. */
 async function examRoster() {
   const read = async (path) =>
@@ -533,8 +540,11 @@ async function playExam(capture, misses = {}) {
   let index = -1;
   for (let step = 0; step < roster.size * 3 + 3; step++) {
     if (capture.page.url().includes('/results')) {
-      await capture.page.getByTestId('exam-results-primary').waitFor({ state: 'attached' });
+      // The exam's clock stopped with its last answer, so Date runs again before Results
+      // mounts: under a still Date, the failed exam's Results never left the dev build's
+      // "Bundling..." fallback.
       await capture.roundClock.stop();
+      await capture.page.getByTestId('exam-results-primary').waitFor({ state: 'attached' });
       return;
     }
 
@@ -603,14 +613,24 @@ async function touchScreen(capture) {
 }
 
 /**
- * The exam's two Results: a round with misses, and a flawless one at its end frame. A
- * flawless Results celebrates for about 3 s with 23 players, and a touch skips it to
- * that frame, which is what is shot, so the capture does not race the animation.
+ * The exam's Results: a passed round with misses; a failed one, with its share sheet on
+ * Image and on Text; and a flawless one at its end frame. They run in that order, so the
+ * flawless one's time box shows `BEFORE 20/23`. A flawless Results celebrates for about
+ * 3 s with 23 players, and a touch skips it to that frame, which is what is shot, so the
+ * capture does not race the animation.
  */
 async function captureExamResults(capture) {
   await playExam(capture, EXAM_MISSES);
   await capture.page.waitForTimeout(SETTLE_MS);
   await capture.shoot('10-exam-results');
+
+  await playExam(capture, EXAM_FAIL_MISSES);
+  await capture.page.waitForTimeout(SETTLE_MS);
+  await capture.shoot('10-exam-results-failed');
+  await capture.tapId('exam-results-share', { wait: SHEET_MS });
+  await capture.shoot('10-exam-results-share');
+  await capture.tapId('share-format-text', { wait: SWAP_MS });
+  await capture.shoot('10-exam-results-share-text');
 
   await playExam(capture);
   await touchScreen(capture);
