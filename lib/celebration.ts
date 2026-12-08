@@ -52,7 +52,8 @@ export function beats(tier: ResultTier, segments: number): Beats {
     };
   }
   // A pass strikes once its strip has filled: at `passBeat` for a level's 10,
-  // later for an exam's 23 to 28, whose whole timeline moves by the difference
+  // later for any strip longer than `passBeat` allows (every exam: squads run
+  // 11 to 33), whose whole timeline moves by the difference
   // (spec 2026-12-07 §1: a passed exam has a passed level's motion). A fail has
   // no strike and keeps the 2.0 timeline.
   const shift = tier === 'fail' ? 0 : Math.max(0, stripEnd(segments) - tl.passBeat);

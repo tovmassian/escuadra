@@ -113,8 +113,9 @@ exam; there is no second card.
 - **The picture:** the eyebrow "SPAIN · 2026 · EXAM MODE", the score, and the corner as
   Results draws it, red on a fail. The title speaks to whoever receives it: "Still
   learning", "Exam passed" or "A LA ESCUADRA". One square per player with its shirt number,
-  **7 to a row** when a round has more than 10, so the largest squad's 28 take 4 rows. A squad past 28 gets more to a row, so the picture never runs past 4 rows. The
-  same question and link close it.
+  **7 to a row** when a round has more than 10 (`shareColumns`), so a nation's 28 at most
+  take 4 rows. A bigger squad gets more to a row, never more than 4 rows: 29 squares take
+  8 to a row, and a club's 33 take 9. The same question and link close it.
 - **The text:** "Escuadra · Spain · Exam mode", then the score and one 🟩 or 🟥 per player,
   then the link. No time, as the levels' text has none.
 - **Levels keep their grey fail corner.** The owner chose red for the exam, the graded test;
@@ -169,8 +170,9 @@ for it on the levels' flawless rounds too.
     Home's wall (`lib/numberWall.ts`, outlined SVG numbers), but enters once and then
     stands still, so it is no second ambient loop;
   - the circles pop in, `circleStagger` (40 ms) apart, then the actions rise.
-- **Length:** about 2 s for a level's 10 and 3 s for an exam's 23 (3.4 s for the largest squad's 28),
-  against 1.2 s today. `resultsTimeline` times each beat from the strip's length.
+- **Length:** about 2 s for a level's 10 and 3 s for an exam's 23 (3.4 s for the largest
+  nation's 28, 3.8 s for the largest club's 33), against 1.2 s today. `resultsTimeline`
+  times each beat from the strip's length.
 - **Rules:** a tap skips to the end frame. Reduce Motion shows the end frame.
   With a screen reader on nothing plays and the score is announced. The wall is decorative
   and hidden from screen readers.
@@ -178,8 +180,12 @@ for it on the levels' flawless rounds too.
   (`tips`) start waiting when the celebration ends, not at a fixed 1.2 s.
 - **A written exception** to the 300 ms rule, owner approved 2026-12-07, goes in
   `design-tokens` beside the launch intro's, with its timings in `theme/tokens.ts`.
-- **Only a flawless round.** A passed or failed round keeps today's motion, and the share
-  picture does not change.
+- **Only a flawless round.** On a level, a passed or failed round keeps today's motion and
+  the share picture does not change. On an exam, a failed round keeps today's motion too,
+  but a passed one's beats move to land after its strip has filled (the shift is
+  `max(0, stripEnd(segments) - passBeat)`, with `stripEnd(n) = (n - 1) * 40 + 120`); and
+  its share picture differs from a level's: more squares to a row past 10, and a red
+  corner when failed (Sharing an exam).
 - **Screens:** `design/screens/` is re-captured, since the end frame shows the wall. The
   store listing keeps its submitted image of a flawless Results (`09-results-flawless`).
 
@@ -202,7 +208,7 @@ grid. The engine, the scoring and the no-partial-credit rule stay; the input is 
 | `components/PickerPill.tsx`      | `count`. `FilterPill` deleted.                                                                                                                                                                                                                  |
 | `theme/tokens.ts`                | `resultsTimeline` times §4's beats from the strip's length, with the wall's beat. `reviewPrompt` and `tips` count from the celebration's end.                                                                                                   |
 | `components/ResultsHeader.tsx`   | Results' head, one shared piece on both Results screens: the wall (`lib/numberWall.ts` rows from the round's numbers), the score and its strike, the title, the verdict, the time box. The circles are `RosterCircles`, also shared.            |
-| `lib/resultsView.ts`             | The pass mark for any round length. The exam's state is `resultTier`'s, so it has `passed`. One place picks the fail corner's colour for a round's level: `error` for the exam, `border` for a level.                                           |
+| `lib/resultsView.ts`             | The pass mark for any round length. The exam's state is `resultTier`'s, so it has `passed`. One place picks the fail corner's tone: `'miss'` (`error`) for the exam, `'muted'` for a level (`textMuted` on Results, `border` on the picture).   |
 | `lib/shareResult.ts`             | A round's level is `Level \| 'exam'`: the exam's header, eyebrow and passed title.                                                                                                                                                              |
 | `components/ShareCard.tsx`       | 7 squares to a row past 10 (`sizes.shareCard`), and the fail corner's colour from `lib/resultsView.ts`, as `ResultScore` takes it.                                                                                                              |
 

@@ -257,7 +257,7 @@ describe('shareColumns', () => {
     expect(shareColumns(10)).toBe(5);
   });
 
-  it("puts an exam's squares seven to a row, so the largest squad's 28 take four rows", () => {
+  it("puts an exam's squares seven to a row, so 28 take four rows", () => {
     expect(shareColumns(11)).toBe(7);
     expect(shareColumns(23)).toBe(7);
     expect(Math.ceil(28 / shareColumns(28))).toBe(4);

@@ -1184,9 +1184,10 @@ export const resultsTimeline = {
   circleStagger: t(40),
   actionsAfter: t(220),
   actionsStagger: t(40),
-  // A pass's or fail's celebration is over by here, the strike's flash fading.
-  // How to play's tips on a first Results (#184) wait for the celebration's
-  // end: this, or a flawless round's end (`lib/celebration.ts`). A pause.
+  // A fail's or a level's pass's celebration is over by here, the strike's
+  // flash fading; a passed exam's, by here plus its shift (`beats` in
+  // `lib/celebration.ts`). How to play's tips on a first Results (#184) wait for
+  // the celebration's end: that, or a flawless round's end. A pause.
   celebrated: t(1200),
   // After an a la escuadra round's celebration ends, the store-rating request
   // (#57, lib/storeReview.ts) waits this much more, so the score is seen before

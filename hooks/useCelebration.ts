@@ -15,7 +15,8 @@ import type { ResultTier } from '@/lib/resultsView';
  *   turns true, so every entering animation starts at its end.
  * - `celebrated`: the celebration is over, so the tips and the rating prompt
  *   may start their waits.
- * A pass or fail keeps the 2.0 motion: a tap does not skip it.
+ * A pass or fail keeps the 2.0 motion (a passed exam's moved later, after its
+ * strip): a tap does not skip it.
  */
 export function useCelebration(
   tier: ResultTier,

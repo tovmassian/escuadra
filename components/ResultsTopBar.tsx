@@ -12,9 +12,8 @@ interface BarButton {
 }
 
 // Results' top bar, on both screens: the X (to choose a different team), the
-// team and the level or mode, and the level's Share. Sharing is not a next step
-// in the study loop, so it sits here, apart from the actions. Without Share, a
-// blank the X's width keeps the context line centred.
+// team and the level or mode, and Share. Sharing is not a next step in the
+// study loop, so it sits here, apart from the actions.
 export function ResultsTopBar({
   context,
   close,
@@ -23,7 +22,7 @@ export function ResultsTopBar({
 }: {
   context: string;
   close: BarButton;
-  share: BarButton | null;
+  share: BarButton;
   /** `useTitleFocus`'s, so the title is the screen reader's first stop. */
   chrome: TitleFocus['chrome'];
 }) {
@@ -59,7 +58,6 @@ export function ResultsTopBar({
       alignItems: 'center',
       justifyContent: 'center',
     },
-    balance: { width: sizes.minTapTarget },
   });
 
   return (
@@ -76,19 +74,15 @@ export function ResultsTopBar({
       <Text style={styles.context} numberOfLines={1} maxFontSizeMultiplier={fontScaleCap.display}>
         {context}
       </Text>
-      {share ? (
-        <Pressable
-          testID={share.testID}
-          onPress={share.onPress}
-          accessibilityRole="button"
-          accessibilityLabel={t.share.title}
-          style={({ pressed }) => [styles.share, pressed && { opacity: opacity.settled }]}
-        >
-          <ShareGlyph color={colors.textPrimary} />
-        </Pressable>
-      ) : (
-        <View style={styles.balance} />
-      )}
+      <Pressable
+        testID={share.testID}
+        onPress={share.onPress}
+        accessibilityRole="button"
+        accessibilityLabel={t.share.title}
+        style={({ pressed }) => [styles.share, pressed && { opacity: opacity.settled }]}
+      >
+        <ShareGlyph color={colors.textPrimary} />
+      </Pressable>
     </View>
   );
 }
