@@ -38,16 +38,16 @@ function scaled<T extends Scalable>(style: T, k: number) {
 }
 
 // The picture a player sends (spec §4.2): the team's bands across the top, the
-// score as the one big thing, a square per question (5 to a row, an exam's 7),
-// the corner red on a failed exam, and the question the receiver will ask
-// themselves. It is always drawn in the dark palette, whatever the app's theme
-// is, so the picture is the same wherever it lands and does not depend on the
-// sender's setting. It carries no photos and no
-// player names (spec §1): a name gives the answer away to the people it is
-// meant to challenge, and a photo would need its credit and a network load
-// inside a capture. Every metric is `sizes.shareCard`'s 360 pt layout times
-// `k`, so the same component draws the sheet's small preview and the 1080 px
-// capture. Text never scales with the OS setting, because the bounds are fixed.
+// score as the one big thing, a square per question (5 to a row for a level's 10,
+// more past it), the corner red on a failed exam, and the question the receiver
+// will ask themselves. It is always drawn in the dark palette, whatever the app's
+// theme is, so the picture is the same wherever it lands and does not depend on
+// the sender's setting. It carries no photos and no player names (spec §1): a name
+// gives the answer away to the people it is meant to challenge, and a photo would
+// need its credit and a network load inside a capture. Every metric is
+// `sizes.shareCard`'s 360 pt layout times `k`, so the same component draws the
+// sheet's small preview and the 1080 px capture. Text never scales with the OS
+// setting, because the bounds are fixed.
 export function ShareCard({ view, items, marker, width, ref }: ShareCardProps) {
   const colors = palettes.dark;
   const t = useT();
@@ -64,14 +64,16 @@ export function ShareCard({ view, items, marker, width, ref }: ShareCardProps) {
   const strikeSize = (card.cornerArm * k * MARK_VIEWBOX) / crossbar.w;
   const unit = strikeSize / MARK_VIEWBOX;
 
-  // The squares fill the content width exactly: a level's 5 to a row, an exam's 7
-  // (`shareColumns`). A row of 7 draws smaller squares, and their numbers and
-  // corners with them, by `fit`.
+  // The squares fill the content width exactly: 5 to a row for a level's 10, more
+  // for a longer round (`shareColumns`). A longer row draws smaller squares, and
+  // their numbers and corners with them, by `fit`.
   const gap = spacing.xs * k;
   const inner = width - 2 * card.pad * k;
   const columns = shareColumns(items.length);
-  const squareSide = (inner - (columns - 1) * gap) / columns;
-  const fit = squareSide / ((inner - (card.columns - 1) * gap) / card.columns);
+  // A square's side with `n` to a row: the squares and gaps fill the content width.
+  const side = (n: number) => (inner - (n - 1) * gap) / n;
+  const squareSide = side(columns);
+  const fit = squareSide / side(card.columns);
   // Laid out as rows rather than left to wrap: the squares and gaps equal the
   // row's width, and a float that overshoots by a hair would push the last
   // one onto a row of its own.

@@ -36,6 +36,22 @@ describe('beats', () => {
     });
   });
 
+  it("moves a passed exam's timeline until its strip has filled", () => {
+    expect(beats('passed', 23)).toEqual({
+      strike: 1000,
+      title: 1000,
+      verdict: 1040,
+      time: 1080,
+      label: 1000,
+      list: 1000,
+      wall: null,
+      actions: 1220,
+      lands: 1480,
+      end: 1720,
+    });
+    expect(beats('passed', 28).strike).toBe(stripEnd(28));
+  });
+
   it("times a level's flawless 10 from its strip: about 2 s", () => {
     expect(beats('excellent', 10)).toEqual({
       strike: 480,

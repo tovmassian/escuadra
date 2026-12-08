@@ -113,7 +113,7 @@ exam; there is no second card.
 - **The picture:** the eyebrow "SPAIN · 2026 · EXAM MODE", the score, and the corner as
   Results draws it, red on a fail. The title speaks to whoever receives it: "Still
   learning", "Exam passed" or "A LA ESCUADRA". One square per player with its shirt number,
-  **7 to a row** when a round has more than 10, so the largest squad's 28 take 4 rows. The
+  **7 to a row** when a round has more than 10, so the largest squad's 28 take 4 rows. A squad past 28 gets more to a row, so the picture never runs past 4 rows. The
   same question and link close it.
 - **The text:** "Escuadra · Spain · Exam mode", then the score and one 🟩 or 🟥 per player,
   then the link. No time, as the levels' text has none.

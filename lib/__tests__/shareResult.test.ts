@@ -262,4 +262,12 @@ describe('shareColumns', () => {
     expect(shareColumns(23)).toBe(7);
     expect(Math.ceil(28 / shareColumns(28))).toBe(4);
   });
+
+  it('widens the rows past 28, so a picture never runs past four rows', () => {
+    expect(shareColumns(29)).toBe(8);
+    expect(shareColumns(33)).toBe(9);
+    for (let count = 11; count <= 60; count++) {
+      expect(Math.ceil(count / shareColumns(count)), `${count}`).toBeLessThanOrEqual(4);
+    }
+  });
 });

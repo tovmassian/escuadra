@@ -132,8 +132,11 @@ export function shareCardView(
   };
 }
 
-/** Squares to a row on the share picture: a level's 10 in two rows of 5, an exam's,
- *  up to 28, in rows of 7 (spec 2026-12-07 §1, Sharing an exam). */
+/** Squares to a row on the share picture: a level's 10 in two rows of 5; a longer
+ *  round's in rows of 7, or more past 28, so it never runs past 4 rows (spec
+ *  2026-12-07 §1, Sharing an exam). */
 export function shareColumns(count: number): number {
-  return count > ROUND_LENGTH ? sizes.shareCard.columnsLong : sizes.shareCard.columns;
+  const card = sizes.shareCard;
+  if (count <= ROUND_LENGTH) return card.columns;
+  return Math.max(card.columnsLong, Math.ceil(count / card.maxRows));
 }
