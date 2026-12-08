@@ -403,7 +403,9 @@ levels' flawless rounds (§4). The canvas draws that too, on a level 1 round.
 **Sharing an exam** (§1) is not on the canvas. It reuses the levels' share design (2.0),
 and the owner approved it on 2026-12-08 from today's `design/screens/`. **The stamp** (§1)
 the owner asked for in the PR's review the same day, and chose from a mockup of the three
-stamps beside the score: in place of the corner, on Results and on the picture.
+stamps beside the score: in place of the corner, on Results and on the picture. The owner
+kept it as built on 2026-12-08, from the PR's captures: over the score's `/N`, 13 pt, and
+the picture's 8.5 pt exception for the two 13-letter words.
 
 Sealed on the canvas:
 
