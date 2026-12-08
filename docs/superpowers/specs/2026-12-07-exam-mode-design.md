@@ -211,8 +211,8 @@ in the store build (guardrail 4).
   allowlist, and every new property is a number or an enum value.
 - **Photos load as the exam starts** (owner, 2026-12-08). An exam fetches every player's
   photo as it starts, as a level round does (`useRoundPhotoPrefetch`), though its questions
-  show none. Its Results show only the players missed, so loading their photos there would
-  tell Wikimedia which ones they were. About's privacy paragraph ("a round's photos when
+  show none. Its Results show the players missed (every player on a flawless exam), so
+  loading their photos there would tell Wikimedia which ones they were. About's privacy paragraph ("a round's photos when
   the round starts") stays as published. Its credits line changes from "for the whole
   round" to "for every photo the round showed".
 - **About** (`en.about`, and every catalog's): the statistics paragraph names exam rounds,

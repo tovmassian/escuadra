@@ -145,8 +145,9 @@ export default function Exam() {
       session.squadId === squadId &&
       session.level === 'exam',
   );
-  // Every player's photo, as the exam starts: its Results show only the ones
-  // missed, so loading them there would tell Wikimedia which ones they were.
+  // Every player's photo, as the exam starts: its Results show the players
+  // missed (every player only on a flawless exam), so loading their photos
+  // there would tell Wikimedia which ones they were.
   useRoundPhotoPrefetch(session.questions, session.squadId === squadId && session.level === 'exam');
   const inputRef = useRef<ViewInstance>(null);
   const headingRef = useRef<TextInstance>(null);

@@ -36,9 +36,9 @@ Study the credits sit under "Photo credits · N"; while Hide names is on, Study 
 each photo by shirt number only, so it is not spoiled. A round, a level's or an
 exam's, fetches every player's photo as it starts (`useRoundPhotoPrefetch`), so which
 photos Wikimedia is asked for never depends on the answers: an exam's questions show
-none, and its Results show and credit only the players missed. Each photo load
-reaches Wikimedia, so photos ship in a store build with the privacy
-disclosures (guardrail 4), never over the air:
+none, and its Results show and credit the players missed (every player on a flawless
+exam). Each photo load reaches Wikimedia, so photos ship in a store build with the
+privacy disclosures (guardrail 4), never over the air:
 `docs/superpowers/specs/2026-10-13-wikimedia-photo-poc-design.md`.
 
 Licences, the credit's parts and how the rule is enforced: `docs/license.md`, Player photos.

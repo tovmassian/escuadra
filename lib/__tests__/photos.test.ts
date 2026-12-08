@@ -114,9 +114,10 @@ describe('roundPhotoUrls', () => {
     ).toEqual(['https://upload.wikimedia.org/c.jpg', 'https://upload.wikimedia.org/a.jpg']);
   });
 
-  // An exam fetches every player's photo as it starts, so its Results, which show
-  // only the players missed, ask Wikimedia for nothing that depends on the answers.
-  it("holds every photo an exam's Results can show, whichever players were missed", () => {
+  // An exam fetches every player's photo as it starts (useRoundPhotoPrefetch, checked
+  // on a device), so its Results ask Wikimedia for nothing that depends on the answers.
+  // This pins the URL the two share: Results' credit rows use the fetched one.
+  it("fetches the same URL an exam's Results credit, whichever players were missed", () => {
     const players = new Map<string, Player>([
       ['a', withPhoto('a', 'https://upload.wikimedia.org/a.jpg')],
       ['b', player(null)],

@@ -6,10 +6,10 @@ import { useEffect } from 'react';
 /**
  * Fetches a round's photos, a level's or an exam's, as it starts (spec §9). No question
  * waits on its photo, and which photos Wikimedia is asked for never depends on the
- * answers: an exam's Results show only the players missed, from this cache, as About's
- * Player photos text says. `active` is false while the session holds another team's
- * round. The result is ignored: it is false as soon as one photo fails, and a failure
- * only means the team colours show a moment longer.
+ * answers: an exam's Results show the players missed (every player on a flawless exam)
+ * from this cache, as About's privacy text says. `active` is false while the session
+ * holds another team's round. The result is ignored: it is false as soon as one photo
+ * fails, and a failure only means the team colours show a moment longer.
  */
 export function useRoundPhotoPrefetch(
   questions: readonly { playerId: string }[],
