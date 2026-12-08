@@ -7,11 +7,11 @@ import type { Messages } from '@/i18n/en';
 import { A_LA_ESCUADRA, A_LA_ESCUADRA_TITLE, ESCUADRA } from '@/i18n/names';
 import type { RoundLevel } from '@/lib/questionEngine';
 import {
-  failCornerTone,
   isFlawless,
+  resultStamp,
   resultTier,
-  type CornerTone,
   type ResultTier,
+  type Stamp,
 } from '@/lib/resultsView';
 import { ROUND_LENGTH } from '@/lib/scoring';
 import { sizes } from '@/theme/tokens';
@@ -97,8 +97,8 @@ export interface ShareCardView {
   correct: number;
   total: number;
   tier: ResultTier;
-  /** How the corner is drawn on a fail: a miss, red, on the exam (spec 2026-12-07 §1). */
-  failTone: CornerTone;
+  /** The exam's stamp, in place of the corner (spec 2026-12-07 §1, The stamp); null on a level. */
+  stamp: Stamp | null;
   title: string;
   question: string;
   link: string;
@@ -125,7 +125,7 @@ export function shareCardView(
     correct,
     total: items.length,
     tier,
-    failTone: failCornerTone(level),
+    stamp: resultStamp(level, tier),
     title: cardTitle(tier, level, messages),
     question: messages.share.question(teamName),
     link: SHARE_URL_DISPLAY,

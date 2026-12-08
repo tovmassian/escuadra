@@ -1,4 +1,5 @@
 import { EscuadraMark } from '@/components/EscuadraMark';
+import { ExamStamp } from '@/components/ExamStamp';
 import { ESCUADRA_WORDMARK } from '@/i18n/names';
 import { useT } from '@/i18n/useT';
 import { shareColumns, type ShareCardView, type ShareItem } from '@/lib/shareResult';
@@ -38,16 +39,16 @@ function scaled<T extends Scalable>(style: T, k: number) {
 }
 
 // The picture a player sends (spec §4.2): the team's bands across the top, the
-// score as the one big thing, a square per question (5 to a row for a level's 10,
-// more past it), the corner red on a failed exam, and the question the receiver
-// will ask themselves. It is always drawn in the dark palette, whatever the app's
-// theme is, so the picture is the same wherever it lands and does not depend on
-// the sender's setting. It carries no photos and no player names (spec §1): a name
-// gives the answer away to the people it is meant to challenge, and a photo would
-// need its credit and a network load inside a capture. Every metric is
-// `sizes.shareCard`'s 360 pt layout times `k`, so the same component draws the
-// sheet's small preview and the 1080 px capture. Text never scales with the OS
-// setting, because the bounds are fixed.
+// score as the one big thing, a level's corner or the exam's stamp (`ExamStamp`,
+// at rest), a square per question (5 to a row for a level's 10, more past it),
+// and the question the receiver will ask themselves. It is always drawn in the
+// dark palette, whatever the app's theme is, so the picture is the same wherever
+// it lands and does not depend on the sender's setting. It carries no photos and
+// no player names (spec §1): a name gives the answer away to the people it is
+// meant to challenge, and a photo would need its credit and a network load
+// inside a capture. Every metric is `sizes.shareCard`'s 360 pt layout times `k`,
+// so the same component draws the sheet's small preview and the 1080 px capture.
+// Text never scales with the OS setting, because the bounds are fixed.
 export function ShareCard({ view, items, marker, width, ref }: ShareCardProps) {
   const colors = palettes.dark;
   const t = useT();
@@ -81,8 +82,6 @@ export function ShareCard({ view, items, marker, width, ref }: ShareCardProps) {
   for (let i = 0; i < items.length; i += columns) {
     rows.push(items.slice(i, i + columns));
   }
-  // The corner's bars on a fail: red on the exam, the card's grey on a level.
-  const failColor = view.failTone === 'miss' ? colors.error : colors.border;
 
   const styles = StyleSheet.create({
     root: {
@@ -102,8 +101,14 @@ export function ShareCard({ view, items, marker, width, ref }: ShareCardProps) {
       flexDirection: 'row',
       alignItems: 'baseline',
       marginTop: spacing.xs * k,
-      paddingRight: (card.cornerArm + spacing.lg) * k,
     },
+    // Room at the right for a level's corner.
+    cornerRoom: { paddingRight: (card.cornerArm + spacing.lg) * k },
+    // The exam's stamp, as Results lays it out: beside the score where it fits,
+    // else on a line under it, where a two-digit score at the picture's size puts
+    // it.
+    stamped: { flexWrap: 'wrap', rowGap: spacing.xs * k },
+    stamp: { alignSelf: 'center', marginLeft: spacing.md * k },
     count: {
       ...scaled(typography.shareScore, k),
       color: flawless ? colors.success : colors.textPrimary,
@@ -118,7 +123,7 @@ export function ShareCard({ view, items, marker, width, ref }: ShareCardProps) {
       right: 0,
       width: card.cornerArm * k,
       height: card.cornerBar * k,
-      backgroundColor: failColor,
+      backgroundColor: colors.border,
     },
     post: {
       position: 'absolute',
@@ -126,7 +131,7 @@ export function ShareCard({ view, items, marker, width, ref }: ShareCardProps) {
       right: 0,
       width: card.cornerBar * k,
       height: card.cornerArm * k,
-      backgroundColor: failColor,
+      backgroundColor: colors.border,
     },
     strike: {
       position: 'absolute',
@@ -184,14 +189,25 @@ export function ShareCard({ view, items, marker, width, ref }: ShareCardProps) {
         <Text style={styles.eyebrow} allowFontScaling={false}>
           {view.eyebrow}
         </Text>
-        <View style={styles.score}>
+        <View style={[styles.score, view.stamp === null ? styles.cornerRoom : styles.stamped]}>
           <Text style={styles.count} allowFontScaling={false}>
             {view.correct}
           </Text>
           <Text style={styles.tail} allowFontScaling={false}>
             /{view.total}
           </Text>
-          {passed ? (
+          {view.stamp !== null ? (
+            <View style={styles.stamp}>
+              <ExamStamp
+                stamp={view.stamp}
+                palette={colors}
+                scale={k * card.stampScale}
+                landAt={null}
+                settled
+                allowFontScaling={false}
+              />
+            </View>
+          ) : passed ? (
             <View style={styles.strike} pointerEvents="none">
               <EscuadraMark
                 size={strikeSize}

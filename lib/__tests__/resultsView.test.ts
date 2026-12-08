@@ -10,9 +10,12 @@ import {
   resultStamp,
   resultTier,
   scoreLabel,
+  stampText,
   stampWord,
   timeBox,
 } from '../resultsView';
+import { CATALOGS } from '@/i18n/catalogs';
+import { sizes } from '@/theme/tokens';
 import { passMark } from '@/lib/scoring';
 import type { QuestionResult } from '@/stores/session';
 
@@ -340,6 +343,45 @@ describe('stampWord', () => {
     expect(stampWord('failed', en)).toBe('Failed');
     expect(stampWord('passed', en)).toBe('Passed');
     expect(stampWord('excellent', en)).toBe('Excellent');
+  });
+});
+
+describe('stampText', () => {
+  it('sets a word of up to `maxLetters` letters on one line, at full size', () => {
+    expect(stampText('Excellent', 9)).toEqual({ text: 'Excellent', fit: 1 });
+    expect(stampText('Failed', 9)).toEqual({ text: 'Failed', fit: 1 });
+  });
+
+  it('breaks only between words, one line per word that would not fit beside the last', () => {
+    expect(stampText('Nicht bestanden', 9)).toEqual({ text: 'Nicht\nbestanden', fit: 1 });
+    expect(stampText('Non superato', 9)).toEqual({ text: 'Non\nsuperato', fit: 1 });
+    expect(stampText('Non superato', 12)).toEqual({ text: 'Non superato', fit: 1 });
+  });
+
+  it('shrinks a longer word to `maxLetters` letters wide rather than break it', () => {
+    expect(stampText('Sobresaliente', 9)).toEqual({ text: 'Sobresaliente', fit: 9 / 13 });
+    expect(stampText('Ausgezeichnet', 9)).toEqual({ text: 'Ausgezeichnet', fit: 9 / 13 });
+  });
+
+  it('counts the letters as the stamp sets them, in capitals', () => {
+    // ß is SS in capitals: 10 letters.
+    expect(stampText('Großartig', 9).fit).toBe(9 / 10);
+  });
+
+  it("never breaks a catalog's stamp word, and keeps every line to `maxLetters` wide", () => {
+    const { maxLetters } = sizes.stamp;
+    for (const [language, messages] of Object.entries(CATALOGS)) {
+      for (const stamp of ['failed', 'passed', 'excellent'] as const) {
+        const word = stampWord(stamp, messages);
+        const { text, fit } = stampText(word, maxLetters);
+        expect(text.split(/\s+/), `${language} ${stamp}`).toEqual(word.split(/\s+/));
+        for (const line of text.split('\n')) {
+          expect(line.toUpperCase().length * fit, `${language} ${line}`).toBeLessThanOrEqual(
+            maxLetters,
+          );
+        }
+      }
+    }
   });
 });
 

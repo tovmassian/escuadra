@@ -620,12 +620,15 @@ export const typography = {
     letterSpacing: -4,
   },
   // The exam's stamp beside Results' score (spec 2026-12-07 §1, The stamp): the
-  // titles' display face, in capitals, a long word wrapping to two lines.
+  // titles' display face, in capitals, a line per word that would not fit. Sized
+  // so a word of `sizes.stamp.maxLetters` sets on one line beside a two-digit
+  // exam score on a 390 pt screen: BESTANDEN, the widest, is 101 pt, its stamp
+  // 135 pt of the 139 pt right of "33/33". A longer word shrinks (`stampText`).
   stamp: {
     fontFamily: 'Archivo-SemiExpandedExtraBold',
-    fontSize: 20,
-    lineHeight: 22,
-    letterSpacing: 2,
+    fontSize: 13,
+    lineHeight: 15,
+    letterSpacing: 0.5,
     textTransform: 'uppercase' as const,
     textAlign: 'center' as const,
   },
@@ -1180,8 +1183,9 @@ export const strikeTiming: Record<'excellent' | 'passed', StrikeTiming> = {
 
 // The exam's stamp landing beside Results' score (spec 2026-12-07 §1, The stamp):
 // it starts `fromScale` times its size and presses down to 1 over `duration` ms,
-// under the 300 ms rule.
-export const stampMotion = { fromScale: 1.6, duration: 180 } as const;
+// under the 300 ms rule. The duration follows `MOTION_TIME_SCALE` with its
+// neighbours; the scale does not.
+export const stampMotion = { fromScale: 1.6, duration: t(180) } as const;
 
 // The Results screen's timeline (spec §6), at MOTION_TIME_SCALE 1. It is the
 // celebration carve-out, so it may run past the mid-round 300 ms budget.
@@ -1344,8 +1348,11 @@ export const sizes = {
   },
   // The exam's stamp (spec 2026-12-07 §1, The stamp): the tilt in degrees, the
   // outer border, the drawn inner rectangle's line, the gap between them, the
-  // word's padding inside the inner rectangle, and the two radii.
+  // word's padding inside the inner rectangle, and the two radii. A line of more
+  // than `maxLetters` letters (a single long word) sets smaller, as wide as
+  // `maxLetters` (`stampText`), so a word never breaks.
   stamp: {
+    maxLetters: 9,
     rotate: -8,
     border: 3,
     innerBorder: 1,
@@ -1413,8 +1420,9 @@ export const sizes = {
     titleGap: 14, // score to title
     gridGap: 26, // title to the squares
     // The picture's stamp is drawn this much larger than Results', before the
-    // card's own scale.
-    stampScale: 1.4,
+    // card's own scale. Under an exam's score, as it sits, it keeps a 4-row
+    // grid and a two-line title inside the card's padding.
+    stampScale: 1.2,
   },
   // Every bottom sheet (`Sheet`): its grab handle and its close button.
   sheet: { handleWidth: 36, handleHeight: 5, close: 36 },

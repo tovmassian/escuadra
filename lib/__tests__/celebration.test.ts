@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { beats, stripEnd } from '@/lib/celebration';
-import { stampMotion } from '@/theme/tokens';
+import { resultsTimeline, stampMotion } from '@/theme/tokens';
 
 describe('stripEnd', () => {
   it("is today's pass beat for a level's 10", () => {
@@ -119,5 +119,11 @@ describe("beats, with the exam's stamp", () => {
     expect(stamped.lands).toBeNull();
     expect(stamped.end).toBe(Math.max(plain.end, stripEnd(33) + stampMotion.duration));
     expect(stamped.title).toBe(plain.title);
+  });
+
+  it("ends a short fail's celebration when it always did, its stamp landed by then", () => {
+    // A squad's 11: the stamp has landed before the fail's 2.0 end.
+    expect(stripEnd(11) + stampMotion.duration).toBeLessThan(resultsTimeline.celebrated);
+    expect(beats('fail', 11, true).end).toBe(beats('fail', 11).end);
   });
 });

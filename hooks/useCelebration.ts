@@ -17,16 +17,18 @@ import type { ResultTier } from '@/lib/resultsView';
  *   may start their waits.
  * A pass or fail keeps the 2.0 motion (a passed exam's moved later, after its
  * strip): a tap does not skip it.
+ * `stamped`: the exam's stamp lands (`beats`); a pass's haptic comes as it does.
  */
 export function useCelebration(
   tier: ResultTier,
   segments: number,
   scoreSpoken: string,
+  stamped = false,
 ): { settled: boolean; celebrated: boolean; skip: () => void; beats: Beats } {
   const reduced = useReduceMotion();
   const screenReader = useScreenReader();
   const flawless = tier === 'excellent';
-  const [timeline] = useState(() => beats(tier, segments));
+  const [timeline] = useState(() => beats(tier, segments, stamped));
   const [skipped, setSkipped] = useState(false);
   const settled = reduced || skipped || (flawless && screenReader);
   const [celebrated, setCelebrated] = useState(false);

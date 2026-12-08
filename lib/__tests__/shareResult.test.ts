@@ -220,14 +220,19 @@ describe('an exam', () => {
     expect(card(20, 23).eyebrow).toBe('Spain · 2026 · Exam mode');
   });
 
-  it('titles a failed exam "Still learning", with its corner a miss', () => {
+  it('titles a failed exam "Still learning", stamped Failed', () => {
     expect(card(18, 23)).toMatchObject({
       correct: 18,
       total: 23,
       tier: 'fail',
       title: 'Still learning',
-      failTone: 'miss',
+      stamp: 'failed',
     });
+  });
+
+  it("stamps a passed exam's picture Passed and a flawless one Excellent", () => {
+    expect(card(20, 23).stamp).toBe('passed');
+    expect(card(23, 23).stamp).toBe('excellent');
   });
 
   it('titles a passed exam "Exam passed"', () => {
@@ -238,7 +243,7 @@ describe('an exam', () => {
     expect(card(23, 23)).toMatchObject({ tier: 'excellent', title: 'A la escuadra' });
   });
 
-  it("keeps a failed level's corner muted", () => {
+  it('leaves a failed level unstamped', () => {
     const view = shareCardView(
       {
         teamName: 'Spain',
@@ -248,7 +253,7 @@ describe('an exam', () => {
       },
       en,
     );
-    expect(view.failTone).toBe('muted');
+    expect(view.stamp).toBeNull();
   });
 });
 

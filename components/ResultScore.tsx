@@ -10,8 +10,9 @@ import Animated, {
 } from 'react-native-reanimated';
 import { EscuadraMark } from '@/components/EscuadraMark';
 import { EscuadraStrike } from '@/components/EscuadraStrike';
+import { ExamStamp } from '@/components/ExamStamp';
 import { useT } from '@/i18n/useT';
-import type { CornerTone, ResultTier } from '@/lib/resultsView';
+import { scoreLabel, type ResultTier, type Stamp } from '@/lib/resultsView';
 import { MARK_VIEWBOX, markGeometry } from '@/theme/brand';
 import {
   durations,
@@ -25,19 +26,22 @@ import {
 } from '@/theme/tokens';
 import { useThemeColors } from '@/theme/useTheme';
 
-// Results' score, counting up as the strip fills, with the escuadra corner at
-// its top right: two bars on a fail, grey on a level and red on the exam
-// (`failCornerTone`); on a pass, the strike, mounted at `strikeAt`. A flawless
-// score is green and pops as the strike starts. Settled (Reduce Motion, a
-// skipped or unplayed celebration), it shows the final score and the strike's
-// resting mark at once. The landing haptic is `useCelebration`'s. Shared by
-// both Results screens (spec 2026-12-07 §5).
+// Results' score, counting up as the strip fills. A level's has the escuadra
+// corner at its top right: two grey bars on a fail; on a pass, the strike,
+// mounted at `strikeAt`. The exam's has its stamp beside it instead, landing at
+// `stampAt` (`ExamStamp`, spec 2026-12-07 §1, The stamp), or under it where the
+// row has no room, so its word never breaks. A flawless score is green and pops
+// at `strikeAt`. Settled (Reduce Motion, a skipped or unplayed celebration), it
+// shows the final score and the strike's resting mark or the stamp at once. The
+// landing haptic is `useCelebration`'s. Shared by both Results screens (spec
+// 2026-12-07 §5).
 export function ResultScore({
   correct,
   attempted,
   outcomes,
   tier,
-  failTone,
+  stamp,
+  stampAt,
   strikeAt,
   settled,
 }: {
@@ -45,7 +49,9 @@ export function ResultScore({
   attempted: number;
   outcomes: boolean[];
   tier: ResultTier;
-  failTone: CornerTone;
+  /** The exam's stamp, in place of the corner; null on a level. */
+  stamp: Stamp | null;
+  stampAt: number | null;
   strikeAt: number | null;
   settled: boolean;
 }) {
@@ -53,6 +59,8 @@ export function ResultScore({
   const t = useT();
   const passed = tier !== 'fail';
   const flawless = tier === 'excellent';
+  // The corner is a level's alone; the exam is stamped instead.
+  const hasCorner = stamp === null;
   const timing = flawless ? strikeTiming.excellent : strikeTiming.passed;
   const [shown, setShown] = useState(settled ? correct : 0);
   const [struck, setStruck] = useState(passed && settled);
@@ -74,7 +82,9 @@ export function ResultScore({
         ),
       );
     });
-    if (passed && strikeAt !== null) timers.push(setTimeout(() => setStruck(true), strikeAt));
+    if (hasCorner && passed && strikeAt !== null) {
+      timers.push(setTimeout(() => setStruck(true), strikeAt));
+    }
     if (flawless && strikeAt !== null) {
       pop.value = withDelay(
         strikeAt,
@@ -102,14 +112,19 @@ export function ResultScore({
   const strikeSize = (corner.arm * MARK_VIEWBOX) / crossbar.w;
   const unit = strikeSize / MARK_VIEWBOX;
   const frameColor = flawless ? colors.success : colors.accentLine;
-  const failColor = failTone === 'miss' ? colors.error : colors.textMuted;
   const styles = StyleSheet.create({
     row: {
       alignSelf: 'flex-start',
       flexDirection: 'row',
       alignItems: 'baseline',
-      paddingRight: corner.arm + spacing.md,
     },
+    // Room at the right for the corner.
+    cornerRoom: { paddingRight: corner.arm + spacing.md },
+    // The stamp beside the score, or on a line under it where the row has no
+    // room (a narrow screen, large text), rather than squeezed until its word
+    // breaks.
+    stamped: { flexWrap: 'wrap', rowGap: spacing.xs },
+    stamp: { alignSelf: 'center', marginLeft: spacing.md },
     count: { ...typography.scoreDisplay, color: flawless ? colors.success : colors.textPrimary },
     tail: { ...typography.scoreTail, color: colors.textMuted },
     crossbar: {
@@ -118,7 +133,7 @@ export function ResultScore({
       right: 0,
       width: corner.arm,
       height: corner.bar,
-      backgroundColor: failColor,
+      backgroundColor: colors.textMuted,
     },
     post: {
       position: 'absolute',
@@ -126,7 +141,7 @@ export function ResultScore({
       right: 0,
       width: corner.bar,
       height: corner.arm,
-      backgroundColor: failColor,
+      backgroundColor: colors.textMuted,
     },
     strike: {
       position: 'absolute',
@@ -137,9 +152,9 @@ export function ResultScore({
 
   return (
     <View
-      style={styles.row}
+      style={[styles.row, hasCorner ? styles.cornerRoom : styles.stamped]}
       accessible
-      accessibilityLabel={t.common.scoreSpoken(correct, attempted)}
+      accessibilityLabel={scoreLabel(correct, attempted, stamp, t)}
     >
       <Animated.Text style={[styles.count, popStyle]} maxFontSizeMultiplier={fontScaleCap.display}>
         {shown}
@@ -147,7 +162,11 @@ export function ResultScore({
       <Text style={styles.tail} maxFontSizeMultiplier={fontScaleCap.display}>
         /{attempted}
       </Text>
-      {passed ? (
+      {stamp !== null ? (
+        <View style={styles.stamp}>
+          <ExamStamp stamp={stamp} landAt={stampAt} settled={settled} />
+        </View>
+      ) : passed ? (
         struck ? (
           <View style={styles.strike} pointerEvents="none">
             {settled ? (

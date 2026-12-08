@@ -63,9 +63,15 @@ export function beats(tier: ResultTier, segments: number, stamped = false): Beat
   const shift = tier === 'fail' ? 0 : Math.max(0, stripEnd(segments) - tl.passBeat);
   const beat = (tier === 'fail' ? tl.failBeat : tl.passBeat) + shift;
   const strike = strikeTiming.passed;
+  // A fail's stamp lands once its strip has filled; a pass's, at the strike's beat.
+  const stampAt = tier === 'fail' ? stripEnd(segments) : beat;
+  // A pass lands, with its haptic, as its stamp does, or as the strike's ball does.
+  const landsAt = stamped
+    ? stampAt + stampMotion.duration
+    : beat + strike.ballDelay + strike.ballDuration;
   return {
     strike: tier === 'fail' ? null : beat,
-    stamp: !stamped ? null : tier === 'fail' ? stripEnd(segments) : beat,
+    stamp: stamped ? stampAt : null,
     title: beat,
     verdict: beat + tl.actionsStagger,
     time: beat + 2 * tl.actionsStagger,
@@ -73,13 +79,10 @@ export function beats(tier: ResultTier, segments: number, stamped = false): Beat
     list: beat,
     wall: null,
     actions: beat + tl.actionsAfter,
-    lands:
-      tier === 'fail'
-        ? null
-        : beat + (stamped ? stampMotion.duration : strike.ballDelay + strike.ballDuration),
+    lands: tier === 'fail' ? null : landsAt,
     end:
       tier === 'fail' && stamped
-        ? Math.max(tl.celebrated, stripEnd(segments) + stampMotion.duration)
+        ? Math.max(tl.celebrated, stampAt + stampMotion.duration)
         : tl.celebrated + shift,
   };
 }

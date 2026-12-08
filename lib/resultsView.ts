@@ -54,6 +54,30 @@ export function stampWord(stamp: Stamp, messages: Messages): string {
   return stamp === 'passed' ? exam.stampPassed : exam.stampExcellent;
 }
 
+/**
+ * The stamp's word as the stamp sets it, never broken inside a word (spec
+ * 2026-12-07 §1, The stamp): its words packed into lines of at most `maxLetters`
+ * letters, a line per word that would not fit beside the last ("Nicht /
+ * bestanden"). `fit` scales the stamp's type so a longer single word
+ * ("Sobresaliente") sets as wide as `maxLetters` letters instead of breaking,
+ * the same on web and native. Letters are counted in capitals, as the stamp
+ * draws them.
+ */
+export function stampText(word: string, maxLetters: number): { text: string; fit: number } {
+  const letters = (s: string) => [...s.toUpperCase()].length;
+  const lines: string[] = [];
+  for (const w of word.trim().split(/\s+/)) {
+    const last = lines[lines.length - 1];
+    if (last !== undefined && letters(`${last} ${w}`) <= maxLetters) {
+      lines[lines.length - 1] = `${last} ${w}`;
+    } else {
+      lines.push(w);
+    }
+  }
+  const longest = Math.max(...lines.map(letters));
+  return { text: lines.join('\n'), fit: Math.min(1, maxLetters / longest) };
+}
+
 /** The score's spoken label on Results: "18 of 23", then the stamp's word if any. */
 export function scoreLabel(
   correct: number,
@@ -63,17 +87,6 @@ export function scoreLabel(
 ): string {
   const score = messages.common.scoreSpoken(correct, attempted);
   return stamp === null ? score : `${score}, ${stampWord(stamp, messages)}`;
-}
-
-/** How a failed round's corner is drawn (spec 2026-12-07 §1, Sharing an exam):
- *  `miss`, in `error`, on the exam, the graded test; `muted`, grey, on a level,
- *  which is practice. Results' score and the share picture both read it. */
-/** @deprecated Task 3 removes this. */
-export type CornerTone = 'muted' | 'miss';
-
-/** @deprecated Task 3 removes this. */
-export function failCornerTone(level: RoundLevel): CornerTone {
-  return level === 'exam' ? 'miss' : 'muted';
 }
 
 export type PrimaryAction = 'nextLevel' | 'retry' | 'chooseTeam';

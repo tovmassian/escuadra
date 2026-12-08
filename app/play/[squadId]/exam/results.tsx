@@ -15,7 +15,7 @@ import { useLanguage, useT } from '@/i18n/useT';
 import { riseIn, slideIn } from '@/lib/entering';
 import { examGroups, examResultCopy } from '@/lib/examResultsView';
 import { photoCreditRows, photoFor } from '@/lib/photos';
-import { failCornerTone, resultTier, timeBox } from '@/lib/resultsView';
+import { resultStamp, resultTier, scoreLabel, timeBox } from '@/lib/resultsView';
 import { getExamPools, getPlayer, getRoster, getSquad } from '@/lib/squads';
 import { track } from '@/lib/telemetry';
 import { selectScore, useSession } from '@/stores/session';
@@ -33,9 +33,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 // and the photo credits. A flawless exam is a la escuadra: the levels'
 // celebration, timed for its length, with the wall and the circles in place of
 // the lists. An exam passes at the levels' 80% (`passMark`), with a passed
-// level's look, and a failed exam's corner is red (`failCornerTone`). Share
-// opens the levels' share sheet. The top bar, the head and the actions are the
-// level Results' own.
+// level's motion, and the score carries the exam's stamp in place of the
+// corner: Failed, Passed or Excellent (`resultStamp`, spec 2026-12-07 §1, The
+// stamp). Share opens the levels' share sheet. The top bar, the head and the
+// actions are the level Results' own.
 export default function ExamResults() {
   const insets = useSafeAreaInsets();
   const colors = useThemeColors();
@@ -53,10 +54,12 @@ export default function ExamResults() {
   const score = selectScore(round.results);
   const tier = resultTier(score.correct, score.attempted);
   const flawless = tier === 'excellent';
+  const stamp = resultStamp('exam', tier);
   const celebration = useCelebration(
     tier,
     round.results.length,
-    t.common.scoreSpoken(score.correct, score.attempted),
+    scoreLabel(score.correct, score.attempted, stamp, t),
+    true,
   );
   const { beats } = celebration;
   // The photo-credits sheet, and a credit's in-app browser opened from it.
@@ -145,7 +148,7 @@ export default function ExamResults() {
 
           <ResultsHeader
             tier={tier}
-            failTone={failCornerTone('exam')}
+            stamp={stamp}
             score={score}
             strip={strip}
             title={copy.title}
