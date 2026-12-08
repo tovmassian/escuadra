@@ -160,6 +160,7 @@ export default function Difficulty() {
   const name = squadDisplayName(squad, language);
   const scores = squadScores(bestScores, squad.id);
   const rows = ladderRows(squad.id, bestScores, squad.lastUpdated);
+  const exam = examRow(squad.id, bestScores, squad.lastUpdated);
   const focused = focusedLevel(rows);
   const play = (level: Level) =>
     router.push({
@@ -193,7 +194,7 @@ export default function Difficulty() {
             <Text style={styles.heading} accessibilityRole="header">
               {t.ladder.heading}
             </Text>
-            {hasOutdated(rows) && (
+            {(hasOutdated(rows) || exam.best?.outdated === true) && (
               <View style={styles.outdatedNote}>
                 <OutdatedGlyph color={colors.textMuted} size={iconSize.outdatedNote} />
                 <Text style={styles.outdatedText}>{squadUpdatedLine(squad.lastUpdated, t)}</Text>
@@ -222,7 +223,7 @@ export default function Difficulty() {
           })}
           <View style={styles.exam}>
             <ExamModeRow
-              row={examRow(squad.id, bestScores, squad.lastUpdated)}
+              row={exam}
               onPress={() =>
                 router.push({ pathname: '/play/[squadId]/exam', params: { squadId: squad.id } })
               }

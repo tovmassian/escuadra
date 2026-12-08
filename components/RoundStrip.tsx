@@ -7,21 +7,12 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { useT } from '@/i18n/useT';
-import {
-  durations,
-  fontScaleCap,
-  radii,
-  resultsTimeline,
-  sizes,
-  spacing,
-  typography,
-} from '@/theme/tokens';
+import { fontScaleCap, radii, resultsTimeline, sizes, spacing, typography } from '@/theme/tokens';
 import { useThemeColors } from '@/theme/useTheme';
-import { useReduceMotion } from '@/hooks/useReduceMotion';
 
 // The round in ten segments (spec §3.1), each labelled with its shirt number.
-// They fill left to right on arrival (spec §6). Reduce Motion: they fade in
-// together. `settled`: the celebration was skipped, so they are filled at once
+// They fill left to right on arrival (spec §6). `settled`: the celebration was
+// skipped, or Reduce Motion is on (`useCelebration`), so they are filled at once
 // (spec 2026-12-07 §4). The exam's 23 segments are too narrow for their numbers
 // and go without (`numbered`).
 export function RoundStrip({
@@ -72,17 +63,14 @@ function Segment({
   numbered: boolean;
 }) {
   const colors = useThemeColors();
-  const reduced = useReduceMotion();
   const fill = useSharedValue(settled ? 1 : 0);
   useEffect(() => {
     if (settled) return;
-    fill.value = reduced
-      ? withTiming(1, { duration: durations.transition })
-      : withDelay(
-          index * resultsTimeline.segmentStagger,
-          withTiming(1, { duration: resultsTimeline.segmentFill }),
-        );
-  }, [index, reduced, settled, fill]);
+    fill.value = withDelay(
+      index * resultsTimeline.segmentStagger,
+      withTiming(1, { duration: resultsTimeline.segmentFill }),
+    );
+  }, [index, settled, fill]);
   const filled = useAnimatedStyle(() => ({ opacity: fill.value }));
   return (
     <View style={styles.cell}>

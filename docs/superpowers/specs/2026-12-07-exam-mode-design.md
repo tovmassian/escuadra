@@ -142,8 +142,8 @@ for it on the levels' flawless rounds too.
     Home's wall (`lib/numberWall.ts`, outlined SVG numbers), but enters once and then
     stands still, so it is no second ambient loop;
   - the circles pop in, `circleStagger` (40 ms) apart, then the actions rise.
-- **Length:** about 1.8 s for a level's 10 and 2.8 s for an exam's 23, against 1.2 s
-  today. `resultsTimeline` times each beat from the strip's length.
+- **Length:** about 2 s for a level's 10 and 3 s for an exam's 23 (3.4 s for the largest squad's 28),
+  against 1.2 s today. `resultsTimeline` times each beat from the strip's length.
 - **Rules:** a tap skips to the end frame. Reduce Motion shows the end frame.
   With a screen reader on nothing plays and the score is announced. The wall is decorative
   and hidden from screen readers.
@@ -348,7 +348,7 @@ Sealed on the canvas:
 9. **Level Results:** TIME and YOUR BEST in a box under the verdict.
 10. **Study:** the position filters become the picker's 40 pt pills, the active one in
     `ctaBg`, with the count after the label. The last pill runs off the edge.
-11. **An exam a la escuadra (23/23)** opens Results with §4's celebration, about 2.8 s:
+11. **An exam a la escuadra (23/23)** opens Results with §4's celebration, about 3 s:
     - the strip fills, 40 ms a segment;
     - the strike (`strikeTiming.excellent`) lands on the score's corner;
     - the squad's shirt numbers rise behind the score as an outlined wall in `success`,

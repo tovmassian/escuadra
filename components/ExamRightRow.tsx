@@ -21,7 +21,7 @@ export function ExamRightRow({ result, first }: { result: QuestionResult; first:
       flexDirection: 'row',
       alignItems: 'center',
       gap: spacing.sm,
-      borderTopWidth: first ? 0 : borderWidths.hairline,
+      borderTopWidth: first ? borderWidths.none : borderWidths.hairline,
       borderTopColor: colors.hairline,
     },
     number: { ...typography.examRowNumber, width: sizes.examRowNumber, color: colors.textPrimary },

@@ -43,8 +43,8 @@ genuinely confusable.
 The whole squad, beside the ladder and always open (spec
 `docs/superpowers/specs/2026-12-07-exam-mode-design.md`). Every numbered member is
 asked once, in a shuffled order, on the shirt number alone: the name, the position,
-then the club or nationality as on level 3. A free agent, or a club value that is no
-club (`NOT_CLUBS` in `lib/examPools.ts`), is asked two parts. Every part is asked even
+then the club or nationality as on level 3. In a nation squad, a free agent, or a club
+value that is no club (`NOT_CLUBS` in `lib/examPools.ts`), is asked two parts. Every part is asked even
 after a wrong one, nothing says right or wrong until Results, and "Don't know" ends the
 player, missed. The no-partial-credit rule holds. The best is `${squadId}:exam`, with
 its `total`, since the squad's size changes with the sweep. `buildExam` in
