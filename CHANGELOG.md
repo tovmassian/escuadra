@@ -21,7 +21,7 @@ release branch has no `CHANGELOG.md`
 
 ### Changed
 
-- Study's position filters are the team picker's pills, with each position's count.
+- Study's position filters are the team picker's pills: bigger and easier to tap.
 
 ## [2.0.0] - Unreleased
 
