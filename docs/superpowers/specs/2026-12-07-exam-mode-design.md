@@ -86,13 +86,15 @@ reaches level 3, and Study is used more than rounds are finished.
 Results is where the answers appear:
 
 - The score ("23/27"), the time, and the best, in one of three states, as on the levels:
-  - **Failed,** under the pass mark: the corner beside the score is drawn in `error`, where
-    a failed level's is grey. The title is "These are the ones to learn", with "Score 19/23
-    to pass." under it, as a failed level says what unlocks the next.
-  - **Passed,** at the pass mark or above: the strike lands on the corner, with a passed
-    level's motion, and the title is "Exam passed". Passing unlocks nothing.
-  - **A la escuadra,** a flawless exam: the a la escuadra celebration (§4) and the same
-    rating prompt rule (#57), whose wait starts once that celebration is over.
+  - **Failed,** under the pass mark: a FAILED stamp in `error` (The stamp, below). The
+    title is "These are the ones to learn", with "Score 19/23 to pass." under it, as a
+    failed level says what unlocks the next.
+  - **Passed,** at the pass mark or above: a PASSED stamp in `accentLine`, landing with a
+    passed level's motion and haptic, and the title is "Exam passed". Passing unlocks
+    nothing.
+  - **A la escuadra,** a flawless exam: an EXCELLENT stamp in `success`, the a la escuadra
+    celebration (§4) and the same rating prompt rule (#57), whose wait starts once that
+    celebration is over.
 - **The pass mark** is the levels' `PASS_RATIO` (80%): the smallest score `c` with
   `c / total ≥ PASS_RATIO`, as `resultTier` decides it. One function serves both the state
   and the "to pass" line, so the two cannot drift apart. That is 19 of 23, 20 of 24 and 23
@@ -103,6 +105,31 @@ Results is where the answers appear:
   has one: "no images" is for the exam itself, and the reveal is study material.
 - **Retake exam**, **Study this squad**, Close, and Share in the top bar.
 
+### The stamp
+
+Added on 2026-12-08 from the owner's review of #303: "a stamp like sticker with a drawn
+rectangle inside written FAILED, PASSED, EXCELLENT. Colours - Red, Purple, Green." It
+replaces the first version's red fail corner.
+
+- **Only the exam, in place of the corner.** The exam's score has no corner; the stamp sits
+  beside it, where the corner was. A level keeps its corner: grey bars on a fail, the
+  strike on a pass.
+- **Its look:** a rubber stamp. An outer border and a drawn rectangle inside it, the word
+  in capitals between them, tilted (`sizes.stamp`). It is text, not an emblem, so
+  guardrail 2 does not touch it.
+- **Its word and colour,** by `resultTier`: Failed in `error`, Passed in `accentLine` (the
+  brand's violet, a passed level's strike), Excellent in `success`. Excellent is a flawless
+  exam only. The words are `exam.stampFailed`, `exam.stampPassed` and
+  `exam.stampExcellent`; a long one ("Nicht bestanden") wraps to two lines inside the
+  stamp.
+- **It lands** (`stampMotion`: from larger and transparent to rest, under 300 ms): on a pass
+  or a flawless exam at the strike's beat, with that beat's haptic as it lands; on a fail
+  once the strip has filled, `stripEnd(segments)`, with no haptic. A flawless score still
+  pops at that beat. Reduce Motion, a skipped celebration and a screen reader's flawless
+  round show it at rest. The tips and the rating prompt wait until it has landed.
+- **Spoken:** the score's label ends with the stamp's word ("18 of 23, Failed").
+- **On the picture** too: the same stamp where Results draws it, scaled with the card.
+
 ### Sharing an exam
 
 Added on 2026-12-08 (owner). The levels' share sheet, picture and text
@@ -110,16 +137,16 @@ Added on 2026-12-08 (owner). The levels' share sheet, picture and text
 exam; there is no second card.
 
 - **The sheet:** the same Image and Text tabs, opened from Share in the top bar.
-- **The picture:** the eyebrow "SPAIN · 2026 · EXAM MODE", the score, and the corner as
-  Results draws it, red on a fail. The title speaks to whoever receives it: "Still
+- **The picture:** the eyebrow "SPAIN · 2026 · EXAM MODE", the score, and the stamp as
+  Results draws it (The stamp). The title speaks to whoever receives it: "Still
   learning", "Exam passed" or "A LA ESCUADRA". One square per player with its shirt number,
   **7 to a row** when a round has more than 10 (`shareColumns`), so a nation's 28 at most
   take 4 rows. A bigger squad gets more to a row, never more than 4 rows: 29 squares take
   8 to a row, and a club's 33 take 9. The same question and link close it.
 - **The text:** "Escuadra · Spain · Exam mode", then the score and one 🟩 or 🟥 per player,
   then the link. No time, as the levels' text has none.
-- **Levels keep their grey fail corner.** The owner chose red for the exam, the graded test;
-  levels are practice. During a round the corner already turns red on a miss.
+- **Levels keep their corner.** The stamp is the exam's, the graded test; levels are
+  practice. During a round the corner already turns red on a miss.
 
 ### How to play
 
@@ -164,7 +191,8 @@ for it on the levels' flawless rounds too.
 
 - **The beats,** in order:
   - the strip fills, one segment every `segmentStagger` (40 ms);
-  - the strike (`strikeTiming.excellent`) lands on the score's corner;
+  - the strike (`strikeTiming.excellent`) lands on the score's corner; on the exam the
+    EXCELLENT stamp lands there instead (§1, The stamp);
   - **new:** the round's shirt numbers rise behind the score as an outlined wall in
     `success`, rows sliding in from alternate sides, and settle faint. It is drawn like
     Home's wall (`lib/numberWall.ts`, outlined SVG numbers), but enters once and then
@@ -184,8 +212,8 @@ for it on the levels' flawless rounds too.
   the share picture does not change. On an exam, a failed round keeps today's motion too,
   but a passed one's beats move to land after its strip has filled (the shift is
   `max(0, stripEnd(segments) - passBeat)`, with `stripEnd(n) = (n - 1) * 40 + 120`); and
-  its share picture differs from a level's: more squares to a row past 10, and a red
-  corner when failed (Sharing an exam).
+  its share picture differs from a level's: more squares to a row past 10, and the stamp
+  in place of the corner (§1, The stamp and Sharing an exam).
 - **Screens:** `design/screens/` is re-captured, since the end frame shows the wall. The
   store listing keeps its submitted image of a flawless Results (`09-results-flawless`).
 
@@ -208,9 +236,11 @@ grid. The engine, the scoring and the no-partial-credit rule stay; the input is 
 | `components/PickerPill.tsx`      | `count`. `FilterPill` deleted.                                                                                                                                                                                                                  |
 | `theme/tokens.ts`                | `resultsTimeline` times §4's beats from the strip's length, with the wall's beat. `reviewPrompt` and `tips` count from the celebration's end.                                                                                                   |
 | `components/ResultsHeader.tsx`   | Results' head, one shared piece on both Results screens: the wall (`lib/numberWall.ts` rows from the round's numbers), the score and its strike, the title, the verdict, the time box. The circles are `RosterCircles`, also shared.            |
-| `lib/resultsView.ts`             | The pass mark for any round length. The exam's state is `resultTier`'s, so it has `passed`. One place picks the fail corner's tone: `'miss'` (`error`) for the exam, `'muted'` for a level (`textMuted` on Results, `border` on the picture).   |
+| `lib/resultsView.ts`             | The pass mark for any round length. The exam's state is `resultTier`'s, so it has `passed`. `resultStamp(level, tier)`: the exam's stamp, null for a level.                                                                                     |
+| `components/ExamStamp.tsx` (new) | The stamp: its word, colour and tilt, landing or at rest. Results and the share picture draw it.                                                                                                                                                |
+| `lib/celebration.ts`             | `beats` gains `stamp`, when the exam's stamp starts to land; a fail's `end` waits for it.                                                                                                                                                       |
 | `lib/shareResult.ts`             | A round's level is `Level \| 'exam'`: the exam's header, eyebrow and passed title.                                                                                                                                                              |
-| `components/ShareCard.tsx`       | 7 squares to a row past 10 (`sizes.shareCard`), and the fail corner's colour from `lib/resultsView.ts`, as `ResultScore` takes it.                                                                                                              |
+| `components/ShareCard.tsx`       | 7 squares to a row past 10 (`sizes.shareCard`), and the exam's stamp in place of the corner.                                                                                                                                                    |
 
 - **No new dependency.** React Native's `TextInput` and `KeyboardAvoidingView` do it.
   `app.json` changes only its version. The field sets autocorrect, auto-capitalise,
@@ -262,7 +292,8 @@ in the store build (guardrail 4).
   the players asked and the Don't knows. The storage paragraph reads "your best score, and
   its time, for each team, difficulty level and Exam mode". The count stays twelve.
 - **The privacy pages** get a new folder: `POLICY_VERSION` `'2.1'`, `POLICY_DIR`
-  `privacy/3/`. The 2.0 folder's applies line gains its upper bound (`scripts/privacy-pages.ts`).
+  `privacy/2.1/`, named for the first version it applies to, as `privacy/2/` is for 2.0
+  (`privacy/3/` would read as version 3; owner, 2026-12-08). The 2.0 folder's applies line gains its upper bound (`scripts/privacy-pages.ts`).
 - **The data dictionary** (`2026-10-26-telemetry-2-0-design.md`) gets the new value and
   properties.
 - **`store/declarations.md`** is checked against the new statistics, and changed if
@@ -316,8 +347,10 @@ Small changes, since this is an experiment:
   `nextBest` (score then time, outdated, a time-less old best); the exam's Results view
   (misses first, Don't know rows); the celebration's timeline for 10 and for 23 segments,
   and the wall's rows from a round's numbers; the telemetry allowlist; the pass mark for
-  10, 15, 23 and 28 and the exam's three states; the exam's share text and picture view
-  (header, eyebrow, the three titles, 7 to a row).
+  10, 15, 23 and 28 and the exam's three states; the exam's stamp for each state, none on
+  a level, and its beat (on a pass, at the strike; on a fail, after the strip); the
+  exam's share text and picture view (header, eyebrow, the three titles, the stamp, 7 to a
+  row).
 - **The progress store test** keeps `INITIAL` and the resets covering the exam key.
 - **Catalog, budget and About-hash tests** move with the new copy (`i18n.md`).
 - **On devices,** an iPhone and an Android phone (`docs/device-testing.md`), since a web
@@ -366,8 +399,10 @@ artboard takes the app's sizes and colours from `theme/tokens.ts` and those scre
 approved every other proposal below as drawn, and widened proposal 11's celebration to the
 levels' flawless rounds (§4). The canvas draws that too, on a level 1 round.
 
-**Sharing an exam** (§1) is not on the canvas. It reuses the levels' share design (2.0) and
-Results' corner, and the owner approved it on 2026-12-08 from today's `design/screens/`.
+**Sharing an exam** (§1) is not on the canvas. It reuses the levels' share design (2.0),
+and the owner approved it on 2026-12-08 from today's `design/screens/`. **The stamp** (§1)
+the owner asked for in the PR's review the same day, and chose from a mockup of the three
+stamps beside the score: in place of the corner, on Results and on the picture.
 
 Sealed on the canvas:
 
@@ -428,5 +463,5 @@ Sealed on the canvas:
   player for later becomes a way to manage time; without one it only lets the suggestions
   seen in between prompt the answer.
 - An exam screenshot in the store listing.
-- A red fail corner on the levels (§1, Sharing an exam).
+- A stamp on the levels (§1, The stamp).
 - Resuming an exam after the app is killed.
