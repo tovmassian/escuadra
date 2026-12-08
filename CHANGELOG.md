@@ -15,17 +15,17 @@ release branch has no `CHANGELOG.md`
 
 ### Added
 
-- Exam mode: the whole squad on shirt numbers alone, answered by typing and picking, with every answer revealed at the end.
-- Every round's time on Results, and a best that counts it: the higher score, then the faster time. Difficulty shows each best's time.
-- A flawless round's a la escuadra celebration: the round's shirt numbers rise behind the score.
+- Exam mode: the whole squad on shirt numbers alone, answered by typing and picking, with every answer revealed at the end (#303).
+- Every round's time on Results, and a best that counts it: the higher score, then the faster time. Difficulty shows each best's time (#303).
+- A flawless round's a la escuadra celebration: the round's shirt numbers rise behind the score (#303).
 
 ### Changed
 
-- Study's position filters are the team picker's pills: bigger and easier to tap.
+- Study's position filters are the team picker's pills: bigger and easier to tap (#303).
 
 ### Fixed
 
-- On Android, the team picker sorts its teams without the wait: Nations opens in half the time.
+- On Android, the team picker sorts its teams without the wait: Nations opens in half the time (#303).
 
 ## [2.0.0] - Unreleased
 
