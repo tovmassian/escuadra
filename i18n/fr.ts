@@ -242,8 +242,8 @@ export const fr: Messages = {
       `${team} · ${season}, mode examen. Tous les ${count}, rien qu’avec les numéros de maillot.`,
     passedTitle: 'Examen réussi',
     toPass: (target: string) => `Fais ${target} pour réussir l’examen.`,
-    stampFailed: 'Recalé',
-    stampPassed: 'Admis',
+    stampFailed: 'Non réussi',
+    stampPassed: 'Réussi',
     stampExcellent: 'Excellent',
     // "Trouvé", the quiz word, as "Nom trouvé" says: "exact" qualifies an answer, not a player.
     rightCount: (count: number) =>

@@ -57,7 +57,7 @@ Die Kaderdaten stammen aus Wikipedia und Wikidata und geben die Saison wieder, d
 ## What's new (both, 500)
 
 Prüfungsmodus und deine Zeit pro Runde.
-• Prüfungsmodus: der ganze Kader nur nach Rückennummern, ohne Fotos und Hinweise. Name, Position und Verein oder Nationalität jedes Spielers auswendig; Ergebnisse am Ende
+• Prüfungsmodus: der ganze Kader nur nach Nummern, ohne Fotos und Hinweise. Kenne Name, Position und Verein oder Nationalität jedes Spielers auswendig; Ergebnisse am Ende
 • Die Zeit jeder Runde in der Ergebnisansicht und ein Rekord, bei dem sie zählt: erst mehr Punkte, dann weniger Zeit
 • Neben jedem Rekord steht seine Zeit
 • Fehlerfreie Runde: Die Rückennummern steigen hinter dem Ergebnis auf

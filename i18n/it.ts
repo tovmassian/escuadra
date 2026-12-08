@@ -230,8 +230,8 @@ export const it: Messages = {
       `${team} · ${season}, modalità esame. Tutti e ${count}, solo con i numeri di maglia.`,
     passedTitle: 'Esame superato',
     toPass: (target: string) => `Fai ${target} per superare l’esame.`,
-    stampFailed: 'Bocciato',
-    stampPassed: 'Promosso',
+    stampFailed: 'Non superato',
+    stampPassed: 'Superato',
     stampExcellent: 'Eccellente',
     // "Giusto", as the round says after a right answer; no "giocatori", as
     // `results.missedCount` has none: "i giocatori giusti" reads as the right
