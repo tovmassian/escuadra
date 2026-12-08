@@ -173,7 +173,7 @@ grid. The engine, the scoring and the no-partial-credit rule stay; the input is 
 | `components/ExamModeRow.tsx`     | Pressable, with the best.                                                                                                                                                                                                                       |
 | `components/PickerPill.tsx`      | `count`. `FilterPill` deleted.                                                                                                                                                                                                                  |
 | `theme/tokens.ts`                | `resultsTimeline` times §4's beats from the strip's length, with the wall's beat. `reviewPrompt` and `tips` count from the celebration's end.                                                                                                   |
-| Results' flawless header         | One shared piece, used by both Results screens: the score, the strike, the wall (`lib/numberWall.ts` rows from the round's numbers) and the circles.                                                                                            |     |
+| `components/ResultsHeader.tsx`   | Results' head, one shared piece on both Results screens: the wall (`lib/numberWall.ts` rows from the round's numbers), the score and its strike, the title, the verdict, the time box. The circles are `RosterCircles`, also shared.            |
 
 - **No new dependency.** React Native's `TextInput` and `KeyboardAvoidingView` do it.
   `app.json` changes only its version. The field sets autocorrect, auto-capitalise,

@@ -1,14 +1,14 @@
-import { CloseGlyph, RetryGlyph, ShareGlyph } from '@/components/ActionGlyphs';
-import { PhotoCredits } from '@/components/PhotoCredits';
 import { PlayerCard } from '@/components/PlayerCard';
-import { ResultScore } from '@/components/ResultScore';
+import { ResultsActions } from '@/components/ResultsActions';
+import { ResultsHeader } from '@/components/ResultsHeader';
+import { ResultsTopBar } from '@/components/ResultsTopBar';
 import { RoundStrip } from '@/components/RoundStrip';
-import { RoundWall } from '@/components/RoundWall';
 import { RosterCircles } from '@/components/RosterCircles';
-import { TimeBox } from '@/components/TimeBox';
 import { ShareSheet } from '@/components/ShareSheet';
 import { TipsLayer, type TipSpec } from '@/components/TipsLayer';
 import { useCelebration } from '@/hooks/useCelebration';
+import { useResultsNavigation } from '@/hooks/useResultsNavigation';
+import { useReviewPrompt } from '@/hooks/useReviewPrompt';
 import { useTips } from '@/hooks/useTips';
 import { useTitleFocus } from '@/hooks/useTitleFocus';
 import { squadDisplayName } from '@/i18n/displayNames';
@@ -26,14 +26,10 @@ import {
   type PrimaryAction,
 } from '@/lib/resultsView';
 import { getPlayer, getRoster, getSquad } from '@/lib/squads';
-import { askForReview } from '@/lib/storeReview';
 import { track } from '@/lib/telemetry';
 import { resultsTips } from '@/lib/tips';
 import { selectMissed, selectScore, useSession, type QuestionResult } from '@/stores/session';
 import {
-  borderWidths,
-  fontScaleCap,
-  opacity,
   radii,
   resultsTimeline,
   sizes,
@@ -43,11 +39,10 @@ import {
 } from '@/theme/tokens';
 import { useThemeColors } from '@/theme/useTheme';
 import type { TeamMarker } from '@/types/squad';
-import { router, useFocusEffect, useIsFocused, useLocalSearchParams } from 'expo-router';
-import { useCallback, useRef, useState, type Ref } from 'react';
+import { router, useIsFocused, useLocalSearchParams } from 'expo-router';
+import { useRef, useState, type Ref } from 'react';
 import {
   FlatList,
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -70,7 +65,8 @@ const MAX_LEVEL: Level = 3;
 // score counts up with it, then the tier's beat, then the actions. The timeline
 // is `useCelebration`'s (`lib/celebration.ts`); a flawless round's runs longer,
 // with the round's shirt numbers rising behind the score, and a tap skips it to
-// its end frame (spec 2026-12-07 §4). The time box sits under the verdict.
+// its end frame (spec 2026-12-07 §4). The time box sits under the verdict. The
+// top bar, the head and the actions are shared with the exam's Results.
 export default function Results() {
   const insets = useSafeAreaInsets();
   const colors = useThemeColors();
@@ -96,8 +92,7 @@ export default function Results() {
   );
   const { beats } = celebration;
   const hasNextLevel = level < MAX_LEVEL;
-  // Sharing is not a next step in the study loop, so it sits in the top bar,
-  // apart from the actions, and opens a sheet rather than leaving the screen.
+  // The share sheet, opened from the top bar rather than leaving the screen.
   const [sharing, setSharing] = useState(false);
   // The photo-credits sheet, and a credit's in-app browser opened from it.
   const [crediting, setCrediting] = useState(false);
@@ -127,30 +122,14 @@ export default function Results() {
   // no second round.
   const leaving = useRef(false);
 
-  // After an a la escuadra round, once the celebration is over, perhaps ask
-  // for a store rating (#57). Nothing here sets state, so the screen never
-  // waits on it or re-renders for it. The wait calls the ask off if the
-  // screen is left or covered (Study is pushed over it), if the share sheet
-  // or the photo-credits sheet opens, or while the How to play tips show.
-  // Coming back, or closing the sheet or the tips, starts the wait again.
-  // lib/storeReview.ts also never asks while the app is in the background.
-  const flawless =
-    tier === 'excellent' && !!squad && round.squadId === squadId && round.level === level;
-  const earlierRounds = round.earlierRounds;
-  useFocusEffect(
-    useCallback(() => {
-      if (!flawless || !celebration.celebrated || sharing || crediting || showTips) return;
-      let shown = true;
-      const timer = setTimeout(
-        () => askForReview({ flawless, earlierRounds }, () => shown),
-        resultsTimeline.reviewPromptAfter,
-      );
-      return () => {
-        shown = false;
-        clearTimeout(timer);
-      };
-    }, [flawless, celebration.celebrated, earlierRounds, sharing, crediting, showTips]),
-  );
+  const { chooseDifferentTeam, studySquad } = useResultsNavigation(squadId);
+  // The rating prompt (#57), held off while a sheet or the tips cover the screen.
+  useReviewPrompt({
+    flawless: tier === 'excellent' && !!squad && round.squadId === squadId && round.level === level,
+    earlierRounds: round.earlierRounds,
+    celebrated: celebration.celebrated,
+    covered: sharing || crediting || showTips,
+  });
 
   const styles = StyleSheet.create({
     root: { flex: 1, backgroundColor: colors.background },
@@ -160,78 +139,8 @@ export default function Results() {
       paddingTop: insets.top,
       paddingBottom: insets.bottom + spacing.lg,
     },
-    topBar: {
-      height: sizes.topBar.height,
-      flexDirection: 'row',
-      alignItems: 'center',
-      paddingHorizontal: spacing.xs,
-    },
-    close: {
-      width: sizes.minTapTarget,
-      height: sizes.minTapTarget,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-    context: {
-      ...typography.rowTitle,
-      flex: 1,
-      minWidth: 0,
-      textAlign: 'center',
-      color: colors.textSecondary,
-    },
-    share: {
-      width: sizes.minTapTarget,
-      height: sizes.minTapTarget,
-      borderRadius: sizes.minTapTarget / 2,
-      borderWidth: borderWidths.thick,
-      borderColor: colors.border,
-      backgroundColor: colors.tile,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-    scoreBlock: { paddingHorizontal: spacing.lg, paddingTop: spacing.xs, gap: spacing.xs },
-    title: {
-      ...typography.titleDisplay,
-      color: tier === 'excellent' ? colors.success : colors.textPrimary,
-    },
-    verdict: { ...typography.secondary, color: colors.textSecondary },
     strip: { paddingHorizontal: spacing.lg, paddingTop: spacing.lg },
     spacer: { flex: 1, minHeight: spacing.lg },
-    actions: { paddingHorizontal: spacing.lg, gap: spacing.sm },
-    // The main button and the Study row, without the credits: the second tip's target.
-    actionsButtons: { gap: spacing.sm },
-    cta: {
-      minHeight: sizes.cta.normal,
-      paddingVertical: spacing.xs,
-      paddingHorizontal: spacing.md,
-      borderRadius: sizes.cta.normal / 2,
-      alignItems: 'center',
-      justifyContent: 'center',
-      backgroundColor: colors.ctaBg,
-    },
-    ctaText: { ...typography.ctaLabel, color: colors.ctaText, textAlign: 'center' },
-    row: { flexDirection: 'row', gap: spacing.sm },
-    outline: {
-      flex: 1,
-      minHeight: sizes.cta.compact,
-      paddingVertical: spacing.xs,
-      paddingHorizontal: spacing.md,
-      borderRadius: sizes.cta.compact / 2,
-      borderWidth: borderWidths.thick,
-      borderColor: colors.border,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-    outlineText: { ...typography.ctaLabel, color: colors.textPrimary, textAlign: 'center' },
-    retry: {
-      width: sizes.cta.compact,
-      height: sizes.cta.compact,
-      borderRadius: sizes.cta.compact / 2,
-      borderWidth: borderWidths.thick,
-      borderColor: colors.border,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
   });
 
   if (!squad || round.squadId !== squadId || round.level !== level) return null;
@@ -244,7 +153,6 @@ export default function Results() {
     correct: r.correct === true,
   }));
   const photoCredits = photoCreditRows(round.results, (id) => photoFor(getPlayer(id)));
-  const actionAt = (k: number) => beats.actions + k * resultsTimeline.actionsStagger;
 
   const retry = (atLevel: Level) => {
     if (leaving.current) return;
@@ -263,15 +171,6 @@ export default function Results() {
       pathname: '/play/[squadId]/[level]',
       params: { squadId, level: String(atLevel) },
     });
-  };
-
-  const chooseDifferentTeam = () => {
-    useSession.getState().reset();
-    router.dismissTo('/team-picker');
-  };
-
-  const studySquad = () => {
-    router.push({ pathname: '/team/[squadId]/study', params: { squadId, from: 'results' } });
   };
 
   const primary: Record<PrimaryAction, { label: string; onPress: () => void }> = {
@@ -307,87 +206,26 @@ export default function Results() {
         {/* Re-keyed when the celebration settles, so a skip shows every
             animation's end frame at once (spec 2026-12-07 §4). */}
         <View key={celebration.settled ? 'end' : 'play'} style={styles.frame}>
-          <View style={styles.topBar} {...titleFocus.chrome}>
-            <Pressable
-              testID="results-close"
-              onPress={chooseDifferentTeam}
-              accessibilityRole="button"
-              accessibilityLabel={t.results.close}
-              style={({ pressed }) => [styles.close, pressed && { opacity: opacity.settled }]}
-            >
-              <CloseGlyph color={colors.textSecondary} />
-            </Pressable>
-            <Text
-              style={styles.context}
-              numberOfLines={1}
-              maxFontSizeMultiplier={fontScaleCap.display}
-            >
-              {[teamName, t.common.level(level)].join(' · ')}
-            </Text>
-            <Pressable
-              testID="results-share"
-              onPress={() => setSharing(true)}
-              accessibilityRole="button"
-              accessibilityLabel={t.share.title}
-              style={({ pressed }) => [styles.share, pressed && { opacity: opacity.settled }]}
-            >
-              <ShareGlyph color={colors.textPrimary} />
-            </Pressable>
-          </View>
+          <ResultsTopBar
+            context={[teamName, t.common.level(level)].join(' · ')}
+            close={{ testID: 'results-close', onPress: chooseDifferentTeam }}
+            share={{ testID: 'results-share', onPress: () => setSharing(true) }}
+            chrome={titleFocus.chrome}
+          />
 
-          <View>
-            {tier === 'excellent' && beats.wall !== null ? (
-              <RoundWall
-                numbers={strip.map((s) => s.no)}
-                at={beats.wall}
-                settled={celebration.settled}
-              />
-            ) : null}
-            <View style={styles.scoreBlock}>
-              <ResultScore
-                correct={score.correct}
-                attempted={score.attempted}
-                outcomes={strip.map((s) => s.correct)}
-                tier={tier}
-                strikeAt={beats.strike}
-                settled={celebration.settled}
-              />
-              <Animated.Text
-                ref={titleRef}
-                entering={riseIn(
-                  celebration.settled,
-                  spotlightMotion.numberRise,
-                  resultsTimeline.rise,
-                  beats.title,
-                )}
-                style={styles.title}
-                maxFontSizeMultiplier={fontScaleCap.display}
-                accessibilityRole="header"
-              >
-                {copy.title}
-              </Animated.Text>
-              <Animated.Text
-                entering={riseIn(
-                  celebration.settled,
-                  spotlightMotion.numberRise,
-                  resultsTimeline.rise,
-                  beats.verdict,
-                )}
-                style={styles.verdict}
-                accessibilityLabel={copy.verdictSpoken}
-              >
-                {copy.verdict}
-              </Animated.Text>
-            </View>
-          </View>
-
-          <TimeBox
-            model={timeBox(
+          <ResultsHeader
+            tier={tier}
+            score={score}
+            strip={strip}
+            title={copy.title}
+            titleRef={titleRef}
+            verdict={{ text: copy.verdict, spoken: copy.verdictSpoken }}
+            time={timeBox(
               round.previousBest,
               { score: score.correct, ms: round.activeMs },
               squad.lastUpdated,
             )}
-            at={beats.time}
+            beats={beats}
             settled={celebration.settled}
           />
 
@@ -416,70 +254,20 @@ export default function Results() {
 
           <View style={styles.spacer} />
 
-          <View style={styles.actions}>
-            <View ref={actionsRef} collapsable={false} style={styles.actionsButtons}>
-              <Animated.View
-                entering={riseIn(
-                  celebration.settled,
-                  spotlightMotion.numberRise,
-                  resultsTimeline.rise,
-                  actionAt(0),
-                )}
-              >
-                <Pressable
-                  testID="results-primary"
-                  onPress={main.onPress}
-                  accessibilityRole="button"
-                  style={({ pressed }) => [styles.cta, pressed && { opacity: opacity.settled }]}
-                >
-                  <Text style={styles.ctaText} maxFontSizeMultiplier={fontScaleCap.button}>
-                    {main.label}
-                  </Text>
-                </Pressable>
-              </Animated.View>
-              <Animated.View
-                entering={riseIn(
-                  celebration.settled,
-                  spotlightMotion.numberRise,
-                  resultsTimeline.rise,
-                  actionAt(1),
-                )}
-                style={styles.row}
-              >
-                <Pressable
-                  testID="results-study"
-                  onPress={studySquad}
-                  accessibilityRole="button"
-                  style={({ pressed }) => [styles.outline, pressed && { opacity: opacity.settled }]}
-                >
-                  <Text style={styles.outlineText} maxFontSizeMultiplier={fontScaleCap.button}>
-                    {t.results.studySquad}
-                  </Text>
-                </Pressable>
-                {actions.retryIcon ? (
-                  <Pressable
-                    testID="results-retry"
-                    onPress={() => retry(level)}
-                    accessibilityRole="button"
-                    accessibilityLabel={t.results.retry}
-                    style={({ pressed }) => [styles.retry, pressed && { opacity: opacity.settled }]}
-                  >
-                    <RetryGlyph color={colors.textPrimary} />
-                  </Pressable>
-                ) : null}
-              </Animated.View>
-            </View>
-            <Animated.View
-              entering={riseIn(
-                celebration.settled,
-                spotlightMotion.numberRise,
-                resultsTimeline.rise,
-                actionAt(2),
-              )}
-            >
-              <PhotoCredits rows={photoCredits} onOpenChange={setCrediting} />
-            </Animated.View>
-          </View>
+          <ResultsActions
+            ref={actionsRef}
+            primary={{ testID: 'results-primary', ...main }}
+            study={{ testID: 'results-study', onPress: studySquad }}
+            retry={
+              actions.retryIcon
+                ? { testID: 'results-retry', label: t.results.retry, onPress: () => retry(level) }
+                : null
+            }
+            credits={photoCredits}
+            onCreditsOpenChange={setCrediting}
+            at={beats.actions}
+            settled={celebration.settled}
+          />
         </View>
       </ScrollView>
       <ShareSheet

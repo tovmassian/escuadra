@@ -1,13 +1,13 @@
-import { CloseGlyph, RetryGlyph } from '@/components/ActionGlyphs';
 import { ExamMissCard } from '@/components/ExamMissCard';
 import { ExamRightRow } from '@/components/ExamRightRow';
-import { PhotoCredits } from '@/components/PhotoCredits';
-import { ResultScore } from '@/components/ResultScore';
+import { ResultsActions } from '@/components/ResultsActions';
+import { ResultsHeader } from '@/components/ResultsHeader';
+import { ResultsTopBar } from '@/components/ResultsTopBar';
 import { RosterCircles } from '@/components/RosterCircles';
 import { RoundStrip } from '@/components/RoundStrip';
-import { RoundWall } from '@/components/RoundWall';
-import { TimeBox } from '@/components/TimeBox';
 import { useCelebration } from '@/hooks/useCelebration';
+import { useResultsNavigation } from '@/hooks/useResultsNavigation';
+import { useReviewPrompt } from '@/hooks/useReviewPrompt';
 import { useTitleFocus } from '@/hooks/useTitleFocus';
 import { squadDisplayName } from '@/i18n/displayNames';
 import { A_LA_ESCUADRA_TITLE } from '@/i18n/names';
@@ -17,23 +17,13 @@ import { examGroups } from '@/lib/examResultsView';
 import { photoCreditRows, photoFor } from '@/lib/photos';
 import { isFlawless, timeBox, type ResultTier } from '@/lib/resultsView';
 import { getExamPools, getPlayer, getRoster, getSquad } from '@/lib/squads';
-import { askForReview } from '@/lib/storeReview';
 import { track } from '@/lib/telemetry';
 import { selectScore, useSession } from '@/stores/session';
-import {
-  borderWidths,
-  fontScaleCap,
-  opacity,
-  resultsTimeline,
-  sizes,
-  spacing,
-  spotlightMotion,
-  typography,
-} from '@/theme/tokens';
+import { resultsTimeline, spacing, spotlightMotion, typography } from '@/theme/tokens';
 import { useThemeColors } from '@/theme/useTheme';
-import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { useCallback, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View, type TextInstance } from 'react-native';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useRef, useState } from 'react';
+import { ScrollView, StyleSheet, Text, View, type TextInstance } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -43,7 +33,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 // and the photo credits. A flawless exam is a la escuadra: the levels'
 // celebration, timed for its length, with the wall and the circles in place of
 // the lists. Any other exam takes the fail tier's look: the levels' pass mark
-// does not apply to an exam. No Share in this version.
+// does not apply to an exam. No Share in this version. The top bar, the head
+// and the actions are the level Results' own.
 export default function ExamResults() {
   const insets = useSafeAreaInsets();
   const colors = useThemeColors();
@@ -76,91 +67,25 @@ export default function ExamResults() {
   const leaving = useRef(false);
   const current = !!squad && round.squadId === squadId && round.level === 'exam';
 
-  // The rating prompt, as on a level's Results (#57): after a flawless exam,
-  // once the celebration is over and while nothing covers the screen.
-  const earlierRounds = round.earlierRounds;
-  useFocusEffect(
-    useCallback(() => {
-      if (!flawless || !current || !celebration.celebrated || crediting) return;
-      let shown = true;
-      const timer = setTimeout(
-        () => askForReview({ flawless, earlierRounds }, () => shown),
-        resultsTimeline.reviewPromptAfter,
-      );
-      return () => {
-        shown = false;
-        clearTimeout(timer);
-      };
-    }, [flawless, current, celebration.celebrated, earlierRounds, crediting]),
-  );
+  const { chooseDifferentTeam, studySquad } = useResultsNavigation(squadId);
+  // The rating prompt, as on a level's Results (#57).
+  useReviewPrompt({
+    flawless: flawless && current,
+    earlierRounds: round.earlierRounds,
+    celebrated: celebration.celebrated,
+    covered: crediting,
+  });
 
   const styles = StyleSheet.create({
     root: { flex: 1, backgroundColor: colors.background },
     content: { flexGrow: 1, paddingTop: insets.top, paddingBottom: insets.bottom + spacing.lg },
     frame: { flexGrow: 1 },
-    topBar: {
-      height: sizes.topBar.height,
-      flexDirection: 'row',
-      alignItems: 'center',
-      paddingHorizontal: spacing.xs,
-    },
-    close: {
-      width: sizes.minTapTarget,
-      height: sizes.minTapTarget,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-    context: {
-      ...typography.rowTitle,
-      flex: 1,
-      minWidth: 0,
-      textAlign: 'center',
-      color: colors.textSecondary,
-    },
-    // Balances the close button, so the context line is centred: no Share here.
-    balance: { width: sizes.minTapTarget },
-    scoreBlock: { paddingHorizontal: spacing.lg, paddingTop: spacing.xs, gap: spacing.xs },
-    title: { ...typography.titleDisplay, color: flawless ? colors.success : colors.textPrimary },
-    verdict: { ...typography.secondary, color: colors.textSecondary },
     strip: { paddingHorizontal: spacing.lg, paddingTop: spacing.lg },
     group: { paddingTop: spacing.xl, paddingHorizontal: spacing.lg, gap: spacing.sm },
     missedLabel: { ...typography.captionEyebrow, color: colors.error },
     rightLabel: { ...typography.captionEyebrow, color: colors.successText },
     cards: { gap: spacing.xs + spacing.nudge },
     spacer: { flex: 1, minHeight: spacing.lg },
-    actions: { paddingHorizontal: spacing.lg, gap: spacing.sm },
-    cta: {
-      minHeight: sizes.cta.normal,
-      paddingVertical: spacing.xs,
-      paddingHorizontal: spacing.md,
-      borderRadius: sizes.cta.normal / 2,
-      alignItems: 'center',
-      justifyContent: 'center',
-      backgroundColor: colors.ctaBg,
-    },
-    ctaText: { ...typography.ctaLabel, color: colors.ctaText, textAlign: 'center' },
-    row: { flexDirection: 'row', gap: spacing.sm },
-    outline: {
-      flex: 1,
-      minHeight: sizes.cta.compact,
-      paddingVertical: spacing.xs,
-      paddingHorizontal: spacing.md,
-      borderRadius: sizes.cta.compact / 2,
-      borderWidth: borderWidths.thick,
-      borderColor: colors.border,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-    outlineText: { ...typography.ctaLabel, color: colors.textPrimary, textAlign: 'center' },
-    retry: {
-      width: sizes.cta.compact,
-      height: sizes.cta.compact,
-      borderRadius: sizes.cta.compact / 2,
-      borderWidth: borderWidths.thick,
-      borderColor: colors.border,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
   });
 
   if (!squad || !current) return null;
@@ -176,7 +101,6 @@ export default function ExamResults() {
   const photoCredits = photoCreditRows(flawless ? round.results : missed, (id) =>
     photoFor(getPlayer(id)),
   );
-  const actionAt = (k: number) => beats.actions + k * resultsTimeline.actionsStagger;
   const rise = (at: number) =>
     riseIn(celebration.settled, spotlightMotion.numberRise, resultsTimeline.rise, at);
 
@@ -188,13 +112,6 @@ export default function ExamResults() {
     // sends nothing for it: the start is counted here, as Retry's is (#221).
     track('round.started', { squad: squad.id, kind: squad.kind, level: 'exam', source: 'retry' });
     router.replace({ pathname: '/play/[squadId]/exam', params: { squadId } });
-  };
-  const chooseDifferentTeam = () => {
-    useSession.getState().reset();
-    router.dismissTo('/team-picker');
-  };
-  const studySquad = () => {
-    router.push({ pathname: '/team/[squadId]/study', params: { squadId, from: 'results' } });
   };
   // A flawless exam leads with another squad, as a level's last 10/10 does
   // (canvas proposal 11), and Retake becomes the icon beside Study; any other
@@ -214,67 +131,29 @@ export default function ExamResults() {
       {/* Re-keyed when the celebration settles, so a skip shows every
           animation's end frame at once (spec 2026-12-07 §4). */}
       <View key={celebration.settled ? 'end' : 'play'} style={styles.frame}>
-        <View style={styles.topBar} {...titleFocus.chrome}>
-          <Pressable
-            testID="exam-results-close"
-            onPress={chooseDifferentTeam}
-            accessibilityRole="button"
-            accessibilityLabel={t.results.close}
-            style={({ pressed }) => [styles.close, pressed && { opacity: opacity.settled }]}
-          >
-            <CloseGlyph color={colors.textSecondary} />
-          </Pressable>
-          <Text
-            style={styles.context}
-            numberOfLines={1}
-            maxFontSizeMultiplier={fontScaleCap.display}
-          >
-            {[teamName, t.examMode.title].join(' · ')}
-          </Text>
-          <View style={styles.balance} />
-        </View>
+        <ResultsTopBar
+          context={[teamName, t.examMode.title].join(' · ')}
+          close={{ testID: 'exam-results-close', onPress: chooseDifferentTeam }}
+          chrome={titleFocus.chrome}
+        />
 
-        <View>
-          {flawless && beats.wall !== null ? (
-            <RoundWall
-              numbers={strip.map((s) => s.no)}
-              at={beats.wall}
-              settled={celebration.settled}
-            />
-          ) : null}
-          <View style={styles.scoreBlock}>
-            <ResultScore
-              correct={score.correct}
-              attempted={score.attempted}
-              outcomes={strip.map((s) => s.correct)}
-              tier={tier}
-              strikeAt={beats.strike}
-              settled={celebration.settled}
-            />
-            <Animated.Text
-              ref={titleRef}
-              entering={rise(beats.title)}
-              style={styles.title}
-              maxFontSizeMultiplier={fontScaleCap.display}
-              accessibilityRole="header"
-            >
-              {flawless ? A_LA_ESCUADRA_TITLE : t.results.failTitle}
-            </Animated.Text>
-            {flawless ? (
-              <Animated.Text entering={rise(beats.verdict)} style={styles.verdict}>
-                {t.exam.flawlessVerdict(teamName, squad.season, score.attempted)}
-              </Animated.Text>
-            ) : null}
-          </View>
-        </View>
-
-        <TimeBox
-          model={timeBox(
+        <ResultsHeader
+          tier={tier}
+          score={score}
+          strip={strip}
+          title={flawless ? A_LA_ESCUADRA_TITLE : t.results.failTitle}
+          titleRef={titleRef}
+          verdict={
+            flawless
+              ? { text: t.exam.flawlessVerdict(teamName, squad.season, score.attempted) }
+              : null
+          }
+          time={timeBox(
             round.previousBest,
             { score: score.correct, ms: round.activeMs, total: score.attempted },
             squad.lastUpdated,
           )}
-          at={beats.time}
+          beats={beats}
           settled={celebration.settled}
         />
 
@@ -333,46 +212,19 @@ export default function ExamResults() {
 
         <View style={styles.spacer} />
 
-        <View style={styles.actions}>
-          <Animated.View entering={rise(actionAt(0))}>
-            <Pressable
-              testID="exam-results-primary"
-              onPress={main.onPress}
-              accessibilityRole="button"
-              style={({ pressed }) => [styles.cta, pressed && { opacity: opacity.settled }]}
-            >
-              <Text style={styles.ctaText} maxFontSizeMultiplier={fontScaleCap.button}>
-                {main.label}
-              </Text>
-            </Pressable>
-          </Animated.View>
-          <Animated.View entering={rise(actionAt(1))} style={styles.row}>
-            <Pressable
-              testID="exam-results-study"
-              onPress={studySquad}
-              accessibilityRole="button"
-              style={({ pressed }) => [styles.outline, pressed && { opacity: opacity.settled }]}
-            >
-              <Text style={styles.outlineText} maxFontSizeMultiplier={fontScaleCap.button}>
-                {t.results.studySquad}
-              </Text>
-            </Pressable>
-            {flawless ? (
-              <Pressable
-                testID="exam-results-retake"
-                onPress={retake}
-                accessibilityRole="button"
-                accessibilityLabel={t.exam.retake}
-                style={({ pressed }) => [styles.retry, pressed && { opacity: opacity.settled }]}
-              >
-                <RetryGlyph color={colors.textPrimary} />
-              </Pressable>
-            ) : null}
-          </Animated.View>
-          <Animated.View entering={rise(actionAt(2))}>
-            <PhotoCredits rows={photoCredits} onOpenChange={setCrediting} />
-          </Animated.View>
-        </View>
+        <ResultsActions
+          primary={{ testID: 'exam-results-primary', ...main }}
+          study={{ testID: 'exam-results-study', onPress: studySquad }}
+          retry={
+            flawless
+              ? { testID: 'exam-results-retake', label: t.exam.retake, onPress: retake }
+              : null
+          }
+          credits={photoCredits}
+          onCreditsOpenChange={setCrediting}
+          at={beats.actions}
+          settled={celebration.settled}
+        />
       </View>
     </ScrollView>
   );
