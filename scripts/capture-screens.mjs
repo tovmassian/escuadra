@@ -1028,11 +1028,21 @@ async function captureTheme(browser, colorScheme, suffix) {
     await capture.open('/team/arm/difficulty');
     await capture.tapId('difficulty-star', { wait: SWAP_MS });
     await capture.shoot('04d-difficulty-starred');
+    // Real Madrid played only in Exam mode (2.1.0): its row shows the exam's best, the
+    // step above level 3, where it read as never played. Put back once shot, so no
+    // later shot counts it.
+    const beforeExam = await readProgress(capture);
+    await seedBestScores(
+      capture,
+      { 'rma:exam': { score: 19, ms: 344_000, total: await squadSize('rma') } },
+      await squadLastUpdated('rma'),
+    );
     await capture.open('/team-picker');
     await capture.tapId('confederation-UEFA', { wait: SWAP_MS });
     await capture.shoot('03d-team-picker-nations-starred');
     await capture.tapId('kind-club', { wait: SWAP_MS });
     await capture.shoot('02b-team-picker-clubs-starred');
+    await writeProgress(capture, beforeExam);
 
     // Home (#181), returning: Argentina to continue, every level cleared, so
     // Continue offers level 3 again (8/10, current), with England, Brazil and

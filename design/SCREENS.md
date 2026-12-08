@@ -201,7 +201,9 @@ Real Madrid, Barcelona, Spain and Armenia are starred, Armenia last by a tap on 
 starred `YOUR SQUADS` caption, in a card, newest first; on Nations UEFA is picked and
 Spain and Armenia still show, as the group ignores the pills. Armenia carries its
 seeded level 3 score in the card as in the list, grey under a clock and `OUTDATED`: its
-scores are seeded with a date before its squad's last update (#180).
+scores are seeded with a date before its squad's last update (#180). Real Madrid
+carries an exam best alone, `EXAM MODE` over `19/` its squad's size: a team played only
+in Exam mode shows that best, the step above level 3.
 `04b-difficulty-nation.png` shows the same on Difficulty: levels 1 and 2 compact and
 grey with `OUTDATED`, level 3's card reading `BEST 6/10 · OUTDATED`, and the
 `Squad updated …` line under `THE LADDER`. `04c-difficulty-cleared.png` is Liverpool's
