@@ -185,7 +185,9 @@ function ShareBody({ visible, card, text, onShared }: Omit<ShareSheetProps, 'onC
       columnGap: spacing.xs,
       rowGap: spacing.xxs,
     },
-    squares: { flexDirection: 'row', gap: sheet.squareGap },
+    // An exam's squad is more than a row of squares: they wrap inside the bubble,
+    // as a chat app wraps the shared line of emoji.
+    squares: { flexDirection: 'row', flexWrap: 'wrap', maxWidth: '100%', gap: sheet.squareGap },
     square: { width: sheet.square, height: sheet.square, borderRadius: radii.xs },
     bubbleLink: { ...typography.bubbleLink, color: colors.link },
     bubbleMeta: { ...typography.bubbleMeta, alignSelf: 'flex-end', color: colors.textSecondary },

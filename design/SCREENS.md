@@ -337,8 +337,7 @@ five red and `MISSED · 5 PLAYERS` over five cards, three in frame.
 `10-exam-results-share.png` is its share sheet on Image: the picture under Spain's bands
 with `SPAIN · 2026 · EXAM MODE`, `18/23` with the red corner, `STILL LEARNING` and 23
 squares, 7 to a row. `10-exam-results-share-text.png` is the Text tab: `Escuadra · Spain ·
-Exam mode` over `18/23` and the squares in one row, which runs past the bubble's edge, so
-the sheet cuts off the last two.
+Exam mode` over `18/23` and its 23 squares, which wrap inside the bubble.
 `10-exam-results-flawless.png` is the same exam retaken without a miss, at its end frame
 (the capture touches the screen to skip the celebration's 3 s): `23/23` in green with the shirt numbers
 behind it, `A LA ESCUADRA`, the time box with `NEW BEST` over `BEFORE 20/23`, an all-green
