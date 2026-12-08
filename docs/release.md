@@ -88,7 +88,7 @@ What the fingerprint can't see:
   ([Change the store listing](#change-the-store-listing)),
   and the web privacy pages (`scripts/privacy-pages.ts`), published on `gh-pages`.
   The pages are versioned: `privacy.html` is the 1.x policy, 2.0's are in `privacy/2/`
-  and 2.1's in `privacy/3/`. A store's privacy URLs (Apple's, one per locale) move to a
+  and 2.1's in `privacy/2.1/`. A store's privacy URLs (Apple's, one per locale) move to a
   version's pages when that store's App Privacy or Data safety answers are updated for
   it (before review on Apple, when the build is uploaded on Play), because the
   answers and the URLs both belong to the app, not to a version. The pages must

@@ -4,7 +4,7 @@
 // out of that folder climbs back to the site root. privacy.html stays the 1.x
 // policy, and a published folder is never edited once its version ships, bar
 // the one edit described at POLICY_DIR: `boundPreviousPages`.
-// Written into <dir>/privacy/3/ by `PRIVACY_PAGES=<dir>
+// Written into <dir>/privacy/2.1/ by `PRIVACY_PAGES=<dir>
 // PRIVACY_UPDATED=YYYY-MM-DD npx vitest run scripts/__tests__/privacy-pages.test.ts` —
 // a Vitest run, because Node alone cannot load the catalogs' extensionless
 // imports.
@@ -28,7 +28,7 @@ export const SITE_URL = SHARE_URL;
 // is the only edit a published folder ever gets. The first folder's own link
 // stays at privacy.html, the 1.x policy.
 export const POLICY_VERSION = '2.1';
-export const POLICY_DIR = 'privacy/3/';
+export const POLICY_DIR = 'privacy/2.1/';
 /** The policy this one supersedes: the earlier-versions link goes to its page
  *  in the same language, and `boundPreviousPages` gives it its upper bound. */
 export const PREVIOUS_POLICY = { version: '2.0', dir: 'privacy/2/' } as const;

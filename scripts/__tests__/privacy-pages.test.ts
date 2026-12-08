@@ -23,9 +23,9 @@ import {
 const updated = { day: 21, month: 10, year: 2026 };
 
 describe('the policy folder', () => {
-  it('holds 2.1 in privacy/3/, English as the folder itself', () => {
+  it('holds 2.1 in privacy/2.1/, English as the folder itself', () => {
     expect(POLICY_VERSION).toBe('2.1');
-    expect(POLICY_DIR).toBe('privacy/3/');
+    expect(POLICY_DIR).toBe('privacy/2.1/');
     expect(PAGE_FILES).toEqual({
       en: 'index.html',
       es: 'es.html',
@@ -33,8 +33,8 @@ describe('the policy folder', () => {
       it: 'it.html',
       de: 'de.html',
     });
-    expect(pageUrl('en')).toBe(`${SITE_URL}privacy/3/`);
-    expect(pageUrl('fr')).toBe(`${SITE_URL}privacy/3/fr.html`);
+    expect(pageUrl('en')).toBe(`${SITE_URL}privacy/2.1/`);
+    expect(pageUrl('fr')).toBe(`${SITE_URL}privacy/2.1/fr.html`);
   });
 });
 
@@ -158,7 +158,7 @@ describe('parseUpdated', () => {
 });
 
 describe('writePrivacyPages', () => {
-  it('writes every page into privacy/3/, creating it, and leaves the 1.x policy alone', () => {
+  it('writes every page into privacy/2.1/, creating it, and leaves the 1.x policy alone', () => {
     const dir = mkdtempSync(path.join(os.tmpdir(), 'escuadra-privacy-'));
     try {
       writeFileSync(path.join(dir, 'privacy.html'), 'the 1.x policy');
@@ -251,7 +251,7 @@ describe('boundPreviousPages', () => {
 });
 
 // `PRIVACY_PAGES=<dir> PRIVACY_UPDATED=2026-10-21 npx vitest run
-// scripts/__tests__/privacy-pages.test.ts` writes the five pages into <dir>/privacy/3/
+// scripts/__tests__/privacy-pages.test.ts` writes the five pages into <dir>/privacy/2.1/
 // (<dir> is a gh-pages worktree). Skipped in a normal run.
 const out = process.env.PRIVACY_PAGES;
 it.runIf(out !== undefined)('writes the five privacy pages', () => {

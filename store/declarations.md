@@ -32,11 +32,11 @@ PR. The paste sheet marks it _paste_ when it changed since the last version.
   common task works with the feature on. Larger Text does not meet it, because the text
   on the answer tiles stops scaling at 120%.
 - Privacy policy URL, each locale its own language's page:
-  - en: https://tovmassian.github.io/escuadra/privacy/3/
-  - es: https://tovmassian.github.io/escuadra/privacy/3/es.html
-  - fr: https://tovmassian.github.io/escuadra/privacy/3/fr.html
-  - it: https://tovmassian.github.io/escuadra/privacy/3/it.html
-  - de: https://tovmassian.github.io/escuadra/privacy/3/de.html
+  - en: https://tovmassian.github.io/escuadra/privacy/2.1/
+  - es: https://tovmassian.github.io/escuadra/privacy/2.1/es.html
+  - fr: https://tovmassian.github.io/escuadra/privacy/2.1/fr.html
+  - it: https://tovmassian.github.io/escuadra/privacy/2.1/it.html
+  - de: https://tovmassian.github.io/escuadra/privacy/2.1/de.html
 
 ### App Privacy
 
@@ -70,7 +70,7 @@ contrast, take effect only with the submitted version.
   2026-10-31). The screenshots are captures of the app, some showing Wikimedia Commons
   photographs; the feature graphic and the icon are vector art rendered from code,
   designed with Claude's help but not AI-generated images.
-- Privacy policy URL, one for the app: https://tovmassian.github.io/escuadra/privacy/3/
+- Privacy policy URL, one for the app: https://tovmassian.github.io/escuadra/privacy/2.1/
 
 ### Data safety
 
