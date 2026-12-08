@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type Ref } from 'react';
 import {
   AccessibilityInfo,
-  Keyboard,
   Platform,
   Pressable,
   StyleSheet,
@@ -31,15 +30,6 @@ import {
 import { useThemeColors } from '@/theme/useTheme';
 import type { Position } from '@/types/squad';
 
-/**
- * The keyboard during the position part (spec 2026-12-07 §10, proposal 3): the
- * one decision left open. `'up'`: it stays up, the field reads "Pick a position
- * below" and ignores typing (as drawn). `'down'`: it drops for the chips and
- * comes back for the club or nationality. The owner tries both on a local build
- * (Task 20), then the losing branch is deleted, with this switch.
- */
-export const POSITION_KEYBOARD: 'up' | 'down' = 'up';
-
 const POSITIONS: readonly Position[] = ['GK', 'DF', 'MF', 'FW'];
 
 // Exam mode's input (spec 2026-12-07 §1, Answering): the field with Don't know
@@ -47,7 +37,9 @@ const POSITIONS: readonly Position[] = ['GK', 'DF', 'MF', 'FW'];
 // chips, all above the keyboard. A tap on a suggestion answers; Return answers
 // only when exactly one is shown. Every answer gives the same neutral tap,
 // right or wrong. The field stays mounted from part to part and player to
-// player, so the keyboard stays up. Drawn as the Exam boards draw it: one card
+// player, so the keyboard stays up, through the position part too, where the
+// field reads "Pick a position below" and ignores typing (spec §10, proposal 3,
+// chosen on phones 2026-12-08). Drawn as the Exam boards draw it: one card
 // of rows with the typed letters in bold, a dashed note where the list goes.
 export function ExamInput({
   ref,
@@ -85,10 +77,8 @@ export function ExamInput({
   const typing = !position;
 
   useEffect(() => {
-    if (!active) return;
-    if (position && POSITION_KEYBOARD === 'down') Keyboard.dismiss();
-    else field.current?.focus();
-  }, [partKey, position, active]);
+    if (active) field.current?.focus();
+  }, [partKey, active]);
 
   // When this part appeared: a press just after is a double tap on the answer
   // before it, whose row sits over this part's chips (`pressIgnored`).
@@ -216,15 +206,14 @@ export function ExamInput({
           testID="exam-field"
           value={typing ? text : ''}
           onChangeText={typing ? setText : undefined}
-          editable={typing || POSITION_KEYBOARD === 'up'}
           placeholder={placeholder}
           placeholderTextColor={colors.textMuted}
           accessibilityLabel={heading}
           // While the chips are the answer the field only holds the keyboard up, so a
           // screen reader must not offer it for typing. iOS marks it disabled. Android
           // hides it instead: there `accessibilityState.disabled` calls `setEnabled(false)`,
-          // as `editable={false}` does, and the keyboard drops, which spoils
-          // `POSITION_KEYBOARD = 'up'`. Never put `disabled` back for Android.
+          // as `editable={false}` does, and the keyboard drops, which the position part
+          // must not do. Never put `disabled` back for Android.
           accessibilityState={Platform.OS === 'ios' ? { disabled: !typing } : undefined}
           importantForAccessibility={typing ? 'auto' : 'no-hide-descendants'}
           autoFocus={active}

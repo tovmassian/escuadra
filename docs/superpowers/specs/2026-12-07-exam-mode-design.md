@@ -64,8 +64,7 @@ reaches level 3, and Study is used more than rounds are finished.
   Ødegaard, "vinicius j" Vinícius Júnior. Matches from the name's first word rank first,
   then the rest, each group alphabetical in the app's language.
 - **Position:** the four position chips (`positionCode`, as the levels show them) take the
-  strip's place. **Open:** whether the keyboard stays up during this part or drops for the
-  chips (§10, proposal 3).
+  strip's place. The keyboard stays up through this part (§10, proposal 3).
 - **Club or nationality:** the same field and strip. Clubs come from **every club named in
   the bundled data** (about 1,500). Nationalities come from **every nationality in the
   bundled data** (177), shown and matched in the app's language (`nationalityName`).
@@ -317,9 +316,9 @@ artboard takes the app's sizes and colours from `theme/tokens.ts` and those scre
 - **Study's position pills:** the board's pill row had collapsed to nothing, so the board
   showed only the cards. It now shows the pills (proposal 10).
 
-**Sealed on 2026-12-07,** except proposal 3. The owner approved every other proposal below
-as drawn, and widened proposal 11's celebration to the levels' flawless rounds (§4). The
-canvas draws that too, on a level 1 round.
+**Sealed on 2026-12-07,** except proposal 3, which the owner sealed on 2026-12-08. The owner
+approved every other proposal below as drawn, and widened proposal 11's celebration to the
+levels' flawless rounds (§4). The canvas draws that too, on a level 1 round.
 
 Sealed on the canvas:
 
@@ -329,12 +328,11 @@ Sealed on the canvas:
    continuous bar, since 23 segments would be too thin to read.
 2. **The chips stay neutral:** a given answer shows as plain text, never green or red,
    until Results.
-3. **Open: the keyboard during the position part.** Drawn: it stays up, the field reads
-   "Pick a position below" and ignores typing, and the four positions appear as a 2×2 grid.
-   The alternative is to let the keyboard drop for the chips and come back for the club,
-   once per player. **The owner decides on a local build** before the PR is ready, having
-   used both. So the plan builds the position part so that both behaviours exist behind one
-   switch, then removes the one not chosen.
+3. **The keyboard during the position part stays up,** as drawn: the field reads "Pick a
+   position below" and ignores typing, and the four positions appear as a 2×2 grid. The
+   alternative let the keyboard drop for the chips and come back for the club, once per
+   player. The owner used both on an iPhone and an Android phone (2026-12-08) and kept the
+   keyboard up. The switch that held both is gone.
 4. **Club ranking:** clubs that match rank by how many players in the bundled data play
    there, then A–Z, so "re" gives Real Madrid, Rennes, Real Betis, Real Sociedad, Red Star
    Belgrade. Names and nationalities rank A–Z. This refines §1's ranking for clubs.
