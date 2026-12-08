@@ -176,6 +176,18 @@ describe('buildPayload', () => {
     });
   });
 
+  it("sends an exam's share with the level as 'exam'", () => {
+    expect(
+      buildPayload('result.shared', {
+        squad: 'esp',
+        kind: 'nation',
+        level: 'exam',
+        score: 20,
+        format: 'image',
+      }),
+    ).toEqual({ squad: 'esp', kind: 'nation', level: 'exam', score: '20', format: 'image' });
+  });
+
   it('drops keys outside the allowlist even if a caller smuggles them in', () => {
     const props = { squad: 'esp', kind: 'nation', squadName: 'Spain' } as unknown as {
       squad: string;

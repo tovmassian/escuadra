@@ -113,9 +113,9 @@ How to read them:
 - **`team.opened` from `picker`** includes the picker's starred rows. `search` is whether
   the field held text when the team was tapped.
 
-2.1.0 (spec 2026-12-07-exam-mode-design.md §6) added these: `level: 'exam'`, `total`,
-`dontKnow` and `tips.closed`'s `exam` screen, and an exam's `seconds` reaches 3600. Nothing
-was renamed.
+2.1.0 (spec 2026-12-07-exam-mode-design.md §6) added these: `level: 'exam'`, on the rounds'
+events and on `result.shared`, `total`, `dontKnow` and `tips.closed`'s `exam` screen, and an
+exam's `seconds` reaches 3600. Nothing was renamed.
 
 ## Sessions
 

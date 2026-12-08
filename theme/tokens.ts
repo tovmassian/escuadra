@@ -1378,6 +1378,7 @@ export const sizes = {
     cornerArm: 56,
     cornerBar: 14,
     columns: 5,
+    columnsLong: 7, // an exam's squares, past a level's 10
     squareRadius: 10,
     titleGap: 14, // score to title
     gridGap: 26, // title to the squares

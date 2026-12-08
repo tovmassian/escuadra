@@ -5,7 +5,16 @@
 
 import type { Messages } from '@/i18n/en';
 import { A_LA_ESCUADRA, A_LA_ESCUADRA_TITLE, ESCUADRA } from '@/i18n/names';
-import { isFlawless, resultTier, type ResultTier } from '@/lib/resultsView';
+import type { RoundLevel } from '@/lib/questionEngine';
+import {
+  failCornerTone,
+  isFlawless,
+  resultTier,
+  type CornerTone,
+  type ResultTier,
+} from '@/lib/resultsView';
+import { ROUND_LENGTH } from '@/lib/scoring';
+import { sizes } from '@/theme/tokens';
 
 /** The marketing site links both stores; a store URL is wrong on the other platform. */
 export const SHARE_URL = 'https://tovmassian.github.io/escuadra/';
@@ -18,9 +27,14 @@ export type ShareFormat = 'image' | 'text';
 
 export interface ShareInput {
   teamName: string;
-  level: number;
+  level: RoundLevel;
   /** One entry per question, in order. `null` (unanswered) is left out. */
   outcomes: (boolean | null)[];
+}
+
+// A level's label, or the exam's name, as Results' top bar says it.
+function levelLabel(level: RoundLevel, messages: Messages): string {
+  return level === 'exam' ? messages.examMode.title : messages.common.level(level);
 }
 
 /** The message's pieces, which the share sheet's preview draws as a chat bubble. */
@@ -41,7 +55,7 @@ export function shareTextParts(
   const squares = outcomes.filter((o): o is boolean => o !== null);
   const correct = squares.filter(Boolean).length;
   return {
-    header: [ESCUADRA, teamName, messages.common.level(level)].join(' · '),
+    header: [ESCUADRA, teamName, levelLabel(level, messages)].join(' · '),
     score: `${correct}/${squares.length}`,
     verdict: isFlawless(correct, squares.length) ? A_LA_ESCUADRA : null,
     squares,
@@ -72,17 +86,19 @@ export interface ShareItem {
 export interface ShareCardInput {
   teamName: string;
   season: string;
-  level: number;
+  level: RoundLevel;
   /** The round strip's items, in order. */
   items: readonly ShareItem[];
 }
 
 export interface ShareCardView {
-  /** "Spain · 2026 · Level 2"; the card sets it in capitals. */
+  /** "Spain · 2026 · Level 2" or "Spain · 2026 · Exam mode"; the card sets it in capitals. */
   eyebrow: string;
   correct: number;
   total: number;
   tier: ResultTier;
+  /** How the corner is drawn on a fail: a miss, red, on the exam (spec 2026-12-07 §1). */
+  failTone: CornerTone;
   title: string;
   question: string;
   link: string;
@@ -90,9 +106,11 @@ export interface ShareCardView {
 
 // Results' fail title ("These are the ones to learn") speaks to the player;
 // the picture speaks to whoever receives it, so a fail reads "Still learning".
-function cardTitle(tier: ResultTier, level: number, messages: Messages): string {
+function cardTitle(tier: ResultTier, level: RoundLevel, messages: Messages): string {
   if (tier === 'excellent') return A_LA_ESCUADRA_TITLE;
-  if (tier === 'passed') return messages.results.clearedTitle(level);
+  if (tier === 'passed') {
+    return level === 'exam' ? messages.exam.passedTitle : messages.results.clearedTitle(level);
+  }
   return messages.share.stillLearning;
 }
 
@@ -103,12 +121,19 @@ export function shareCardView(
   const correct = items.filter((i) => i.correct).length;
   const tier = resultTier(correct, items.length);
   return {
-    eyebrow: [teamName, season, messages.common.level(level)].join(' · '),
+    eyebrow: [teamName, season, levelLabel(level, messages)].join(' · '),
     correct,
     total: items.length,
     tier,
+    failTone: failCornerTone(level),
     title: cardTitle(tier, level, messages),
     question: messages.share.question(teamName),
     link: SHARE_URL_DISPLAY,
   };
+}
+
+/** Squares to a row on the share picture: a level's 10 in two rows of 5, an exam's,
+ *  up to 28, in rows of 7 (spec 2026-12-07 §1, Sharing an exam). */
+export function shareColumns(count: number): number {
+  return count > ROUND_LENGTH ? sizes.shareCard.columnsLong : sizes.shareCard.columns;
 }

@@ -8,7 +8,7 @@
 // contract: add, never rename (docs/superpowers/specs/2026-10-26-telemetry-2-0-design.md).
 
 import type { Language, LanguageSource } from '@/i18n/resolveLanguage';
-import type { Level, RoundLevel } from '@/lib/questionEngine';
+import type { RoundLevel } from '@/lib/questionEngine';
 import type { ShareFormat } from '@/lib/shareResult';
 import type { StudyView } from '@/lib/studyView';
 import type { TipScreen } from '@/lib/tips';
@@ -123,7 +123,7 @@ export interface TelemetryProps {
   'study.namesHidden': TeamProps;
   'tips.closed': { screen: TipScreen; skipped: boolean };
   'intro.skipped': None;
-  'result.shared': TeamProps & { level: Level; score: number; format: ShareFormat };
+  'result.shared': TeamProps & { level: RoundLevel; score: number; format: ShareFormat };
   'picker.noResults': { kind: SquadKind };
   'progress.reset': { scope: ResetScope; squad?: string };
 }

@@ -5,6 +5,7 @@ import {
   SHARE_URL_DISPLAY,
   formatShareText,
   shareCardView,
+  shareColumns,
   shareTextParts,
   shareTextSpoken,
 } from '../shareResult';
@@ -185,5 +186,80 @@ describe('shareCardView', () => {
       en,
     );
     expect(view.question).toBe("Can you name Netherlands' squad?");
+  });
+});
+
+describe('an exam', () => {
+  const outcomes = (right: number, total: number) =>
+    Array.from({ length: total }, (_, i) => i < right);
+  const examItems = (right: number, total: number) =>
+    Array.from({ length: total }, (_, i) => ({ no: i + 1, correct: i < right }));
+  const card = (right: number, total: number) =>
+    shareCardView(
+      { teamName: 'Spain', season: '2026', level: 'exam', items: examItems(right, total) },
+      en,
+    );
+
+  it('heads the text with Exam mode and gives every player a square', () => {
+    expect(
+      formatShareText({ teamName: 'Spain', level: 'exam', outcomes: outcomes(20, 23) }, en),
+    ).toBe(
+      ['Escuadra · Spain · Exam mode', `20/23  ${G.repeat(20)}${R.repeat(3)}`, '', SHARE_URL].join(
+        '\n',
+      ),
+    );
+  });
+
+  it('says a la escuadra on a flawless exam', () => {
+    expect(
+      formatShareText({ teamName: 'Spain', level: 'exam', outcomes: outcomes(23, 23) }, en),
+    ).toContain('23/23  a la escuadra');
+  });
+
+  it("names Exam mode in the picture's eyebrow", () => {
+    expect(card(20, 23).eyebrow).toBe('Spain · 2026 · Exam mode');
+  });
+
+  it('titles a failed exam "Still learning", with its corner a miss', () => {
+    expect(card(18, 23)).toMatchObject({
+      correct: 18,
+      total: 23,
+      tier: 'fail',
+      title: 'Still learning',
+      failTone: 'miss',
+    });
+  });
+
+  it('titles a passed exam "Exam passed"', () => {
+    expect(card(19, 23)).toMatchObject({ tier: 'passed', title: 'Exam passed' });
+  });
+
+  it('titles a flawless exam a la escuadra', () => {
+    expect(card(23, 23)).toMatchObject({ tier: 'excellent', title: 'A la escuadra' });
+  });
+
+  it("keeps a failed level's corner muted", () => {
+    const view = shareCardView(
+      {
+        teamName: 'Spain',
+        season: '2026',
+        level: 1,
+        items: [...'0000111010'].map((c, i) => ({ no: i + 1, correct: c === '1' })),
+      },
+      en,
+    );
+    expect(view.failTone).toBe('muted');
+  });
+});
+
+describe('shareColumns', () => {
+  it("puts a level's 10 squares five to a row", () => {
+    expect(shareColumns(10)).toBe(5);
+  });
+
+  it("puts an exam's squares seven to a row, so the largest squad's 28 take four rows", () => {
+    expect(shareColumns(11)).toBe(7);
+    expect(shareColumns(23)).toBe(7);
+    expect(Math.ceil(28 / shareColumns(28))).toBe(4);
   });
 });
