@@ -170,10 +170,14 @@ export const useSession = create<SessionState>()((set, get) => ({
 
     if (exam && over) {
       const last = currentIndex >= questions.length - 1;
+      // The last player leaves the part where it is, as a level does: the screen
+      // keeps drawing the part just answered, so nothing redraws, and TalkBack's
+      // live region reads no stale prompt, as Results opens.
       set({
         results: nextResults,
-        currentPartIndex: 0,
-        ...(last ? { phase: 'complete' as SessionPhase } : { currentIndex: currentIndex + 1 }),
+        ...(last
+          ? { phase: 'complete' as SessionPhase }
+          : { currentIndex: currentIndex + 1, currentPartIndex: 0 }),
       });
       return;
     }

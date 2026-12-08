@@ -152,11 +152,8 @@ export default function Exam() {
   // suggestion or chip goes with the answer, so VoiceOver waits on the progress
   // bar, which stays, and moves to the heading once the next part is up.
   const progressRef = useRef<ViewInstance>(null);
-  const handOff = useFocusHandOff(
-    headingRef,
-    progressRef,
-    `${session.currentIndex}:${session.currentPartIndex}`,
-  );
+  const partKey = `${session.currentIndex}:${session.currentPartIndex}`;
+  const handOff = useFocusHandOff(headingRef, progressRef, partKey);
   const keyboardUp = useKeyboardUp();
   // The keyboard takes the lower half, so the screen scrolls under it; the
   // layer scrolls a tip's target into view.
@@ -276,12 +273,10 @@ export default function Exam() {
     router.back();
   };
 
-  // `padding` on both platforms: SDK 58 draws edge to edge, so Android no longer
-  // resizes the window for the keyboard.
-  const keyboardBehavior = 'padding';
-
   return (
-    <KeyboardAvoidingView style={styles.root} behavior={keyboardBehavior}>
+    // `padding` on both platforms: SDK 58 draws edge to edge, so Android no longer
+    // resizes the window for the keyboard.
+    <KeyboardAvoidingView style={styles.root} behavior="padding">
       <View style={styles.column} {...tips.contentA11y}>
         <View style={styles.topBar} {...titleFocus.chrome}>
           <RoundButton
@@ -409,7 +404,7 @@ export default function Exam() {
               part={part}
               choices={choices}
               heading={heading}
-              partKey={`${session.currentIndex}:${session.currentPartIndex}`}
+              partKey={partKey}
               active={!tips.open}
               onAnswer={(index) => handOff(() => session.answerPart(index))}
             />

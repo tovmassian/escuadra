@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type Ref } from 'react';
 import {
   AccessibilityInfo,
   Keyboard,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -219,8 +220,13 @@ export function ExamInput({
           placeholder={placeholder}
           placeholderTextColor={colors.textMuted}
           accessibilityLabel={heading}
-          // While the chips are the answer the field only holds the keyboard up.
-          accessibilityState={{ disabled: !typing }}
+          // While the chips are the answer the field only holds the keyboard up, so a
+          // screen reader must not offer it for typing. iOS marks it disabled. Android
+          // hides it instead: there `accessibilityState.disabled` calls `setEnabled(false)`,
+          // as `editable={false}` does, and the keyboard drops, which spoils
+          // `POSITION_KEYBOARD = 'up'`. Never put `disabled` back for Android.
+          accessibilityState={Platform.OS === 'ios' ? { disabled: !typing } : undefined}
+          importantForAccessibility={typing ? 'auto' : 'no-hide-descendants'}
           autoFocus={active}
           autoCorrect={false}
           autoCapitalize="none"

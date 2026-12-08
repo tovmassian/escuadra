@@ -36,7 +36,7 @@ describe('beats', () => {
     });
   });
 
-  it("times a level's flawless 10 from its strip: about 1.8 s", () => {
+  it("times a level's flawless 10 from its strip: about 2 s", () => {
     expect(beats('excellent', 10)).toEqual({
       strike: 480,
       title: 960,

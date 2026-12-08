@@ -352,6 +352,10 @@ describe('an exam', () => {
     const s = useSession.getState();
     expect(s.phase).toBe('complete');
     expect(s.results.every((r) => r.correct === true)).toBe(true);
+    // The part stays where the last answer left it: the screen redraws nothing
+    // as Results opens.
+    expect(s.currentIndex).toBe(1);
+    expect(s.currentPartIndex).toBe(2);
   });
 
   it('ignores answers once the exam is complete, so a double tap changes nothing', () => {
@@ -374,6 +378,8 @@ describe('an exam', () => {
     expect(s.results[1]?.dontKnowAt).toBe(0);
     expect(s.results[1]?.parts.every((p) => p === null)).toBe(true);
     expect(s.results[1]?.correct).toBe(false);
+    expect(s.currentIndex).toBe(1);
+    expect(s.currentPartIndex).toBe(0);
   });
 
   it("ends the player on Don't know at the first part", () => {

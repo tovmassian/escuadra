@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { examChoices, examSlots, matchSplit, pressIgnored } from '@/lib/examView';
 import type { Question } from '@/lib/questionEngine';
 import type { QuestionResult } from '@/stores/session';
+import { durations } from '@/theme/tokens';
 
 describe('examChoices', () => {
   it("orders names A–Z in the app's language", () => {
@@ -90,11 +91,11 @@ describe('matchSplit', () => {
 describe('pressIgnored', () => {
   it('ignores a press just after the part appeared, the double tap', () => {
     expect(pressIgnored(1_000, 1_000)).toBe(true);
-    expect(pressIgnored(1_100, 1_000)).toBe(true);
+    expect(pressIgnored(1_000 + durations.examPartGuard - 1, 1_000)).toBe(true);
   });
 
   it('takes a press once the guard has passed', () => {
-    expect(pressIgnored(1_250, 1_000)).toBe(false);
-    expect(pressIgnored(3_000, 1_000)).toBe(false);
+    expect(pressIgnored(1_000 + durations.examPartGuard, 1_000)).toBe(false);
+    expect(pressIgnored(1_000 + durations.examPartGuard * 10, 1_000)).toBe(false);
   });
 });

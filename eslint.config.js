@@ -30,6 +30,7 @@ const SILENT_PROPS = [
   'contentFit',
   'cachePolicy',
   'keyboardShouldPersistTaps',
+  'behavior',
   'autoCapitalize',
   'returnKeyType',
   'submitBehavior',
