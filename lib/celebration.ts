@@ -13,7 +13,7 @@ export function stripEnd(segments: number): number {
 }
 
 export interface Beats {
-  /** The strike mounts and a flawless score pops. Null on a fail. */
+  /** The strike mounts (an exam's stamp lands) and a flawless score pops. Null on a fail. */
   strike: number | null;
   /** The exam's stamp starts to land (spec §1, The stamp). Null without a stamp. */
   stamp: number | null;
@@ -28,7 +28,7 @@ export interface Beats {
   wall: number | null;
   /** The first action; the rest `actionsStagger` apart. */
   actions: number;
-  /** The ball lands, with its haptic. Null on a fail. */
+  /** The ball lands (with a stamp, the stamp), with its haptic. Null on a fail. */
   lands: number | null;
   /** Nothing moves after this: the tips and the rating prompt wait from here. */
   end: number;

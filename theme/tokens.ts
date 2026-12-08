@@ -622,7 +622,8 @@ export const typography = {
   // The exam's stamp over the "/N" of Results' score (spec 2026-12-07 §1, The
   // stamp): the titles' display face, in capitals. A phrase breaks only between
   // words, into lines of up to `sizes.stamp.maxLetters` letters; a longer word
-  // sets smaller, never below 10 pt (`stampText`). No stamp is wider than
+  // sets smaller, never below 10 pt on Results (8.5 pt on the picture,
+  // `sizes.shareCard.stampScale`; `stampText`). No stamp is wider than
   // `sizes.stamp.maxWidth`, which fits right of any exam count on a 360 pt
   // screen with 33 pt to spare at 1×; at 1.2× a `maxWidth` stamp reaches about
   // 15 pt into the side padding.

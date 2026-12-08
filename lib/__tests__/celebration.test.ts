@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { beats, stripEnd } from '@/lib/celebration';
-import { resultsTimeline, stampMotion } from '@/theme/tokens';
 
 describe('stripEnd', () => {
   it("is today's pass beat for a level's 10", () => {
@@ -97,33 +96,38 @@ describe("beats, with the exam's stamp", () => {
   });
 
   it("lands a pass's stamp on the strike's beat, with the haptic as it lands", () => {
-    const plain = beats('passed', 23);
+    // An exam's 23: the strike at 1000 as before; the haptic 180 ms on, where the
+    // ball would have landed at 1480.
     const stamped = beats('passed', 23, true);
-    expect(stamped.stamp).toBe(plain.strike);
-    expect(stamped.lands).toBe((plain.strike ?? 0) + stampMotion.duration);
-    expect(stamped.end).toBe(plain.end);
+    expect(stamped.stamp).toBe(1000);
+    expect(stamped.lands).toBe(1180);
+    expect(stamped.end).toBe(1720);
+    expect(stamped.end).toBe(beats('passed', 23).end);
   });
 
   it("lands a flawless exam's stamp on the strike's beat", () => {
-    const plain = beats('excellent', 23);
     const stamped = beats('excellent', 23, true);
-    expect(stamped.stamp).toBe(plain.strike);
-    expect(stamped.lands).toBe((plain.strike ?? 0) + stampMotion.duration);
-    expect(stamped.end).toBe(plain.end);
+    expect(stamped.stamp).toBe(1000);
+    expect(stamped.lands).toBe(1180);
+    expect(stamped.end).toBe(3000);
+    expect(stamped.end).toBe(beats('excellent', 23).end);
   });
 
   it("lands a fail's stamp once its strip has filled, silently, and waits for it", () => {
-    const plain = beats('fail', 33);
+    // A squad's 33: its strip fills at 1400, and the stamp lands by 1580, after
+    // the fail's own 1200 end.
     const stamped = beats('fail', 33, true);
-    expect(stamped.stamp).toBe(stripEnd(33));
+    expect(stamped.stamp).toBe(1400);
     expect(stamped.lands).toBeNull();
-    expect(stamped.end).toBe(Math.max(plain.end, stripEnd(33) + stampMotion.duration));
-    expect(stamped.title).toBe(plain.title);
+    expect(stamped.end).toBe(1580);
+    expect(stamped.title).toBe(beats('fail', 33).title);
   });
 
   it("ends a short fail's celebration when it always did, its stamp landed by then", () => {
-    // A squad's 11: the stamp has landed before the fail's 2.0 end.
-    expect(stripEnd(11) + stampMotion.duration).toBeLessThan(resultsTimeline.celebrated);
-    expect(beats('fail', 11, true).end).toBe(beats('fail', 11).end);
+    // A squad's 11: the stamp starts at 520 and has landed before the fail's end.
+    const stamped = beats('fail', 11, true);
+    expect(stamped.stamp).toBe(520);
+    expect(stamped.end).toBe(1200);
+    expect(stamped.end).toBe(beats('fail', 11).end);
   });
 });

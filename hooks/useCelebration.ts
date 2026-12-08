@@ -8,7 +8,7 @@ import type { ResultTier } from '@/lib/resultsView';
 
 /**
  * Results' celebration (spec 2026-12-07 §4): its beats, whether it has reached
- * its end frame, and the haptic as the ball lands.
+ * its end frame, and the haptic as the ball (or the exam's stamp) lands.
  * - `settled`: the end frame. Under Reduce Motion from the start; on a flawless
  *   round also with a screen reader on (the score is announced instead), or once
  *   a tap has skipped it. The screen re-keys its animated content when this

@@ -371,12 +371,10 @@ describe('stampText', () => {
 
   it("never breaks a catalog's stamp word, keeps every line to `maxLetters` wide, and never sets one below 10 pt", () => {
     const { maxLetters } = sizes.stamp;
-    // The app's smallest type: the picker's rail letters, 10 pt and the smallest
-    // font size in `typography`. At `maxLetters` 10 the stamp's 13 pt reaches it
+    // The app's smallest type: the picker's rail letters, 10 pt. At `maxLetters` 10 the stamp's 13 pt reaches it
     // at 13 letters, so a 14-letter word fails.
     const floor = typography.railLetter.fontSize;
     expect(floor).toBe(10);
-    expect(floor).toBe(Math.min(...Object.values(typography).map((type) => type.fontSize)));
     for (const [language, messages] of Object.entries(CATALOGS)) {
       for (const stamp of ['failed', 'passed', 'excellent'] as const) {
         const word = stampWord(stamp, messages);

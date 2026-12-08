@@ -1,5 +1,7 @@
 # The exam's stamp, and privacy/2.1/ — Implementation Plan
 
+> Superseded in its sizes and placement by Task 3's fix waves: the stamp hangs over the score's /N, and `theme/tokens.ts` holds the current values (typography.stamp 13 pt, sizes.stamp, sizes.shareCard.stampScale).
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development
 > (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps
 > use checkbox (`- [ ]`) syntax for tracking.

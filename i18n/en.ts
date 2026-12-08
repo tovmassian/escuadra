@@ -273,7 +273,8 @@ export const en = {
     /** The stamp over an exam's score (spec 2026-12-07 §1, The stamp), drawn in
      *  capitals inside a rectangle. A phrase breaks only between its words, into
      *  lines of up to `sizes.stamp.maxLetters` letters (NICHT / BESTANDEN); a
-     *  word longer than that sets smaller, never below 10 pt. ≤ 16 chars */
+     *  word longer than that sets smaller, never below 10 pt on Results (8.5 pt on
+     *  the picture, `sizes.shareCard.stampScale`). ≤ 16 chars */
     stampFailed: 'Failed',
     /** ≤ 16 chars */
     stampPassed: 'Passed',
