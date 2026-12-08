@@ -4,14 +4,15 @@ import { isOutdated, type BestScore } from '@/lib/bestScore';
 import { compareIn } from '@/lib/collate';
 import { CONFEDERATIONS, confederationOf, type Confederation } from '@/lib/confederations';
 import { flagFor } from '@/lib/flags';
+import type { RoundLevel } from '@/lib/questionEngine';
 import { PASS_RATIO, ROUND_LENGTH, scoreKey } from '@/lib/scoring';
 import type { League, SquadManifestEntry } from '@/types/squad';
 
 const LEVELS = [1, 2, 3] as const;
 
 export interface TeamProgress {
-  /** Highest level the team has a recorded score for. */
-  level: number;
+  /** Highest level the team has a recorded score for: the exam above level 3. */
+  level: RoundLevel;
   correct: number;
   total: number;
   /** True once any level was passed — not only the highest one played. An
@@ -27,23 +28,28 @@ export function teamProgress(
   bestScores: Record<string, BestScore>,
   lastUpdated: string,
 ): TeamProgress | null {
-  let highest: { level: number; best: BestScore } | null = null;
+  let shown: { level: RoundLevel; best: BestScore; total: number } | null = null;
   let cleared = false;
 
+  // Ascending, so the last level found is the highest.
   for (const level of LEVELS) {
     const best = bestScores[scoreKey(squadId, level)];
     if (best === undefined) continue;
     if (best.score / ROUND_LENGTH >= PASS_RATIO) cleared = true;
-    if (highest === null || level > highest.level) highest = { level, best };
+    shown = { level, best, total: ROUND_LENGTH };
   }
+  // Exam mode (2.1.0) is the step above level 3, so once played it is the
+  // progress shown. `cleared` stays the levels': an exam passes nothing.
+  const exam = bestScores[scoreKey(squadId, 'exam')];
+  if (exam !== undefined) shown = { level: 'exam', best: exam, total: exam.total ?? exam.score };
 
-  if (highest === null) return null;
+  if (shown === null) return null;
   return {
-    level: highest.level,
-    correct: highest.best.score,
-    total: ROUND_LENGTH,
+    level: shown.level,
+    correct: shown.best.score,
+    total: shown.total,
     cleared,
-    outdated: isOutdated(highest.best, lastUpdated),
+    outdated: isOutdated(shown.best, lastUpdated),
   };
 }
 
@@ -250,7 +256,7 @@ export type ScoreBlock =
   | { kind: 'unplayed' }
   | {
       kind: 'played';
-      level: number;
+      level: RoundLevel;
       correct: number;
       total: number;
       flawless: boolean;
@@ -274,10 +280,18 @@ export function scoreBlock(progress: TeamProgress | null | undefined): ScoreBloc
  *  best is outdated. */
 export function scoreSpoken(name: string, block: ScoreBlock, messages: Messages): string {
   if (block.kind !== 'played') return name;
-  const { level, correct, total } = block;
+  const { level, correct, total, outdated } = block;
+  const { picker } = messages;
+  if (level === 'exam') {
+    return `${name}, ${
+      outdated
+        ? picker.examBestOutdatedSpoken(correct, total)
+        : picker.examBestSpoken(correct, total)
+    }`;
+  }
   return `${name}, ${
-    block.outdated
-      ? messages.picker.bestOutdatedSpoken(level, correct, total)
-      : messages.picker.bestSpoken(level, correct, total)
+    outdated
+      ? picker.bestOutdatedSpoken(level, correct, total)
+      : picker.bestSpoken(level, correct, total)
   }`;
 }

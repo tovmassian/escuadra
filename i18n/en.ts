@@ -228,7 +228,8 @@ export const en = {
     builtIn: 'built-in',
   },
   examMode: {
-    /** ≤ 20 chars: the Exam mode row's title on Difficulty, and Results' top bar. */
+    /** ≤ 20 chars: the Exam mode row's title on Difficulty, Results' top bar, and a
+     *  team picker row's label once the team has an exam best. */
     title: 'Exam mode',
     /** ≤ 56 chars: the line under it. */
     line: 'The whole squad, on shirt numbers alone.',
@@ -624,6 +625,11 @@ export const en = {
     /** The same, for a best set before the squad was updated (#180). */
     bestOutdatedSpoken: (level: number, correct: number, total: number) =>
       `Level ${level}, best ${correct} of ${total}, outdated`,
+    /** An exam best's score block, spoken after the team's name (2.1.0). */
+    examBestSpoken: (correct: number, total: number) => `Exam mode, best ${correct} of ${total}`,
+    /** The same, for an outdated exam best. */
+    examBestOutdatedSpoken: (correct: number, total: number) =>
+      `Exam mode, best ${correct} of ${total}, outdated`,
     /** The search field's placeholder and spoken name. */
     search: 'Search teams',
     clearSearch: 'Clear search',

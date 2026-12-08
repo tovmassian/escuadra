@@ -517,6 +517,10 @@ export const it: Messages = {
       `Livello ${level}, record ${correct} su ${total}`,
     bestOutdatedSpoken: (level: number, correct: number, total: number) =>
       `Livello ${level}, record ${correct} su ${total}, obsoleto`,
+    examBestSpoken: (correct: number, total: number) =>
+      `Modalità esame, record ${correct} su ${total}`,
+    examBestOutdatedSpoken: (correct: number, total: number) =>
+      `Modalità esame, record ${correct} su ${total}, obsoleto`,
     search: 'Cerca squadre',
     clearSearch: 'Cancella la ricerca',
     noTeams: 'Nessuna squadra trovata',

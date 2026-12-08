@@ -526,6 +526,10 @@ export const fr: Messages = {
       `Niveau ${level}, record ${correct} sur ${total}`,
     bestOutdatedSpoken: (level: number, correct: number, total: number) =>
       `Niveau ${level}, record ${correct} sur ${total}, obsolète`,
+    examBestSpoken: (correct: number, total: number) =>
+      `Mode examen, record ${correct} sur ${total}`,
+    examBestOutdatedSpoken: (correct: number, total: number) =>
+      `Mode examen, record ${correct} sur ${total}, obsolète`,
     search: 'Rechercher une équipe',
     clearSearch: 'Effacer la recherche',
     noTeams: 'Aucune équipe trouvée',

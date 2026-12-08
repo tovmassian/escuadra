@@ -518,6 +518,10 @@ export const es: Messages = {
       `Nivel ${level}, récord ${correct} de ${total}`,
     bestOutdatedSpoken: (level: number, correct: number, total: number) =>
       `Nivel ${level}, récord ${correct} de ${total}, desfasado`,
+    examBestSpoken: (correct: number, total: number) =>
+      `Modo examen, récord ${correct} de ${total}`,
+    examBestOutdatedSpoken: (correct: number, total: number) =>
+      `Modo examen, récord ${correct} de ${total}, desfasado`,
     search: 'Buscar equipos',
     clearSearch: 'Borrar la búsqueda',
     noTeams: 'No se encontraron equipos',

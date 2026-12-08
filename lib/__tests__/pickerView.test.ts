@@ -69,6 +69,33 @@ describe('teamProgress', () => {
     expect(teamProgress('bar', current({ 'bar:1': 9, 'bar:2': 2 }), NOW)?.cleared).toBe(true);
   });
 
+  // Exam mode (2.1.0) is the step above level 3, so it is the progress shown once
+  // played: a team played only in exams no longer reads as never played.
+  it('reports an exam-only team by its exam best, out of the players asked', () => {
+    const scores = { 'bar:exam': { score: 20, squadUpdated: NOW, ms: 300_000, total: 23 } };
+    expect(teamProgress('bar', scores, NOW)).toEqual({
+      level: 'exam',
+      correct: 20,
+      total: 23,
+      cleared: false,
+      outdated: false,
+    });
+  });
+
+  it('reports the exam over any level, and keeps cleared from the levels', () => {
+    const scores = {
+      ...current({ 'bar:1': 9, 'bar:3': 4 }),
+      'bar:exam': { score: 5, squadUpdated: OLD, ms: 400_000, total: 23 },
+    };
+    expect(teamProgress('bar', scores, NOW)).toEqual({
+      level: 'exam',
+      correct: 5,
+      total: 23,
+      cleared: true,
+      outdated: true,
+    });
+  });
+
   it('marks the shown score outdated when it was set before the squad was updated', () => {
     expect(teamProgress('bar', current({ 'bar:3': 6 }, OLD), NOW)?.outdated).toBe(true);
   });
@@ -386,6 +413,21 @@ describe('scoreSpoken', () => {
   });
   it('is the name alone for an unplayed team', () => {
     expect(scoreSpoken('Armenia', { kind: 'unplayed' }, en)).toBe('Armenia');
+  });
+  it('reads an exam best as Exam mode, current or outdated', () => {
+    const exam = {
+      kind: 'played',
+      level: 'exam',
+      correct: 20,
+      total: 23,
+      flawless: false,
+    } as const;
+    expect(scoreSpoken('Armenia', { ...exam, outdated: false }, en)).toBe(
+      'Armenia, Exam mode, best 20 of 23',
+    );
+    expect(scoreSpoken('Armenia', { ...exam, outdated: true }, en)).toBe(
+      'Armenia, Exam mode, best 20 of 23, outdated',
+    );
   });
 });
 

@@ -103,7 +103,9 @@ export function TeamRow({
               <Text style={styles.level}>{t.common.outdated}</Text>
             </View>
           ) : (
-            <Text style={styles.level}>{t.common.level(block.level)}</Text>
+            <Text style={styles.level}>
+              {block.level === 'exam' ? t.examMode.title : t.common.level(block.level)}
+            </Text>
           )}
           <Text
             style={[styles.best, { color: bestColor }]}

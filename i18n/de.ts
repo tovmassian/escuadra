@@ -483,6 +483,10 @@ export const de: Messages = {
       `Level ${level}, Rekord ${correct} von ${total}`,
     bestOutdatedSpoken: (level: number, correct: number, total: number) =>
       `Level ${level}, Rekord ${correct} von ${total}, veraltet`,
+    examBestSpoken: (correct: number, total: number) =>
+      `Prüfungsmodus, Rekord ${correct} von ${total}`,
+    examBestOutdatedSpoken: (correct: number, total: number) =>
+      `Prüfungsmodus, Rekord ${correct} von ${total}, veraltet`,
     search: 'Teams suchen',
     clearSearch: 'Suche löschen',
     noTeams: 'Keine Teams gefunden',
