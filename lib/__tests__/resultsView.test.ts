@@ -397,11 +397,12 @@ describe('stampText', () => {
   // A picture-only exception to the 10 pt floor: the picture scales the whole stamp
   // by `stampScale`, so its two 13-letter words set at 8.5 pt on its 360 pt layout.
   // It is one fixed image, and its stamp reads by its frame and colour first.
-  // Results keeps the floor, in the test above.
-  it("sets a catalog's stamp words on the share picture at 10 pt × `stampScale` or more: the picture's floor, an accepted exception", () => {
+  // Results keeps the floor, in the test above. The accepted 8.5 pt is pinned here,
+  // so a smaller `stampScale` or a longer word fails rather than shrinking further.
+  it("sets a catalog's stamp words on the share picture at 8.5 pt or more: the picture's accepted exception", () => {
     const { maxLetters } = sizes.stamp;
     const { stampScale } = sizes.shareCard;
-    const floor = typography.railLetter.fontSize * stampScale;
+    const floor = 8.5;
     for (const [language, messages] of Object.entries(CATALOGS)) {
       for (const stamp of ['failed', 'passed', 'excellent'] as const) {
         const word = stampWord(stamp, messages);
