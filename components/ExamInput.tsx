@@ -218,6 +218,10 @@ export function ExamInput({
           importantForAccessibility={typing ? 'auto' : 'no-hide-descendants'}
           autoFocus={active}
           autoCorrect={false}
+          // Gboard ignores `autoCorrect={false}` (Android's no-suggestions flag): on
+          // the Xperia it turned "cristhian " into "Cristian", which matches no one.
+          // It leaves a visible-password field as typed. iOS has no such type.
+          keyboardType={Platform.OS === 'android' ? 'visible-password' : 'default'}
           autoCapitalize="none"
           spellCheck={false}
           autoComplete="off"

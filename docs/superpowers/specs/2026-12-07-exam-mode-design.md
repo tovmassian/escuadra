@@ -177,7 +177,9 @@ grid. The engine, the scoring and the no-partial-credit rule stay; the input is 
 
 - **No new dependency.** React Native's `TextInput` and `KeyboardAvoidingView` do it.
   `app.json` changes only its version. The field sets autocorrect, auto-capitalise,
-  spell-check and autofill off.
+  spell-check and autofill off. Gboard autocorrects anyway, so on Android the field
+  asks for the visible-password keyboard, which it leaves as typed (device pass,
+  2026-12-08).
 - **Text size:** the strip and its chips stop at `fontScaleCap.display`, as a pinned bar's
   text does (`design-tokens.md`). Results' list grows and scrolls.
 - **Screen readers:** the field is labelled by the part asked. The number of suggestions
