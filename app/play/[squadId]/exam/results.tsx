@@ -134,6 +134,7 @@ export default function ExamResults() {
         <ResultsTopBar
           context={[teamName, t.examMode.title].join(' · ')}
           close={{ testID: 'exam-results-close', onPress: chooseDifferentTeam }}
+          share={null}
           chrome={titleFocus.chrome}
         />
 

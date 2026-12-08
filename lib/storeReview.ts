@@ -1,13 +1,13 @@
 // The only module that imports expo-store-review (#57). Results calls
 // `askForReview` after an a la escuadra round, through `useReviewPrompt`;
 // `shouldAskForReview` (lib/reviewPrompt.ts) decides whether to ask, and the
-// OS decides whether its rating dialog actually shows (it rations them, and shows none on
-// TestFlight or in an Android build not installed from Google Play). Fire
-// and forget: never awaited, never throws, and it sets no React state, so
-// the screen never waits on it or re-renders for it. Skipped
-// on web, where there is no store, so `npm run shots` never asks, and while
-// the app is in the background. Settings' Rate button opens the store page
-// through `openStorePage`.
+// OS decides whether its rating dialog actually shows (it rations them, and
+// shows none on TestFlight or in an Android build not installed from Google
+// Play). Fire and forget: never awaited, never throws, and it sets no React
+// state, so the screen never waits on it or re-renders for it. Skipped on web,
+// where there is no store, so `npm run shots` never asks, and while the app is
+// in the background. Settings' Rate button opens the store page through
+// `openStorePage`.
 import { useProgress } from '@/stores/progress';
 import Constants from 'expo-constants';
 import * as StoreReview from 'expo-store-review';

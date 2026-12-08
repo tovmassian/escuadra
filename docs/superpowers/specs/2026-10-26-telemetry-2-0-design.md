@@ -108,13 +108,14 @@ How to read them:
   it was pressed on and every later one count. `total` and `dontKnow` are sent on an exam
   round only.
 - **`seconds`** is active time, to the nearest 10 and capped at 600 (an exam's at 3600, from
-  2.1.0). It excludes time in the
-  background, and time while the first question's tips show.
+  2.1.0). It excludes time in the background, and time while the first question's tips
+  show.
 - **`team.opened` from `picker`** includes the picker's starred rows. `search` is whether
   the field held text when the team was tapped.
 
 2.1.0 (spec 2026-12-07-exam-mode-design.md §6) added these: `level: 'exam'`, `total`,
-`dontKnow` and `tips.closed`'s `exam` screen. Nothing was renamed.
+`dontKnow` and `tips.closed`'s `exam` screen, and an exam's `seconds` reaches 3600. Nothing
+was renamed.
 
 ## Sessions
 

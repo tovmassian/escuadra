@@ -158,7 +158,9 @@ async function openCapture(browser, { colorScheme, suffix }) {
     /**
      * Playwright's `setFixedTime` holds Date still while timers run on, so a
      * round's time comes from its taps, not from how fast this machine plays
-     * it. `stop` lets Date run again from the real time.
+     * it. `stop` lets Date run again from the real time, once Results has
+     * mounted: the round's clock is off by then, and Results' tips, which time
+     * their settling with Date, open only after the celebration.
      */
     roundClock: {
       taps: null,
@@ -375,10 +377,7 @@ const RESULTS_SHOTS = [
  */
 async function captureResults(capture, { file, squad, answers, skipCelebration, then }) {
   await playRound(capture, answers, squad);
-  if (skipCelebration) {
-    await capture.page.getByTestId('results-primary').waitFor({ state: 'attached' });
-    await touchScreen(capture);
-  }
+  if (skipCelebration) await touchScreen(capture);
   // The long pole is the round strip, the strike and the card rise.
   await capture.page.waitForTimeout(SETTLE_MS);
   if (file) await capture.shoot(file);
@@ -614,7 +613,6 @@ async function captureExamResults(capture) {
   await capture.shoot('10-exam-results');
 
   await playExam(capture);
-  await capture.page.getByTestId('exam-results-primary').waitFor({ state: 'attached' });
   await touchScreen(capture);
   await capture.page.waitForTimeout(SETTLE_MS);
   await capture.shoot('10-exam-results-flawless');

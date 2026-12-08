@@ -37,7 +37,8 @@ interface TeamRowProps {
 }
 
 // A picker row (#176): the marker at 40 × 27, the name, and on the right the
-// best of the highest level played, or a chevron when the team is unplayed.
+// best of the highest level played, the exam above level 3, or a chevron when
+// the team is unplayed.
 // A best set before the squad was updated is grey, under a clock and
 // "Outdated" in place of the level (#180).
 export function TeamRow({

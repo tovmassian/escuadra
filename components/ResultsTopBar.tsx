@@ -23,7 +23,7 @@ export function ResultsTopBar({
 }: {
   context: string;
   close: BarButton;
-  share?: BarButton;
+  share: BarButton | null;
   /** `useTitleFocus`'s, so the title is the screen reader's first stop. */
   chrome: TitleFocus['chrome'];
 }) {
