@@ -34,7 +34,7 @@ COME FUNZIONA
 Livello 1: un numero di maglia e qualche indizio (ruolo, età e club o nazionalità); scegli il giocatore tra quattro nomi.
 Livello 2: un numero di maglia, l’età e il club o la nazionalità; scegli il nome, poi il ruolo.
 Livello 3: solo il numero di maglia; scegli il nome tra sei presi dalla stessa rosa, poi il ruolo, poi il club o la nazionalità.
-Modalità esame: tutta la rosa solo con i numeri di maglia; scrivi due lettere di un nome e scegli il giocatore dall’elenco, poi il ruolo, poi il club o la nazionalità, e alla fine ti vengono mostrate tutte le risposte.
+Modalità esame: tutta la rosa solo con i numeri di maglia, senza foto né aiuti; devi sapere a memoria nome, ruolo e club o nazionalità di ogni giocatore. Durante l’esame non sai se una risposta è giusta; tutti i risultati ti vengono mostrati alla fine.
 
 Ogni domanda vale un punto. Ai livelli 2 e 3 prendi il punto solo se tutte le parti sono giuste: niente punteggi parziali. Gli errori sono il senso dell’esercizio, perciò la schermata dei risultati ti mostra ogni giocatore che hai sbagliato, da ripassare prima della partita successiva.
 
@@ -57,7 +57,7 @@ I dati delle rose sono raccolti da Wikipedia e Wikidata e si riferiscono alla st
 ## What's new (both, 500)
 
 Modalità esame, e il tuo tempo in ogni partita.
-• Modalità esame: tutta la rosa solo con i numeri di maglia. Scrivi due lettere, scegli il nome e vedi le risposte alla fine; “Non lo so” salta un giocatore
+• Modalità esame: tutta la rosa solo con i numeri, senza foto né aiuti. Nome, ruolo e club o nazionalità di ogni giocatore a memoria; risultati alla fine
 • Il tempo di ogni partita in Risultati, e un record che ne tiene conto: più punti e, a parità, meno tempo
 • Ora ogni record mostra il tempo accanto al punteggio
 • Partita senza errori: i numeri di maglia salgono dietro al punteggio

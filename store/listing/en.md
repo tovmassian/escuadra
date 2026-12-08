@@ -34,7 +34,7 @@ HOW IT WORKS
 Level 1 — a shirt number and a few clues (position, age, and club or nationality); pick the player from four names.
 Level 2 — a shirt number, age, and club or nationality; pick the name, then the position.
 Level 3 — the shirt number alone; pick the name from six drawn from the same squad, then the position, then the club or nationality.
-Exam mode — the whole squad on shirt numbers alone; type two letters of a name and pick it, then the position, then the club or nationality. Every answer is revealed at the end.
+Exam mode — the whole squad on shirt numbers alone, with no photos and no hints: you're expected to know each player's name, position, and club or nationality by heart. During the exam you won't know whether an answer was right; every result is revealed at the end.
 
 A question is one scored unit. On levels 2 and 3 you only take the point if every part is right — there is no partial credit. The misses are the whole point of the exercise, so the results screen shows each player you got wrong, to go over before the next round.
 
@@ -57,7 +57,7 @@ Squad data is compiled from Wikipedia and Wikidata and reflects the season shown
 ## What's new (both, 500)
 
 Exam mode, and your time on every round.
-• Exam mode: the whole squad on shirt numbers alone. Type two letters, pick the name and see every answer at the end; "Don't know" skips a player
+• Exam mode: the whole squad on shirt numbers alone, no photos, no hints. Know each player's name, position and club or nationality by heart; results at the end
 • Every round's time on Results, and a best that counts it: the higher score, then the faster time
 • Each best now shows its time beside its score
 • A flawless round's shirt numbers now rise behind its score

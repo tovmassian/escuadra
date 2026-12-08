@@ -34,7 +34,7 @@ CÓMO FUNCIONA
 Nivel 1: un dorsal y algunas pistas (posición, edad y club o nacionalidad); elige al jugador entre cuatro nombres.
 Nivel 2: un dorsal, la edad y el club o la nacionalidad; elige el nombre y luego la posición.
 Nivel 3: solo el dorsal; elige el nombre entre seis de la misma plantilla, luego la posición y luego el club o la nacionalidad.
-Modo examen: toda la plantilla solo con los dorsales; escribe dos letras de un nombre y elígelo, luego la posición y luego el club o la nacionalidad, y al final se te muestran todas las respuestas.
+Modo examen: toda la plantilla solo con los dorsales, sin fotos ni pistas; tienes que saberte de memoria el nombre, la posición y el club o la nacionalidad de cada jugador. Durante el examen no sabrás si has acertado; todos los resultados se muestran al final.
 
 Cada pregunta vale un punto. En los niveles 2 y 3 solo sumas el punto si aciertas todas las partes: no hay puntos parciales. Los fallos son lo importante del ejercicio, así que la pantalla de resultados te muestra cada jugador que fallaste, para repasarlo antes de la siguiente ronda.
 
@@ -57,7 +57,7 @@ Los datos de las plantillas se recopilan de Wikipedia y Wikidata y corresponden 
 ## What's new (both, 500)
 
 Modo examen y tu tiempo en cada ronda.
-• Modo examen: toda la plantilla solo con los dorsales. Escribe dos letras, elige el nombre y al final verás las respuestas; “No lo sé” pasa al siguiente jugador
+• Modo examen: toda la plantilla solo con los dorsales, sin fotos ni pistas. Nombre, posición y club o nacionalidad de cada jugador, de memoria; resultados al final
 • El tiempo de cada ronda en Resultados, y un récord que lo tiene en cuenta: más puntos y, a igualdad, menos tiempo
 • Cada récord muestra ahora su tiempo junto a los puntos
 • Ronda sin fallos: los dorsales suben detrás de los puntos

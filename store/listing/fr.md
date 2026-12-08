@@ -34,7 +34,7 @@ COMMENT ÇA MARCHE
 Niveau 1 : un numéro de maillot et quelques indices (poste, âge et club ou nationalité) ; choisis le joueur parmi quatre noms.
 Niveau 2 : un numéro, l’âge et le club ou la nationalité ; choisis le nom, puis le poste.
 Niveau 3 : le numéro seul ; choisis le nom parmi six tirés du même effectif, puis le poste, puis le club ou la nationalité.
-Mode examen : tout l’effectif à partir des seuls numéros de maillot ; écris deux lettres d’un nom et choisis-le, puis le poste, puis le club ou la nationalité, et toutes les réponses sont dévoilées à la fin.
+Mode examen : tout l’effectif à partir des seuls numéros de maillot, sans photo ni indice ; tu dois connaître par cœur le nom, le poste et le club ou la nationalité de chaque joueur. Pendant l’examen, tu ne sais pas si tes réponses sont justes ; tous les résultats sont dévoilés à la fin.
 
 Chaque question compte pour un point. Aux niveaux 2 et 3, tu ne marques le point que si tu réussis chaque étape : pas de point partiel. Les erreurs sont tout l’intérêt de l’exercice, alors l’écran de résultats montre chaque joueur raté, à revoir avant la partie suivante.
 
@@ -57,7 +57,7 @@ Les données des effectifs sont compilées à partir de Wikipédia et de Wikidat
 ## What's new (both, 500)
 
 Mode examen, et ton temps à chaque partie.
-• Mode examen : tout l’effectif à partir des seuls numéros. Écris deux lettres, choisis le nom et découvre les réponses à la fin ; « Aucune idée » passe au joueur suivant
+• Mode examen : tout l’effectif à partir des seuls numéros, sans photo ni indice. Connais par cœur nom, poste et club ou nationalité de chaque joueur ; résultats à la fin
 • Le temps de chaque partie dans Résultats, et un record qui en tient compte : meilleur score, puis meilleur temps
 • Chaque record affiche son temps à côté du score
 • Sans-faute : les numéros montent derrière le score

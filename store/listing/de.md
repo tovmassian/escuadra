@@ -34,7 +34,7 @@ SO FUNKTIONIERT’S
 Level 1 – eine Rückennummer und ein paar Hinweise (Position, Alter und Verein oder Nationalität); wähle den Spieler aus vier Namen.
 Level 2 – eine Rückennummer, Alter und Verein oder Nationalität; wähle den Namen, dann die Position.
 Level 3 – nur die Rückennummer; wähle unter sechs Namen aus demselben Kader, dann die Position, dann Verein oder Nationalität.
-Prüfungsmodus – der ganze Kader nur anhand der Rückennummern; gib zwei Buchstaben eines Namens ein und wähle ihn aus, dann die Position, dann Verein oder Nationalität; am Ende werden alle Antworten gezeigt.
+Prüfungsmodus – der ganze Kader nur anhand der Rückennummern, ohne Fotos und ohne Hinweise; du musst Name, Position und Verein oder Nationalität jedes Spielers auswendig kennen. Während der Prüfung erfährst du nicht, ob eine Antwort richtig war; alle Ergebnisse werden am Ende gezeigt.
 
 Jede Frage zählt als Ganzes. In Level 2 und 3 gibt es den Punkt nur, wenn alle Teile stimmen – Teilpunkte gibt es nicht. Um die Fehler geht es bei der Übung, deshalb zeigt dir die Ergebnisansicht jeden Spieler, den du falsch hattest, zum Wiederholen vor der nächsten Runde.
 
@@ -57,7 +57,7 @@ Die Kaderdaten stammen aus Wikipedia und Wikidata und geben die Saison wieder, d
 ## What's new (both, 500)
 
 Prüfungsmodus und deine Zeit pro Runde.
-• Prüfungsmodus: der ganze Kader nur anhand der Rückennummern. Gib zwei Buchstaben ein, wähle den Namen, sieh am Ende alle Antworten; „Weiß nicht“ überspringt einen Spieler
+• Prüfungsmodus: der ganze Kader nur nach Rückennummern, ohne Fotos und Hinweise. Name, Position und Verein oder Nationalität jedes Spielers auswendig; Ergebnisse am Ende
 • Die Zeit jeder Runde in der Ergebnisansicht und ein Rekord, bei dem sie zählt: erst mehr Punkte, dann weniger Zeit
 • Neben jedem Rekord steht seine Zeit
 • Fehlerfreie Runde: Die Rückennummern steigen hinter dem Ergebnis auf
