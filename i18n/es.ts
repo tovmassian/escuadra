@@ -230,6 +230,8 @@ export const es: Messages = {
     leave: 'Salir del examen',
     flawlessVerdict: (team: string, season: string, count: number) =>
       `${team} · ${season}, modo examen. Los ${count}, solo con los dorsales.`,
+    passedTitle: 'Examen aprobado',
+    toPass: (target: string) => `Consigue ${target} para aprobar.`,
     // "Acierto", as the round says after a right answer.
     rightCount: (count: number) =>
       count === 1 ? `ACIERTO · ${count} JUGADOR` : `ACIERTOS · ${count} JUGADORES`,

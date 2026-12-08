@@ -6,8 +6,8 @@ import type { Messages } from '@/i18n/en';
 import type { SupportedLanguage } from '@/i18n/resolveLanguage';
 import { isOutdated, nextBest, type BestScore, type RoundRecord } from '@/lib/bestScore';
 import { isPosition, optionText, positionLabel } from '@/lib/roundView';
-import type { QuestionPart } from '@/lib/questionEngine';
-import { PASS_RATIO, ROUND_LENGTH } from '@/lib/scoring';
+import type { QuestionPart, RoundLevel } from '@/lib/questionEngine';
+import { PASS_RATIO, ROUND_LENGTH, passMark } from '@/lib/scoring';
 import type { QuestionResult } from '@/stores/session';
 
 /**
@@ -37,6 +37,15 @@ export function resultTier(correct: number, attempted: number): ResultTier {
   if (isFlawless(correct, attempted)) return 'excellent';
   if (attempted > 0 && correct / attempted >= PASS_RATIO) return 'passed';
   return 'fail';
+}
+
+/** How a failed round's corner is drawn (spec 2026-12-07 §1, Sharing an exam):
+ *  `miss`, in `error`, on the exam, the graded test; `muted`, grey, on a level,
+ *  which is practice. Results' score and the share picture both read it. */
+export type CornerTone = 'muted' | 'miss';
+
+export function failCornerTone(level: RoundLevel): CornerTone {
+  return level === 'exam' ? 'miss' : 'muted';
 }
 
 export type PrimaryAction = 'nextLevel' | 'retry' | 'chooseTeam';
@@ -95,13 +104,13 @@ export function resultCopy(
   if (tier === 'passed') {
     return { title: results.clearedTitle(level), verdict: results.clearedVerdict };
   }
-  const passMark = Math.ceil(PASS_RATIO * ROUND_LENGTH);
+  const mark = passMark(ROUND_LENGTH);
   const verdict = (target: string) =>
     hasNextLevel ? results.toUnlock(target, level + 1) : results.toClear(target, level);
   return {
     title: results.failTitle,
-    verdict: verdict(`${passMark}/${ROUND_LENGTH}`),
-    verdictSpoken: verdict(results.targetSpoken(passMark, ROUND_LENGTH)),
+    verdict: verdict(`${mark}/${ROUND_LENGTH}`),
+    verdictSpoken: verdict(results.targetSpoken(mark, ROUND_LENGTH)),
   };
 }
 

@@ -7,13 +7,13 @@ import { isOutdated, type BestScore } from '@/lib/bestScore';
 import { clockParts, clockText } from '@/lib/duration';
 import { leagueName } from '@/lib/pickerView';
 import type { Level } from '@/lib/questionEngine';
-import { PASS_RATIO, ROUND_LENGTH, scoreKey } from '@/lib/scoring';
+import { ROUND_LENGTH, passMark, scoreKey } from '@/lib/scoring';
 import type { League, Squad } from '@/types/squad';
 
 const LEVELS: Level[] = [1, 2, 3];
 
 /** The lowest score that passes a round: 8 of 10 at `PASS_RATIO` 0.8. */
-const PASS_MARK = Math.ceil(PASS_RATIO * ROUND_LENGTH);
+const PASS_MARK = passMark(ROUND_LENGTH);
 
 /** `cleared`: passed, at the same bar as the results screen's verdict.
  *  `unlocked`: open to play, perhaps already played below the bar. */

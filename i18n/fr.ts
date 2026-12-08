@@ -240,6 +240,8 @@ export const fr: Messages = {
     leave: 'Quitter l’examen',
     flawlessVerdict: (team: string, season: string, count: number) =>
       `${team} · ${season}, mode examen. Tous les ${count}, rien qu’avec les numéros de maillot.`,
+    passedTitle: 'Examen réussi',
+    toPass: (target: string) => `Fais ${target} pour réussir l’examen.`,
     // "Trouvé", the quiz word, as "Nom trouvé" says: "exact" qualifies an answer, not a player.
     rightCount: (count: number) =>
       count <= 1 ? `TROUVÉ · ${count} JOUEUR` : `TROUVÉS · ${count} JOUEURS`,

@@ -227,6 +227,8 @@ export const de: Messages = {
     leave: 'Prüfung abbrechen',
     flawlessVerdict: (team: string, season: string, count: number) =>
       `${team} · ${season}, Prüfungsmodus. Alle ${count}, allein anhand der Rückennummern.`,
+    passedTitle: 'Prüfung bestanden',
+    toPass: (target: string) => `Mit ${target} bestehst du die Prüfung.`,
     // "Treffer", as the round says after a right answer.
     rightCount: (count: number) => `TREFFER · ${count} SPIELER`,
     you: (given: string) => `du: ${given}`,

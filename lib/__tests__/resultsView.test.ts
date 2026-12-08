@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { en } from '@/i18n/en';
 import type { QuestionPart } from '@/lib/questionEngine';
 import {
+  failCornerTone,
   isFlawless,
   missedLine,
   missedSpoken,
@@ -10,6 +11,7 @@ import {
   resultTier,
   timeBox,
 } from '../resultsView';
+import { passMark } from '@/lib/scoring';
 import type { QuestionResult } from '@/stores/session';
 
 // Invariant 10 (SCREENS.md, spec §3.2): the main button differs by pass/fail
@@ -300,5 +302,26 @@ describe('timeBox', () => {
       total: 27,
       ms: 400_000,
     });
+  });
+});
+
+// The "Score 19/23 to pass" line and the tier read the same mark, so they must agree at
+// every round length a squad can have: the mark passes, one less fails.
+describe('passMark and resultTier', () => {
+  it('agree for every round from 1 to 40 questions', () => {
+    for (let total = 1; total <= 40; total++) {
+      const mark = passMark(total);
+      expect(resultTier(mark, total), `${mark}/${total}`).not.toBe('fail');
+      expect(resultTier(mark - 1, total), `${mark - 1}/${total}`).toBe('fail');
+    }
+  });
+});
+
+describe('failCornerTone', () => {
+  it("draws a failed exam's corner as a miss, and a failed level's muted", () => {
+    expect(failCornerTone('exam')).toBe('miss');
+    expect(failCornerTone(1)).toBe('muted');
+    expect(failCornerTone(2)).toBe('muted');
+    expect(failCornerTone(3)).toBe('muted');
   });
 });

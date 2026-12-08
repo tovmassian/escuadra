@@ -23,5 +23,13 @@ export const ROUND_LENGTH = 10;
  */
 export const PASS_RATIO = 0.8;
 
+/** The lowest score that passes a round of `total` questions: 8 of 10, 19 of 23.
+ *  `resultTier` passes a round at `correct / total >= PASS_RATIO`, and this is the
+ *  smallest such score, so a "Score 19/23 to pass" line and the tier never disagree
+ *  (`lib/__tests__/resultsView.test.ts` checks every round from 1 to 40). */
+export function passMark(total: number): number {
+  return Math.ceil(PASS_RATIO * total);
+}
+
 /** The `bestScores` storage key for a team and a level, or the team's exam. */
 export const scoreKey = (squadId: string, level: number | 'exam') => `${squadId}:${level}`;

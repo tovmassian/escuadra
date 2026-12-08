@@ -266,6 +266,10 @@ export const en = {
     /** A flawless exam's verdict. */
     flawlessVerdict: (team: string, season: string, count: number) =>
       `${team} · ${season}, exam mode. All ${count}, from the shirt numbers alone.`,
+    /** A passed exam's title on Results, and the share picture's (spec 2026-12-07 §1). */
+    passedTitle: 'Exam passed',
+    /** Under a failed exam's title. `target` is "19/23", or "19 of 23" spoken. */
+    toPass: (target: string) => `Score ${target} to pass.`,
     /** ≤ 24 chars: the right players' eyebrow, in capitals. */
     rightCount: (count: number) =>
       count === 1 ? `RIGHT · ${count} PLAYER` : `RIGHT · ${count} PLAYERS`,

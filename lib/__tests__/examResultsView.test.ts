@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { en } from '@/i18n/en';
-import { examGroups, examPartRows, examRightLine } from '@/lib/examResultsView';
+import { examGroups, examPartRows, examResultCopy, examRightLine } from '@/lib/examResultsView';
 import type { Question } from '@/lib/questionEngine';
 import type { QuestionResult } from '@/stores/session';
 
@@ -141,5 +141,36 @@ describe('examRightLine', () => {
       text: 'MF',
       spoken: 'Midfield',
     });
+  });
+});
+
+describe('examResultCopy', () => {
+  const base = { total: 23, teamName: 'Spain', season: '2026' };
+
+  it('a la escuadra: the title and the verdict', () => {
+    expect(examResultCopy({ ...base, tier: 'excellent' }, en)).toEqual({
+      title: 'A la escuadra',
+      verdict: { text: 'Spain · 2026, exam mode. All 23, from the shirt numbers alone.' },
+    });
+  });
+
+  it('passed: "Exam passed", with no line under it', () => {
+    expect(examResultCopy({ ...base, tier: 'passed' }, en)).toEqual({
+      title: 'Exam passed',
+      verdict: null,
+    });
+  });
+
+  it('failed: what to learn, and the score that passes, spoken in words', () => {
+    expect(examResultCopy({ ...base, tier: 'fail' }, en)).toEqual({
+      title: 'These are the ones to learn',
+      verdict: { text: 'Score 19/23 to pass.', spoken: 'Score 19 of 23 to pass.' },
+    });
+  });
+
+  it("takes the pass mark from the exam's own length", () => {
+    expect(examResultCopy({ ...base, total: 28, tier: 'fail' }, en).verdict?.text).toBe(
+      'Score 23/28 to pass.',
+    );
   });
 });

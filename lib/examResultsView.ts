@@ -2,9 +2,12 @@
 // the players in two groups, a missed card's rows, a right row's line. No
 // React, so Vitest runs it.
 import type { Messages } from '@/i18n/en';
+import { A_LA_ESCUADRA_TITLE } from '@/i18n/names';
 import type { SupportedLanguage } from '@/i18n/resolveLanguage';
 import type { QuestionPart } from '@/lib/questionEngine';
+import type { ResultTier } from '@/lib/resultsView';
 import { isPosition, optionText, PART_SLOT, positionLabel, type SlotKey } from '@/lib/roundView';
+import { passMark } from '@/lib/scoring';
 import type { QuestionResult } from '@/stores/session';
 
 /** The misses first, then the right players, each by shirt number. */
@@ -112,5 +115,34 @@ export function examRightLine(
   return {
     text: rest.map((p) => optionText(p, p.correctIndex, language, messages)).join(' · '),
     spoken: rest.map((p) => spokenOption(p, p.correctIndex, language, messages)).join(', '),
+  };
+}
+
+/** The exam's title and the line under it (spec 2026-12-07 §1, The reveal): a la
+ *  escuadra with its verdict; "Exam passed" alone; or the fail title with the score
+ *  that passes, spoken in words, since a screen reader can read "19/23" as a date. */
+export function examResultCopy(
+  {
+    tier,
+    total,
+    teamName,
+    season,
+  }: { tier: ResultTier; total: number; teamName: string; season: string },
+  messages: Messages,
+): { title: string; verdict: { text: string; spoken?: string } | null } {
+  if (tier === 'excellent') {
+    return {
+      title: A_LA_ESCUADRA_TITLE,
+      verdict: { text: messages.exam.flawlessVerdict(teamName, season, total) },
+    };
+  }
+  if (tier === 'passed') return { title: messages.exam.passedTitle, verdict: null };
+  const mark = passMark(total);
+  return {
+    title: messages.results.failTitle,
+    verdict: {
+      text: messages.exam.toPass(`${mark}/${total}`),
+      spoken: messages.exam.toPass(messages.results.targetSpoken(mark, total)),
+    },
   };
 }

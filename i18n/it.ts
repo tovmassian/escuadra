@@ -228,6 +228,8 @@ export const it: Messages = {
     leave: 'Esci dall’esame',
     flawlessVerdict: (team: string, season: string, count: number) =>
       `${team} · ${season}, modalità esame. Tutti e ${count}, solo con i numeri di maglia.`,
+    passedTitle: 'Esame superato',
+    toPass: (target: string) => `Fai ${target} per superare l’esame.`,
     // "Giusto", as the round says after a right answer; no "giocatori", as
     // `results.missedCount` has none: "i giocatori giusti" reads as the right
     // players for the job.
