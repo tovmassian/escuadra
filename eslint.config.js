@@ -32,6 +32,7 @@ const SILENT_PROPS = [
   'keyboardShouldPersistTaps',
   'behavior',
   'autoCapitalize',
+  'keyboardType',
   'returnKeyType',
   'submitBehavior',
   'autoComplete',
