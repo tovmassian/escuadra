@@ -60,5 +60,5 @@ Modalità esame, e il tuo tempo in ogni partita.
 • Modalità esame: tutta la rosa solo con i numeri di maglia. Scrivi due lettere, scegli il nome e vedi le risposte alla fine; “Non lo so” salta un giocatore
 • Il tempo di ogni partita in Risultati, e un record che ne tiene conto: più punti e, a parità, meno tempo
 • Ora ogni record mostra il tempo accanto al punteggio
-• Una partita senza errori si festeggia “a la escuadra”
-• Rosa: ogni filtro per ruolo mostra quanti giocatori comprende
+• Partita senza errori: i numeri di maglia salgono dietro al punteggio
+• Rosa: filtri per ruolo più grandi e più facili da toccare

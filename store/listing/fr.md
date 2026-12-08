@@ -60,5 +60,5 @@ Mode examen, et ton temps à chaque partie.
 • Mode examen : tout l’effectif à partir des seuls numéros. Écris deux lettres, choisis le nom et découvre les réponses à la fin ; « Aucune idée » passe au joueur suivant
 • Le temps de chaque partie dans Résultats, et un record qui en tient compte : meilleur score, puis meilleur temps
 • Chaque record affiche son temps à côté du score
-• Une partie sans faute se fête « a la escuadra »
-• Effectif : chaque filtre par poste indique son nombre de joueurs
+• Sans-faute : les numéros montent derrière le score
+• Effectif : filtres par poste agrandis, plus faciles à toucher

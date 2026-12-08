@@ -60,5 +60,5 @@ Modo examen y tu tiempo en cada ronda.
 • Modo examen: toda la plantilla solo con los dorsales. Escribe dos letras, elige el nombre y al final verás las respuestas; “No lo sé” pasa al siguiente jugador
 • El tiempo de cada ronda en Resultados, y un récord que lo tiene en cuenta: más puntos y, a igualdad, menos tiempo
 • Cada récord muestra ahora su tiempo junto a los puntos
-• Una ronda sin fallos se celebra “a la escuadra”
-• Los filtros de posición de Plantilla cuentan los jugadores de cada una
+• Ronda sin fallos: los dorsales suben detrás de los puntos
+• Plantilla: filtros de posición más grandes y fáciles de tocar
