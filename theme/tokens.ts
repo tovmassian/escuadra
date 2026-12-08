@@ -622,10 +622,9 @@ export const typography = {
   // The exam's stamp over the "/N" of Results' score (spec 2026-12-07 §1, The
   // stamp): the titles' display face, in capitals. A phrase breaks only between
   // words, into lines of up to `sizes.stamp.maxLetters` letters; a longer word
-  // sets smaller, never below 10 pt (`stampText`). Ten of the widest letter, W,
-  // set 147.5 pt, a 181.5 pt stamp, which fits right of any exam count on a
-  // 360 pt screen with 3 pt to spare; the catalogs' widest, AUSGEZEICHNET at
-  // 10 pt, sets 108 pt.
+  // sets smaller, never below 10 pt (`stampText`). No stamp is wider than
+  // `sizes.stamp.maxWidth`, which fits right of any exam count on a 360 pt
+  // screen with 33 pt to spare.
   stamp: {
     fontFamily: 'Archivo-SemiExpandedExtraBold',
     fontSize: 13,
@@ -1354,20 +1353,27 @@ export const sizes = {
   // than `maxLetters` letters (a single long word) sets smaller, as wide as
   // `maxLetters` (`stampText`), so a word never breaks: a 13-letter word sets at
   // 13 × 10/13 = 10 pt.
+  // `maxWidth` is the widest stamp the layouts are sized for, frame included,
+  // untilted, at 1×. The catalogs' widest is AUSGEZEICHNET at 10 pt, 141.6 pt;
+  // 150 leaves 116 pt of text, ten capitals averaging 0.85 em (H, N, U and D
+  // are 0.84 to 0.89; E, S and T 0.76 to 0.78), or a longer word at that
+  // average set smaller. `lib/__tests__/resultsView.test.ts` measures every
+  // catalog's stamp from the face's advances against it.
   // `overTail` hangs it over the "/N" of Results' score, where the corner was,
   // out of the row's layout, so neither the score nor anything under it moves.
   // Its left is `left` in from the tail's: the count's −4 tracking puts a 7's
   // bar 3.1 pt past that edge and the tilt takes the stamp's corner up to 3 pt
   // back, which leaves 2 pt between them (1 pt at `fontScaleCap.display`). Its
   // bottom is `lift` above the tail's box, whose top is about the slash's
-  // (Archivo, 0.736 em), so the tilted lower corner of every catalog word's
-  // stamp clears the slash by 2 pt or more. It hangs in a box `room` wide,
-  // wider than any stamp (ten Ws at `fontScaleCap.display` are 211 pt), so the
-  // tail's narrow box never wraps its word.
+  // (Archivo, 0.736 em), so the tilted lower corner of a stamp up to `maxWidth`
+  // clears the slash by 1.6 pt or more. It hangs in a box `room` wide, wider
+  // than a `maxWidth` stamp at `fontScaleCap.display` (173 pt), so the tail's
+  // narrow box never wraps its word.
   stamp: {
     maxLetters: 10,
+    maxWidth: 150,
     overTail: { left: 8, lift: 12 },
-    room: 220,
+    room: 180,
     rotate: -8,
     border: 3,
     innerBorder: 1,
@@ -1436,10 +1442,12 @@ export const sizes = {
     gridGap: 26, // title to the squares
     // The picture's stamp, over its "/N" as on Results (`sizes.stamp.overTail`,
     // here at this layout), is Results' at `stampScale`, before the card's own
-    // scale: ten of the widest capitals, a 123 pt stamp, fit right of "33"
-    // inside the 304 pt content width (169 for "33", 8 in, 125 with the tilt).
-    stampScale: 0.68,
-    stampOverTail: { left: 8, lift: 10 },
+    // scale: a `sizes.stamp.maxWidth` stamp, 127.5 pt here, fits right of "33"
+    // inside the 304 pt content width (169.2 for "33", 4 in, 130 with a
+    // two-line stamp's tilt: 303.2). It sits 4 in, not Results' 8: here its
+    // corner is below a 7's bar, and the nearest ink, an 8's bowl, is 2 pt clear.
+    stampScale: 0.85,
+    stampOverTail: { left: 4, lift: 10 },
   },
   // Every bottom sheet (`Sheet`): its grab handle and its close button.
   sheet: { handleWidth: 36, handleHeight: 5, close: 36 },

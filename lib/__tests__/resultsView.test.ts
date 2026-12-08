@@ -16,6 +16,7 @@ import {
 } from '../resultsView';
 import { CATALOGS } from '@/i18n/catalogs';
 import { sizes, typography } from '@/theme/tokens';
+import { fontAdvances } from './fontAdvances';
 import { passMark } from '@/lib/scoring';
 import type { QuestionResult } from '@/stores/session';
 
@@ -385,6 +386,29 @@ describe('stampText', () => {
           expect(line.toUpperCase().length * fit, `${language} ${line}`).toBeLessThanOrEqual(
             maxLetters,
           );
+        }
+      }
+    }
+  });
+
+  it("sets no catalog's stamp wider than `sizes.stamp.maxWidth`, measured from the face", () => {
+    const box = sizes.stamp;
+    const type = typography.stamp;
+    const advance = fontAdvances(
+      new URL(`../../assets/fonts/archivo/${type.fontFamily}.ttf`, import.meta.url),
+    );
+    // Each side: the outer border, the gap, the drawn line and the word's padding.
+    const frame = 2 * (box.border + box.inset + box.innerBorder + box.padX);
+    for (const [language, messages] of Object.entries(CATALOGS)) {
+      for (const stamp of ['failed', 'passed', 'excellent'] as const) {
+        const { text, fit } = stampText(stampWord(stamp, messages), box.maxLetters);
+        for (const line of text.split('\n')) {
+          // Every letter at the fitted size, with the tracking after it, as the stamp sets it.
+          const letters = [...line.toUpperCase()].reduce(
+            (width, char) => width + (advance(char) * type.fontSize + type.letterSpacing) * fit,
+            0,
+          );
+          expect(letters + frame, `${language} ${line}`).toBeLessThanOrEqual(box.maxWidth);
         }
       }
     }
