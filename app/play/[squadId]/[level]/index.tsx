@@ -181,7 +181,7 @@ export default function Question() {
           aLaEscuadra: isFlawless(score.correct, score.attempted),
           previousBest,
           ...missesByPart(session.results, level),
-          seconds: roundSeconds(useSession.getState().activeMs),
+          seconds: roundSeconds(useSession.getState().activeMs, level),
         });
       }
       router.replace({

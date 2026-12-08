@@ -201,9 +201,11 @@ export function textSizeBucket(fontScale: number): TextSize {
   return fontScale <= 1.35 ? 'large' : 'largest';
 }
 
-/** A round's active time, to the nearest 10 seconds, capped at 10 minutes. */
-export function roundSeconds(ms: number): number {
-  return Math.min(600, Math.max(0, Math.round(ms / 10_000) * 10));
+/** A round's active time, to the nearest 10 seconds: a level's capped at 10
+ *  minutes, an exam's at an hour, since an exam often runs past 10 (2.1.0). */
+export function roundSeconds(ms: number, level: RoundLevel): number {
+  const cap = level === 'exam' ? 3600 : 600;
+  return Math.min(cap, Math.max(0, Math.round(ms / 10_000) * 10));
 }
 
 /** How long a non-empty search must find nothing before `picker.noResults`. */

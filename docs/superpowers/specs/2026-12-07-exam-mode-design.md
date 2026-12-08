@@ -206,7 +206,9 @@ in the store build (guardrail 4).
 - `tips.closed`: `screen` gains `'exam'`.
 - `result.shared` is unchanged: the exam has no Share.
 - **Time adds nothing new:** `seconds` already goes with every round, and best times stay on
-  the device.
+  the device. An exam's is capped at an hour, not a level's 10 minutes, since an exam often
+  runs past 10: it adds values to `seconds`, with the same meaning, and About's "roughly how
+  long it took" still holds.
 - **Nothing typed is ever sent.** About already says statistics never include "your answers
   or anything you type"; that stays true. `lib/__tests__/telemetryEvents.test.ts` pins the
   allowlist, and every new property is a number or an enum value.

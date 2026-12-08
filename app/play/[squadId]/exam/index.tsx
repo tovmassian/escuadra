@@ -116,7 +116,7 @@ export default function Exam() {
       aLaEscuadra: isFlawless(score.correct, score.attempted),
       previousBest: previousBestValue(best),
       ...examMisses(session.results),
-      seconds: roundSeconds(activeMs),
+      seconds: roundSeconds(activeMs, 'exam'),
       total,
     });
     router.replace({ pathname: '/play/[squadId]/exam/results', params: { squadId } });

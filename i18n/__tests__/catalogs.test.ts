@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { CATALOGS } from '../catalogs';
 import { en } from '../en';
-import { catalogLeaves } from '../leaves';
+import { catalogLeaves, SAMPLE_ARGS } from '../leaves';
 import { SUPPORTED_LANGUAGES, type Language } from '../resolveLanguage';
 
 // Texts that are rightly the same as in English, by language, each with a
@@ -145,8 +145,7 @@ describe.each(SUPPORTED_LANGUAGES)('the %s catalog', (language) => {
   it('prints every value it is given unchanged', () => {
     const wrong = leaves.filter((leaf) => {
       // These take a date or a time, not values to write into the text.
-      const takesObject = ['formats.date', 'formats.longDate', 'common.timeSpoken'];
-      if (!leaf.call || takesObject.includes(leaf.path)) {
+      if (!leaf.call || Object.hasOwn(SAMPLE_ARGS, leaf.path)) {
         return false;
       }
       const values = Array.from({ length: leaf.arity }, (_, i) => `Qx${i}`);

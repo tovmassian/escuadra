@@ -17,7 +17,7 @@ export function trackLeftRound(): void {
     level: left.level,
     question: left.question,
     score: left.score,
-    seconds: roundSeconds(left.activeMs),
+    seconds: roundSeconds(left.activeMs, left.level),
     ...(left.level === 'exam' ? { total: left.total } : {}),
   });
 }

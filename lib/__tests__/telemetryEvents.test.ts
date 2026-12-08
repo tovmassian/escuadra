@@ -263,7 +263,19 @@ describe('the buckets', () => {
     [3_600_000, 600],
     [-5, 0],
   ])('rounds %i ms of play to %i seconds', (ms, seconds) => {
-    expect(roundSeconds(ms)).toBe(seconds);
+    expect(roundSeconds(ms, 1)).toBe(seconds);
+    expect(roundSeconds(ms, 3)).toBe(seconds);
+  });
+
+  // An exam often runs past a level's 10 minutes (2.1.0): its cap is an hour.
+  it.each([
+    [61_000, 60],
+    [900_000, 900],
+    [3_600_000, 3600],
+    [7_200_000, 3600],
+    [-5, 0],
+  ])('rounds %i ms of an exam to %i seconds', (ms, seconds) => {
+    expect(roundSeconds(ms, 'exam')).toBe(seconds);
   });
 });
 
