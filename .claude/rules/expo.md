@@ -40,6 +40,11 @@ navigator sets it too. Its edits are tested in `plugins/__tests__/`.
   `useRef<FlatList<T>>` stands. Deep imports from `react-native/Libraries/*` are type errors.
 - `ImageSourcePropType` now admits readonly arrays, which `expo-image` refuses; a
   `require()`d image is `ImageRequireSource` (`scripts/gen-flags.ts`).
+- Edge to edge, Android no longer resizes the window for the keyboard: a
+  `KeyboardAvoidingView` needs `behavior="padding"` on both platforms, and its padding
+  already covers the bottom inset, so a column drops that inset while the keyboard is up
+  (`hooks/useKeyboardUp.ts`). `accessibilityState.disabled` on a `TextInput` calls
+  `setEnabled(false)` on Android and drops the keyboard: hide the field instead.
 - `expo-router` makes `@expo/ui` and `expo-symbols` optional peers, and `web.output`
   defaults to `"server"`: `app.json` keeps `"static"`.
 - Metro writes indexed source maps (`sections`), which `sourceMapSources` in

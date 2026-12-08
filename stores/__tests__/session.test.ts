@@ -47,7 +47,9 @@ function currentSlots(): Slot[] {
   const state = useSession.getState();
   const question = state.questions[state.currentIndex];
   const result = state.results[state.currentIndex];
-  if (!question || !result || state.level === null) throw new Error('no question in play');
+  if (!question || !result || state.level === null || state.level === 'exam') {
+    throw new Error('no question in play');
+  }
   return slotStates(question, result, state.currentPartIndex, squad.kind, state.level);
 }
 
@@ -267,5 +269,164 @@ describe('session store', () => {
       .join(',');
 
     expect(b).not.toEqual(a);
+  });
+});
+
+describe('an exam', () => {
+  const player = (id: string, club: string | null): Player => ({
+    id,
+    name: id.toUpperCase(),
+    fullName: id,
+    birth: null,
+    position: 'MF',
+    nationality: 'Spain',
+    club,
+    photo: null,
+    wikiTitle: null,
+  });
+  const examRoster: RosterEntry[] = [
+    { member: { playerId: 'a', no: 1 }, player: player('a', 'Barcelona') },
+    { member: { playerId: 'b', no: 2 }, player: player('b', 'Girona') },
+  ];
+  const examSquad: Squad = {
+    id: 'test',
+    kind: 'nation',
+    name: 'Test',
+    season: '2026',
+    primaryColor: '#000000',
+    secondaryColor: '#ffffff',
+    verified: true,
+    marker: { bands: ['#000000'], orientation: 'vertical' },
+    lastUpdated: '2026-12-01',
+    source: '',
+    members: [],
+  };
+  const pools = { clubs: ['Barcelona', 'Girona'], nationalities: ['Spain'] };
+  const start = () => useSession.getState().startExam(examSquad, examRoster, pools, 3);
+  const right = () => {
+    const s = useSession.getState();
+    const part = s.questions[s.currentIndex]?.parts[s.currentPartIndex];
+    if (!part) throw new Error('no part');
+    return part.correctIndex;
+  };
+
+  beforeEach(() => {
+    useSession.getState().reset();
+  });
+
+  it('starts at the first player, as an exam', () => {
+    start();
+    const s = useSession.getState();
+    expect(s.level).toBe('exam');
+    expect(s.phase).toBe('playing');
+    expect(s.questions).toHaveLength(2);
+  });
+
+  it('asks every part even after a wrong one, then moves on by itself', () => {
+    start();
+    useSession.getState().answerPart(right() === 0 ? 1 : 0); // a wrong name
+    expect(useSession.getState().currentPartIndex).toBe(1);
+    useSession.getState().answerPart(right());
+    useSession.getState().answerPart(right());
+    const s = useSession.getState();
+    expect(s.results[0]?.correct).toBe(false);
+    expect(s.currentIndex).toBe(1);
+    expect(s.currentPartIndex).toBe(0);
+  });
+
+  it("ends the player on Don't know, the later parts unanswered", () => {
+    start();
+    useSession.getState().answerPart(right());
+    useSession.getState().answerPart(null);
+    const [first] = useSession.getState().results;
+    expect(first?.dontKnowAt).toBe(1);
+    expect(first?.parts[1]).toBeNull();
+    expect(first?.parts[2]).toBeNull();
+    expect(first?.correct).toBe(false);
+    expect(useSession.getState().currentIndex).toBe(1);
+  });
+
+  it('completes after the last player', () => {
+    start();
+    for (let i = 0; i < 6; i++) useSession.getState().answerPart(right());
+    const s = useSession.getState();
+    expect(s.phase).toBe('complete');
+    expect(s.results.every((r) => r.correct === true)).toBe(true);
+    // The part stays where the last answer left it: the screen redraws nothing
+    // as Results opens.
+    expect(s.currentIndex).toBe(1);
+    expect(s.currentPartIndex).toBe(2);
+  });
+
+  it('ignores answers once the exam is complete, so a double tap changes nothing', () => {
+    start();
+    for (let i = 0; i < 6; i++) useSession.getState().answerPart(right());
+    const before = structuredClone(useSession.getState().results);
+    useSession.getState().answerPart(0);
+    useSession.getState().answerPart(null);
+    expect(useSession.getState().results).toEqual(before);
+    expect(useSession.getState().phase).toBe('complete');
+  });
+
+  it("completes on Don't know on the last player, with that player's parts unanswered", () => {
+    start();
+    for (let i = 0; i < 3; i++) useSession.getState().answerPart(right());
+    useSession.getState().answerPart(null);
+    const s = useSession.getState();
+    expect(s.phase).toBe('complete');
+    expect(s.results[0]?.correct).toBe(true);
+    expect(s.results[1]?.dontKnowAt).toBe(0);
+    expect(s.results[1]?.parts.every((p) => p === null)).toBe(true);
+    expect(s.results[1]?.correct).toBe(false);
+    expect(s.currentIndex).toBe(1);
+    expect(s.currentPartIndex).toBe(0);
+  });
+
+  it("ends the player on Don't know at the first part", () => {
+    start();
+    useSession.getState().answerPart(null);
+    const s = useSession.getState();
+    expect(s.results[0]?.dontKnowAt).toBe(0);
+    expect(s.results[0]?.parts.every((p) => p === null)).toBe(true);
+    expect(s.results[0]?.correct).toBe(false);
+    expect(s.currentIndex).toBe(1);
+    expect(s.currentPartIndex).toBe(0);
+  });
+
+  it("keeps a player wrong when the last part is right after an earlier Don't know", () => {
+    start();
+    useSession.getState().answerPart(null);
+    for (let i = 0; i < 3; i++) useSession.getState().answerPart(right());
+    const s = useSession.getState();
+    expect(s.phase).toBe('complete');
+    expect(s.results[0]?.correct).toBe(false);
+    expect(s.results[1]?.correct).toBe(true);
+  });
+
+  it("ignores Don't know on a level", () => {
+    useSession.getState().startRound(
+      examSquad,
+      [...examRoster, ...examRoster, ...examRoster].map((r, i) => ({
+        ...r,
+        member: { ...r.member, no: i + 1 },
+        player: { ...r.player, id: `${r.player.id}${i}` },
+      })),
+      1,
+      3,
+    );
+    useSession.getState().answerPart(null);
+    const s = useSession.getState();
+    expect(s.results[0]?.parts[0]).toBeNull();
+    expect(s.results[0]?.dontKnowAt).toBeUndefined();
+    expect(s.results[0]?.correct).toBeNull();
+    expect(s.currentPartIndex).toBe(0);
+  });
+
+  it('keeps the best a round had to beat until a new round starts', () => {
+    start();
+    useSession.getState().setPreviousBest({ score: 1, squadUpdated: '2026-12-01', ms: 9_000 });
+    expect(useSession.getState().previousBest?.score).toBe(1);
+    start();
+    expect(useSession.getState().previousBest).toBeUndefined();
   });
 });

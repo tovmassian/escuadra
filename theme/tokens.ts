@@ -129,8 +129,6 @@ export interface Palette {
   // ---- 2.0 Settings (#175) ----
   /** A settings switch's thumb, in either state. */
   switchThumb: string;
-  /** The SOON chip's fill on Coming next. Translucent. */
-  soonBg: string;
   /** The Escuadra mark on the brand plate (Settings' Rate card). */
   plateMark: string;
   // ---- 2.0 team picker (#176) ----
@@ -245,7 +243,6 @@ const darkRoles = {
   nextFill: 'rgba(97,189,103,0.2)',
   link: '#8fb4ff',
   hairline: '#23272e',
-  soonBg: 'rgba(255,255,255,0.08)',
   ctaMuted: '#4b4f56',
   markerRing: 'rgba(255,255,255,0.12)',
   wallLine: '#33353a',
@@ -301,7 +298,6 @@ const lightRoles = {
   nextFill: 'rgba(47,143,62,0.14)',
   link: '#2f56c6',
   hairline: '#e3e5e9',
-  soonBg: 'rgba(20,22,26,0.06)',
   ctaMuted: '#b4b8bb',
   markerRing: 'rgba(20,22,26,0.12)',
   wallLine: '#d7d8da',
@@ -433,6 +429,15 @@ export const ladderHero = {
   veilFloor: { dark: 0.4, light: 0.5 },
 } as const;
 
+// The exam question screen's banner (the Exam boards): the squad's bands under
+// a wash of the palette's `background`, at least this much, which
+// `heroTextAlpha` raises where a band needs it; the chips over it are the same
+// ground, `chipWash` thick, so a chip reads on any band.
+export const examBannerWash = {
+  veil: { dark: 0.62, light: 0.74 },
+  chipWash: { dark: 0.72, light: 0.86 },
+} as const;
+
 // Home's number wall (#181). Archivo ExtraCondensed Black at `fontSize`, rows
 // `rowHeight` apart (the canvas's 0.86 line height); `baseline` is where a
 // number sits in its row, as CSS centres the font's 878 ascent and 210 descent
@@ -494,6 +499,22 @@ export const typography = {
   statMono: { fontFamily: 'IBMPlexMono-SemiBold', fontWeight: '600' as const, fontSize: 15 },
   statMonoSmall: { fontFamily: 'IBMPlexMono-SemiBold', fontWeight: '600' as const, fontSize: 13 },
   statMonoTiny: { fontFamily: 'IBMPlexMono-SemiBold', fontWeight: '600' as const, fontSize: 12 },
+  // Results' time box (spec 2026-12-07 §2): TIME and YOUR BEST or BEFORE over
+  // their values, and the NEW BEST tag.
+  timeLabel: {
+    fontFamily: 'IBMPlexMono-SemiBold',
+    fontWeight: '600' as const,
+    fontSize: 11,
+    letterSpacing: 1.5,
+    textTransform: 'uppercase' as const,
+  },
+  timeValue: { fontFamily: 'IBMPlexMono-Bold', fontSize: 22 },
+  timeTag: {
+    fontFamily: 'IBMPlexMono-Bold',
+    fontSize: 10,
+    letterSpacing: 1,
+    textTransform: 'uppercase' as const,
+  },
   // Team-row names — one step down from `body`.
   rowTitle: { fontFamily: 'Inter-SemiBold', fontWeight: '600' as const, fontSize: 15 },
   // The lockup's lowercase 'escuadra', in Archivo SemiExpanded ExtraBold, as the 2.0 canvas sets it.
@@ -598,6 +619,22 @@ export const typography = {
     marginVertical: -22,
     letterSpacing: -4,
   },
+  // The exam's stamp over the "/N" of Results' score (spec 2026-12-07 §1, The
+  // stamp): the titles' display face, in capitals. A phrase breaks only between
+  // words, into lines of up to `sizes.stamp.maxLetters` letters; a longer word
+  // sets smaller, never below 10 pt on Results (8.5 pt on the picture,
+  // `sizes.shareCard.stampScale`; `stampText`). No stamp is wider than
+  // `sizes.stamp.maxWidth`, which fits right of any exam count on a 360 pt
+  // screen with 33 pt to spare at 1×; at 1.2× a `maxWidth` stamp reaches about
+  // 15 pt into the side padding.
+  stamp: {
+    fontFamily: 'Archivo-SemiExpandedExtraBold',
+    fontSize: 13,
+    lineHeight: 15,
+    letterSpacing: 0.5,
+    textTransform: 'uppercase' as const,
+    textAlign: 'center' as const,
+  },
   // The shirt number on a player card (Results, Study).
   cardNumber: {
     fontFamily: 'Archivo-ExtraCondensedBlack',
@@ -656,6 +693,19 @@ export const typography = {
   },
   // A player card's name and its line.
   cardName: { fontFamily: 'Inter-Bold', fontSize: 15 },
+  // Exam mode's Results: a missed card's shirt number, name, its rows' slot
+  // labels and values, and a right row's number and name.
+  examCardNumber: { fontFamily: 'Archivo-ExtraCondensedBlack', fontSize: 36, lineHeight: 33 },
+  examCardName: { fontFamily: 'Inter-ExtraBold', fontSize: 18 },
+  examPartLabel: {
+    fontFamily: 'IBMPlexMono-SemiBold',
+    fontWeight: '600' as const,
+    fontSize: 10.5,
+    letterSpacing: 1,
+  },
+  examPartValue: { fontFamily: 'Inter-SemiBold', fontWeight: '600' as const, fontSize: 14 },
+  examRowNumber: { fontFamily: 'Archivo-ExtraCondensedBlack', fontSize: 28 },
+  examRowName: { fontFamily: 'Inter-Bold', fontSize: 16 },
   cardLine: { fontFamily: 'Inter-Medium', fontWeight: '500' as const, fontSize: 11.5 },
   // The shirt number under each round-strip segment.
   stripNumber: { fontFamily: 'IBMPlexMono-SemiBold', fontWeight: '600' as const, fontSize: 10.5 },
@@ -735,8 +785,6 @@ export const typography = {
   rowNumber: { fontFamily: 'IBMPlexMono-Bold', fontSize: 14 },
   rowAffiliation: { fontFamily: 'Inter-Medium', fontWeight: '500' as const, fontSize: 12.5 },
   avatarNumber: { fontFamily: 'Archivo-ExtraCondensedBlack', fontSize: 20 },
-  // The count after a filter pill's label ("GK 3").
-  filterCount: { fontFamily: 'IBMPlexMono-SemiBold', fontWeight: '600' as const, fontSize: 11.5 },
   // ---- 2.0 Settings (#175) ----
   // Settings' and the team picker's screen title.
   displayTitle: {
@@ -884,6 +932,10 @@ export const typography = {
   },
   // First run's "Star a team and it waits for you here."
   homeHint: { fontFamily: 'Inter-Medium', fontWeight: '500' as const, fontSize: 14 },
+  // Exam mode's suggestion: the typed prefix is `bodyStrong`, the rest this.
+  examRow: { fontFamily: 'Inter-Medium', fontWeight: '500' as const, fontSize: 17 },
+  // Exam mode's position chip: the code, over its word.
+  examPositionCode: { fontFamily: 'IBMPlexMono-Bold', fontSize: 20 },
   // ---- 2.0 How to play (#183) ----
   // "HOW TO PLAY · 1/3".
   tipKicker: {
@@ -933,6 +985,7 @@ export const fontScaleCap = { display: 1.2, button: 2, rail: 1.1 } as const;
 // 1.5px is the option-card default; 2px marks the emphasised "correct,
 // unpicked" card in the incorrect-reveal state.
 export const borderWidths = {
+  none: 0,
   hairline: 1,
   thick: 1.5,
   emphasis: 2,
@@ -986,6 +1039,10 @@ export const durations = {
   partStagger: 20, // between tiles rising in for the next part
   tileStagger: 25, // between tiles rising in for the next question
   autoAdvance: 1200,
+  // Not an animation either: after the exam moves to its next part, a press is
+  // ignored this long, so a double tap on a suggestion cannot answer the next
+  // part's chip beneath it (`pressIgnored`, lib/examView.ts).
+  examPartGuard: 250,
 } as const;
 
 // Dragging a bottom sheet down by its handle or title (`Sheet`). The drag takes
@@ -1127,6 +1184,12 @@ export const strikeTiming: Record<'excellent' | 'passed', StrikeTiming> = {
   },
 };
 
+// The exam's stamp landing over Results' score (spec 2026-12-07 §1, The stamp):
+// it starts `fromScale` times its size and presses down to 1 over `duration` ms,
+// under the 300 ms rule. The duration follows `MOTION_TIME_SCALE` with its
+// neighbours; the scale does not.
+export const stampMotion = { fromScale: 1.6, duration: t(180) } as const;
+
 // The Results screen's timeline (spec §6), at MOTION_TIME_SCALE 1. It is the
 // celebration carve-out, so it may run past the mid-round 300 ms budget.
 // - The strip fills first, segment by segment.
@@ -1143,17 +1206,55 @@ export const resultsTimeline = {
   circleStagger: t(40),
   actionsAfter: t(220),
   actionsStagger: t(40),
-  // After an a la escuadra round, the store-rating request (#57,
-  // lib/storeReview.ts) waits this long. The wait starts each time Results
-  // gains focus, so first as it opens, and again when the share or
-  // photo-credits sheet closes. The celebration is over by 1,200 ms (the
-  // strike's flash fading), and a beat more lets the score be seen before the
-  // OS may show its dialog. A pause, not an animation.
-  reviewPrompt: t(2000),
-  // How to play's tips on a first Results (#184) wait this long, until the
-  // celebration is over (by 1,200 ms, as above). A pause, not an animation.
-  tips: t(1200),
+  // A fail's or a level's pass's celebration is over by here, the strike's
+  // flash fading; a passed exam's, by here plus its shift (`beats` in
+  // `lib/celebration.ts`). How to play's tips on a first Results (#184) wait for
+  // the celebration's end: that, or a flawless round's end. A pause.
+  celebrated: t(1200),
+  // After an a la escuadra round's celebration ends, the store-rating request
+  // (#57, lib/storeReview.ts) waits this much more, so the score is seen before
+  // the OS may show its dialog. The wait starts again each time Results gains
+  // focus and when the share or photo-credits sheet closes. A pause.
+  reviewPromptAfter: t(800),
+  // A flawless round (spec 2026-12-07 §4), after its strip's last segment has
+  // filled (`stripEnd`): the strike at once, then the title, the verdict, the
+  // wall rising behind the score, the circles' label, the time box, and the
+  // circles, `circleStagger` apart. Read off the canvas's ExamPerfect board.
+  flawless: {
+    title: t(480),
+    verdict: t(520),
+    wall: t(500),
+    label: t(560),
+    time: t(600),
+    list: t(600),
+  },
 } as const;
+
+// The round's shirt numbers behind a flawless score (spec 2026-12-07 §4; the
+// canvas's ExamPerfect and LevelPerfect boards): `rows` rows of outlined numbers
+// in `success`, `fontSize` pt Archivo with no tracking, `gap` apart, each row
+// starting `shift` pt in and sliding `slide` pt in from alternate sides over
+// `rise` ms on the `rise` curve, the whole wall at the theme's `opacity`. It
+// enters once and stands still: no second ambient loop. Part of the flawless
+// celebration's written exception (.claude/rules/design-tokens.md).
+export const roundWall = {
+  fontSize: 84,
+  rowHeight: 81,
+  baseline: 69,
+  stroke: 1.5,
+  gap: 20,
+  rowGap: 4,
+  rows: 3,
+  shift: [-18, -64, -6],
+  top: -8,
+  slide: 56,
+  rise: t(900),
+  opacity: { dark: 0.13, light: 0.16 },
+} as const;
+
+// The NEW BEST tag's fill: `success` at this alpha, per theme (the
+// ExamPerfect board's successBg).
+export const newBestTint = { dark: 0.16, light: 0.12 } as const;
 
 // The launch intro, "the strike" (#182; the 2.0 canvas's OpenStrike artboard). ms
 // from the first frame, read off the canvas's 4 s CSS loop at 40 ms per percent.
@@ -1248,6 +1349,42 @@ export const sizes = {
     results: { arm: 40, bar: 10 },
     ladder: { arm: 20, bar: 5 },
   },
+  // The exam's stamp (spec 2026-12-07 §1, The stamp): the tilt in degrees, the
+  // outer border, the drawn inner rectangle's line, the gap between them, the
+  // word's padding inside the inner rectangle, and the two radii. A line of more
+  // than `maxLetters` letters (a single long word) sets smaller, as wide as
+  // `maxLetters` (`stampText`), so a word never breaks: a 13-letter word sets at
+  // 13 × 10/13 = 10 pt.
+  // `maxWidth` is the widest stamp the layouts are sized for, frame included,
+  // untilted, at 1×. The catalogs' widest is AUSGEZEICHNET at 10 pt, 141.6 pt;
+  // 150 leaves 116 pt of text, ten capitals averaging 0.85 em (H, N, U and D
+  // are 0.84 to 0.89; E, S and T 0.76 to 0.78), or a longer word at that
+  // average set smaller. `lib/__tests__/resultsView.test.ts` measures every
+  // catalog's stamp from the face's advances against it.
+  // `overTail` hangs it over the "/N" of Results' score, where the corner was,
+  // out of the row's layout, so neither the score nor anything under it moves.
+  // Its left is `left` in from the tail's: the count's −4 tracking puts a 7's
+  // bar 3.1 pt past that edge and the tilt takes the stamp's corner up to 3 pt
+  // back, which leaves 2 pt between them (1 pt at `fontScaleCap.display`). Its
+  // bottom is `lift` above the tail's box, whose top is about the slash's
+  // (Archivo, 0.736 em), so the tilted lower corner of a stamp up to `maxWidth`
+  // clears the slash by 1.6 pt or more. It hangs in a box `room` wide, wider
+  // than a `maxWidth` stamp at `fontScaleCap.display` (173 pt), so the tail's
+  // narrow box never wraps its word.
+  stamp: {
+    maxLetters: 10,
+    maxWidth: 150,
+    overTail: { left: 8, lift: 12 },
+    room: 180,
+    rotate: -8,
+    border: 3,
+    innerBorder: 1,
+    inset: 3,
+    padX: 10,
+    padY: 4,
+    radius: 6,
+    innerRadius: 3,
+  },
   // Answer tile heights per grid (spec §2.3).
   answerTile: {
     names4: { normal: 58, compact: 52 }, // 2 x 2
@@ -1262,6 +1399,13 @@ export const sizes = {
   // Study's grid card (its width comes from the column) and Results' missed
   // player card.
   playerCard: { studyHeight: 218, results: { width: 140, height: 184 } },
+  // Exam mode's Results (spec 2026-12-07 §10 proposal 7, the board's numbers): a
+  // missed card's photo, its rows' slot-label column, and a right player's row
+  // with its number column.
+  examCardPhoto: { width: 76, height: 100 },
+  examPartLabel: 40,
+  examRightRow: 52,
+  examRowNumber: 34,
   // Study's list-view avatar.
   avatar: 46,
   // Study's top-bar controls: the Hide names pill's height and the view
@@ -1293,9 +1437,25 @@ export const sizes = {
     cornerArm: 56,
     cornerBar: 14,
     columns: 5,
+    columnsLong: 7, // an exam's squares, past a level's 10
+    maxRows: 4, // a longer round's rows: past 28, more to a row
     squareRadius: 10,
     titleGap: 14, // score to title
     gridGap: 26, // title to the squares
+    // The picture's stamp, over its "/N" as on Results (`sizes.stamp.overTail`,
+    // here at this layout), is Results' at `stampScale`, before the card's own
+    // scale: a `sizes.stamp.maxWidth` stamp, 127.5 pt here, fits right of any
+    // count inside the 304 pt content width: the count, then 4 in and 130 for a
+    // two-line stamp with its tilt. "33" is 169.2, 303.2 in all; the worst count,
+    // "30", is 170.0, 304.0 in all, which reaches the 304 with 0 pt to spare. It
+    // sits 4 in, not Results' 8: here its corner is below a 7's bar, and the
+    // nearest ink, an 8's bowl, is 2 pt clear.
+    // The picture's floor is an accepted exception: the two 13-letter words (de
+    // AUSGEZEICHNET, es SOBRESALIENTE) set at 13 × 0.85 × 10/13 = 8.5 pt here, under
+    // the app's 10 pt floor. The picture is one fixed image, and its stamp reads by
+    // its frame and colour first; Results keeps the 10 pt floor.
+    stampScale: 0.85,
+    stampOverTail: { left: 4, lift: 10 },
   },
   // Every bottom sheet (`Sheet`): its grab handle and its close button.
   sheet: { handleWidth: 36, handleHeight: 5, close: 36 },
@@ -1332,6 +1492,15 @@ export const sizes = {
   // A row in the picker's Your squads card (#179): a little taller than the list's.
   pickerCardRow: 66,
   pickerPill: 40,
+  // Exam mode's list (spec 2026-12-07 §10 proposal 1, the board's numbers): a
+  // suggestion row, over the 44 pt tap minimum; the position chips, two by two.
+  examRow: 46,
+  examPositionChip: 64,
+  // The exam's progress bar, and its banner's least height (the boards' 4 and 108).
+  examProgress: 4,
+  examBanner: 108,
+  // The exam banner's number column: fixed, so the chips beside it hold still.
+  examBannerNumber: 118,
   pickerTab: 44,
   searchField: 52,
   rail: { width: 44, letter: 14 },
@@ -1342,6 +1511,11 @@ export const sizes = {
   ladderFooterFade: 24,
   // A compact rung's level-number column, so every title starts on one line.
   rungNumberColumn: 34,
+  // Exam mode's NOT TAKEN YET on Difficulty: a fixed width, so it wraps to two lines
+  // in every language. At 64 the first line of the French, Italian and German
+  // ("PAS ENCORE", "NON ANCORA", "NOCH NICHT", about 66 pt in the 10 pt mono tag)
+  // did not fit and wrapped to three; English still wraps as the board draws it.
+  examNotTaken: 72,
   // Home (#181): Continue's least height, its flag or marker and its play
   // circle; START TRAINING's height; a starred team's flag or marker in its
   // round button; how far the top fade reaches past the wall's top edge, and

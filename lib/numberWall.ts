@@ -1,7 +1,8 @@
 // Home's number wall (#181): where each shirt number sits in its row, and how
-// far a row has drifted. Pure, so Vitest can hold the loop to its seams; the
+// far a row has drifted; and a flawless Results' still wall, the round's own
+// numbers laid in rows. Pure, so Vitest can hold the loop to its seams; the
 // drawing is components/NumberWall.tsx.
-import { numberWall } from '@/theme/tokens';
+import { numberWall, roundWall } from '@/theme/tokens';
 
 /** A filled number's ink: `textPrimary` or `mark`. */
 export type WallFill = 'primary' | 'mark';
@@ -44,10 +45,14 @@ export interface WallRowLayout {
 }
 
 /** A number's drawn width: its digits' advances plus the tracking between them. */
-export function numberWidth(n: number): number {
+export function numberWidth(
+  n: number,
+  fontSize: number = numberWall.fontSize,
+  tracking: number = numberWall.tracking,
+): number {
   const digits = String(n).split('') as (keyof typeof numberWall.advance)[];
   const advance = digits.reduce((sum, d) => sum + numberWall.advance[d], 0);
-  return (advance * numberWall.fontSize) / 1000 + (digits.length - 1) * numberWall.tracking;
+  return (advance * fontSize) / 1000 + (digits.length - 1) * tracking;
 }
 
 export function layoutRow(row: WallRowSpec, viewport: number): WallRowLayout {
@@ -77,4 +82,29 @@ export function rowOffset(
   'worklet';
   const travelled = direction === 'left' ? progress : 1 - progress;
   return -((phase + travelled * loopWidth) % loopWidth);
+}
+
+export interface RoundWallRow {
+  items: { n: number; x: number }[];
+  /** The side the row slides in from. */
+  from: 'left' | 'right';
+}
+
+/** A flawless round's wall (spec 2026-12-07 §4): its shirt numbers, ascending,
+ *  in `roundWall.rows` rows. Row r starts r × ⌈n / rows⌉ into the sequence and
+ *  wraps, so no two rows line up, and repeats until it runs past `viewport`. */
+export function roundWallLayout(numbers: readonly number[], viewport: number): RoundWallRow[] {
+  const sorted = [...numbers].sort((a, b) => a - b);
+  const step = Math.ceil(sorted.length / roundWall.rows);
+  return Array.from({ length: roundWall.rows }, (_, r): RoundWallRow => {
+    const items: { n: number; x: number }[] = [];
+    let x: number = roundWall.shift[r] ?? 0;
+    for (let i = 0; x < viewport; i++) {
+      const n = sorted[(r * step + i) % sorted.length];
+      if (n === undefined) break;
+      items.push({ n, x });
+      x += numberWidth(n, roundWall.fontSize, 0) + roundWall.gap;
+    }
+    return { items, from: r % 2 === 0 ? 'left' : 'right' };
+  });
 }

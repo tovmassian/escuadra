@@ -1,7 +1,8 @@
 import { EscuadraMark } from '@/components/EscuadraMark';
+import { ExamStamp } from '@/components/ExamStamp';
 import { ESCUADRA_WORDMARK } from '@/i18n/names';
 import { useT } from '@/i18n/useT';
-import type { ShareCardView, ShareItem } from '@/lib/shareResult';
+import { shareColumns, type ShareCardView, type ShareItem } from '@/lib/shareResult';
 import { bannerBands } from '@/lib/stageView';
 import { MARK_VIEWBOX, markGeometry } from '@/theme/brand';
 import { borderWidths, palettes, sizes, spacing, typography } from '@/theme/tokens';
@@ -38,15 +39,17 @@ function scaled<T extends Scalable>(style: T, k: number) {
 }
 
 // The picture a player sends (spec §4.2): the team's bands across the top, the
-// score as the one big thing, a square per question, and the question the
-// receiver will ask themselves. It is always drawn in the dark palette,
-// whatever the app's theme is, so the picture is the same wherever it lands
-// and does not depend on the sender's setting. It carries no photos and no
-// player names (spec §1): a name gives the answer away to the people it is
+// score as the one big thing, a level's corner or the exam's stamp (`ExamStamp`,
+// at rest, over the "/N" as on Results, so the picture is no taller for it),
+// a square per question (5 to a row for a level's 10, more past it),
+// and the question the receiver will ask themselves. It is always drawn in the
+// dark palette, whatever the app's theme is, so the picture is the same wherever
+// it lands and does not depend on the sender's setting. It carries no photos and
+// no player names (spec §1): a name gives the answer away to the people it is
 // meant to challenge, and a photo would need its credit and a network load
-// inside a capture. Every metric is `sizes.shareCard`'s 360 pt layout times
-// `k`, so the same component draws the sheet's small preview and the 1080 px
-// capture. Text never scales with the OS setting, because the bounds are fixed.
+// inside a capture. Every metric is `sizes.shareCard`'s 360 pt layout times `k`,
+// so the same component draws the sheet's small preview and the 1080 px capture.
+// Text never scales with the OS setting, because the bounds are fixed.
 export function ShareCard({ view, items, marker, width, ref }: ShareCardProps) {
   const colors = palettes.dark;
   const t = useT();
@@ -63,15 +66,22 @@ export function ShareCard({ view, items, marker, width, ref }: ShareCardProps) {
   const strikeSize = (card.cornerArm * k * MARK_VIEWBOX) / crossbar.w;
   const unit = strikeSize / MARK_VIEWBOX;
 
-  // The squares fill the content width exactly, `columns` to a row.
+  // The squares fill the content width exactly: 5 to a row for a level's 10, more
+  // for a longer round (`shareColumns`). A longer row draws smaller squares, and
+  // their numbers and corners with them, by `fit`.
   const gap = spacing.xs * k;
-  const squareSide = (width - 2 * card.pad * k - (card.columns - 1) * gap) / card.columns;
-  // Laid out as rows rather than left to wrap: five squares and four gaps
-  // equal the row's width, and a float that overshoots by a hair would push
-  // the fifth onto a row of its own.
+  const inner = width - 2 * card.pad * k;
+  const columns = shareColumns(items.length);
+  // A square's side with `n` to a row: the squares and gaps fill the content width.
+  const side = (n: number) => (inner - (n - 1) * gap) / n;
+  const squareSide = side(columns);
+  const fit = squareSide / side(card.columns);
+  // Laid out as rows rather than left to wrap: the squares and gaps equal the
+  // row's width, and a float that overshoots by a hair would push the last
+  // one onto a row of its own.
   const rows: ShareItem[][] = [];
-  for (let i = 0; i < items.length; i += card.columns) {
-    rows.push(items.slice(i, i + card.columns));
+  for (let i = 0; i < items.length; i += columns) {
+    rows.push(items.slice(i, i + columns));
   }
 
   const styles = StyleSheet.create({
@@ -92,7 +102,18 @@ export function ShareCard({ view, items, marker, width, ref }: ShareCardProps) {
       flexDirection: 'row',
       alignItems: 'baseline',
       marginTop: spacing.xs * k,
-      paddingRight: (card.cornerArm + spacing.lg) * k,
+    },
+    // Room at the right for a level's corner.
+    cornerRoom: { paddingRight: (card.cornerArm + spacing.lg) * k },
+    // The exam's stamp hangs over the tail as on Results (`ResultScore`), out
+    // of the row's layout, in a box wider than any stamp.
+    stamp: {
+      position: 'absolute',
+      left: card.stampOverTail.left * k,
+      bottom: '100%',
+      marginBottom: card.stampOverTail.lift * k,
+      width: sizes.stamp.room * k * card.stampScale,
+      alignItems: 'flex-start',
     },
     count: {
       ...scaled(typography.shareScore, k),
@@ -133,14 +154,14 @@ export function ShareCard({ view, items, marker, width, ref }: ShareCardProps) {
     square: {
       width: squareSide,
       height: squareSide,
-      borderRadius: card.squareRadius * k,
+      borderRadius: card.squareRadius * k * fit,
       borderWidth: borderWidths.emphasis * k,
       alignItems: 'center',
       justifyContent: 'center',
     },
     squareRight: { backgroundColor: colors.success, borderColor: colors.success },
     squareWrong: { backgroundColor: 'transparent', borderColor: colors.error },
-    squareNumber: scaled(typography.shareSquare, k),
+    squareNumber: scaled(typography.shareSquare, k * fit),
     squareNumberRight: { color: colors.background },
     squareNumberWrong: { color: colors.error },
     footer: { gap: spacing.xxs * k },
@@ -174,14 +195,28 @@ export function ShareCard({ view, items, marker, width, ref }: ShareCardProps) {
         <Text style={styles.eyebrow} allowFontScaling={false}>
           {view.eyebrow}
         </Text>
-        <View style={styles.score}>
+        <View style={[styles.score, view.stamp === null ? styles.cornerRoom : null]}>
           <Text style={styles.count} allowFontScaling={false}>
             {view.correct}
           </Text>
-          <Text style={styles.tail} allowFontScaling={false}>
-            /{view.total}
-          </Text>
-          {passed ? (
+          <View>
+            <Text style={styles.tail} allowFontScaling={false}>
+              /{view.total}
+            </Text>
+            {view.stamp !== null ? (
+              <View style={styles.stamp} pointerEvents="none">
+                <ExamStamp
+                  stamp={view.stamp}
+                  palette={colors}
+                  scale={k * card.stampScale}
+                  landAt={null}
+                  settled
+                  allowFontScaling={false}
+                />
+              </View>
+            ) : null}
+          </View>
+          {view.stamp !== null ? null : passed ? (
             <View style={styles.strike} pointerEvents="none">
               <EscuadraMark
                 size={strikeSize}

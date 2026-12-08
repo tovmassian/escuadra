@@ -34,6 +34,7 @@ SO FUNKTIONIERT’S
 Level 1 – eine Rückennummer und ein paar Hinweise (Position, Alter und Verein oder Nationalität); wähle den Spieler aus vier Namen.
 Level 2 – eine Rückennummer, Alter und Verein oder Nationalität; wähle den Namen, dann die Position.
 Level 3 – nur die Rückennummer; wähle unter sechs Namen aus demselben Kader, dann die Position, dann Verein oder Nationalität.
+Prüfungsmodus – der ganze Kader nur anhand der Rückennummern, ohne Fotos und ohne Hinweise; du musst Name, Position und Verein oder Nationalität jedes Spielers auswendig kennen. Während der Prüfung erfährst du nicht, ob eine Antwort richtig war; alle Ergebnisse werden am Ende gezeigt.
 
 Jede Frage zählt als Ganzes. In Level 2 und 3 gibt es den Punkt nur, wenn alle Teile stimmen – Teilpunkte gibt es nicht. Um die Fehler geht es bei der Übung, deshalb zeigt dir die Ergebnisansicht jeden Spieler, den du falsch hattest, zum Wiederholen vor der nächsten Runde.
 
@@ -43,7 +44,7 @@ AUSSERDEM
 • Kaderansicht – sieh dir jeden Kader komplett als Karten oder Liste an und teste dich mit „Ohne Namen“ selbst
 • Deine Teams – markiere ein Team, dann wartet es auf der Startseite auf dich
 • Teile eine Runde als Bild oder als Text
-• Dein Rekord, gespeichert pro Team und pro Level
+• Dein Rekord samt Zeit, gespeichert pro Team, pro Level und für die Prüfung
 • Helles und dunkles Design, standardmäßig passend zur Einstellung deines Geräts
 • Kein Konto, keine Anmeldung, keine Werbung
 
@@ -55,11 +56,9 @@ Die Kaderdaten stammen aus Wikipedia und Wikidata und geben die Saison wieder, d
 
 ## What's new (both, 500)
 
-Neues Design, dazu Runde, Ergebnisansicht und Kaderansicht von Grund auf neu.
-• Spielerfotos von Wikimedia Commons, wo vorhanden, mit Bildnachweis
-• 157 Nationalmannschaften statt 46
-• Jetzt auch auf Deutsch, Spanisch, Französisch und Italienisch
-• Wisch durch deine Fehler oder lerne einen Kader mit Karten oder als Liste
-• Markiere ein Team, um es in „Deine Teams“ zu behalten
-• Teile eine Runde als Bild oder Text
-• Anonyme Nutzungsstatistiken, abschaltbar in den Einstellungen
+Prüfungsmodus und deine Zeit pro Runde.
+• Prüfungsmodus: der ganze Kader nur nach Nummern, ohne Fotos und Hinweise. Kenne Name, Position und Verein oder Nationalität jedes Spielers auswendig; Ergebnisse am Ende
+• Die Zeit jeder Runde in der Ergebnisansicht und ein Rekord, bei dem sie zählt: erst mehr Punkte, dann weniger Zeit
+• Neben jedem Rekord steht seine Zeit
+• Fehlerfreie Runde: Die Rückennummern steigen hinter dem Ergebnis auf
+• Kaderansicht: größere Positionsfilter, leichter anzutippen

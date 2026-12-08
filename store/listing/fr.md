@@ -34,6 +34,7 @@ COMMENT ÇA MARCHE
 Niveau 1 : un numéro de maillot et quelques indices (poste, âge et club ou nationalité) ; choisis le joueur parmi quatre noms.
 Niveau 2 : un numéro, l’âge et le club ou la nationalité ; choisis le nom, puis le poste.
 Niveau 3 : le numéro seul ; choisis le nom parmi six tirés du même effectif, puis le poste, puis le club ou la nationalité.
+Mode examen : tout l’effectif à partir des seuls numéros de maillot, sans photo ni indice ; tu dois connaître par cœur le nom, le poste et le club ou la nationalité de chaque joueur. Pendant l’examen, tu ne sais pas si tes réponses sont justes ; tous les résultats sont dévoilés à la fin.
 
 Chaque question compte pour un point. Aux niveaux 2 et 3, tu ne marques le point que si tu réussis chaque étape : pas de point partiel. Les erreurs sont tout l’intérêt de l’exercice, alors l’écran de résultats montre chaque joueur raté, à revoir avant la partie suivante.
 
@@ -43,7 +44,7 @@ ET AUSSI
 • Effectif : parcours n’importe quel effectif complet en cartes ou en liste, et cache les noms pour te tester
 • Tes équipes : mets une étoile à une équipe, elle t’attendra sur l’écran principal de l’appli
 • Partage une partie en image ou en texte
-• Ton record, enregistré par équipe et par niveau
+• Ton record et son temps, enregistrés par équipe, par niveau et pour l’examen
 • Thèmes clair et sombre, qui suivent par défaut le réglage de ton appareil
 • Sans compte, sans inscription et sans pub
 
@@ -55,11 +56,9 @@ Les données des effectifs sont compilées à partir de Wikipédia et de Wikidat
 
 ## What's new (both, 500)
 
-Nouveau look, avec la partie et les écrans Résultats et Effectif repensés.
-• Photos de joueurs issues de Wikimedia Commons et créditées, si disponibles
-• 157 sélections nationales, contre 46
-• Désormais en français, espagnol, italien et allemand
-• Fais défiler tes erreurs, ou révise un effectif en cartes ou en liste
-• Mets une étoile à une équipe pour la garder dans Tes équipes
-• Partage une partie en image ou en texte
-• Statistiques d’utilisation anonymes, désactivables dans Réglages
+Mode examen, et ton temps à chaque partie.
+• Mode examen : tout l’effectif à partir des seuls numéros, sans photo ni indice. Connais par cœur nom, poste et club ou nationalité de chaque joueur ; résultats à la fin
+• Le temps de chaque partie dans Résultats, et un record qui en tient compte : meilleur score, puis meilleur temps
+• Chaque record affiche son temps à côté du score
+• Sans-faute : les numéros montent derrière le score
+• Effectif : filtres par poste agrandis, plus faciles à toucher

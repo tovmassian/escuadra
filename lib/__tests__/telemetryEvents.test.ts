@@ -58,8 +58,10 @@ describe('TELEMETRY_EVENTS', () => {
         'missedPosition',
         'missedClubOrNationality',
         'seconds',
+        'total',
+        'dontKnow',
       ],
-      'round.left': ['squad', 'kind', 'level', 'question', 'score', 'seconds'],
+      'round.left': ['squad', 'kind', 'level', 'question', 'score', 'seconds', 'total'],
       'study.opened': ['squad', 'kind', 'from', 'view'],
       'study.namesHidden': ['squad', 'kind'],
       'tips.closed': ['screen', 'skipped'],
@@ -140,6 +142,50 @@ describe('buildPayload', () => {
       missedName: '3',
       seconds: '50',
     });
+  });
+
+  it("sends an exam round's total and Don't knows as numbers, and the level as 'exam'", () => {
+    expect(
+      buildPayload('round.completed', {
+        squad: 'spain',
+        kind: 'nation',
+        level: 'exam',
+        score: 20,
+        aLaEscuadra: false,
+        previousBest: 'none',
+        missedName: 3,
+        missedPosition: 2,
+        missedClubOrNationality: 4,
+        seconds: 300,
+        total: 27,
+        dontKnow: 2,
+      }),
+    ).toEqual({
+      squad: 'spain',
+      kind: 'nation',
+      level: 'exam',
+      score: '20',
+      aLaEscuadra: 'false',
+      previousBest: 'none',
+      missedName: '3',
+      missedPosition: '2',
+      missedClubOrNationality: '4',
+      seconds: '300',
+      total: '27',
+      dontKnow: '2',
+    });
+  });
+
+  it("sends an exam's share with the level as 'exam'", () => {
+    expect(
+      buildPayload('result.shared', {
+        squad: 'esp',
+        kind: 'nation',
+        level: 'exam',
+        score: 20,
+        format: 'image',
+      }),
+    ).toEqual({ squad: 'esp', kind: 'nation', level: 'exam', score: '20', format: 'image' });
   });
 
   it('drops keys outside the allowlist even if a caller smuggles them in', () => {
@@ -229,7 +275,19 @@ describe('the buckets', () => {
     [3_600_000, 600],
     [-5, 0],
   ])('rounds %i ms of play to %i seconds', (ms, seconds) => {
-    expect(roundSeconds(ms)).toBe(seconds);
+    expect(roundSeconds(ms, 1)).toBe(seconds);
+    expect(roundSeconds(ms, 3)).toBe(seconds);
+  });
+
+  // An exam often runs past a level's 10 minutes (2.1.0): its cap is an hour.
+  it.each([
+    [61_000, 60],
+    [900_000, 900],
+    [3_600_000, 3600],
+    [7_200_000, 3600],
+    [-5, 0],
+  ])('rounds %i ms of an exam to %i seconds', (ms, seconds) => {
+    expect(roundSeconds(ms, 'exam')).toBe(seconds);
   });
 });
 

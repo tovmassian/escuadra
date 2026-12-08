@@ -6,11 +6,15 @@
 // breaks the whole game: wrong options must be genuinely confusable, not
 // random.
 import { getAge } from './age';
+import { isClub } from './examPools';
 import { createRng, shuffle } from './prng';
 import { ROUND_LENGTH } from './scoring';
 import type { Position, RosterEntry, Squad } from '@/types/squad';
 
 export type Level = 1 | 2 | 3;
+
+/** What a round plays: a level, or Exam mode, which stands beside the ladder. */
+export type RoundLevel = Level | 'exam';
 
 export type QuestionPart =
   | { kind: 'name'; options: string[]; correctIndex: number }
@@ -205,6 +209,76 @@ export function buildRound(opts: BuildRoundOptions): Question[] {
       position: subject.player.position,
       affiliation:
         squad.kind === 'club' ? subject.player.nationality : (subject.player.club ?? '—'),
+      parts,
+    };
+  });
+}
+
+export interface BuildExamOptions {
+  squad: Squad;
+  roster: RosterEntry[];
+  /** `ExamPools.clubs`: every club, ranked. */
+  clubs: readonly string[];
+  /** `ExamPools.nationalities`. */
+  nationalities: readonly string[];
+  /** Defaults to `Date.now()`; tests always pass one. */
+  seed?: number;
+}
+
+/**
+ * Exam mode (spec 2026-12-07 §1): every numbered member, shuffled, each asked
+ * name, position, then club (a nation squad) or nationality (a club squad). Each
+ * part's `options` is the whole pool, so typing finds the answer rather than a
+ * grid offering it. A nation player with no club is asked two parts. Names are
+ * offered once each, so two players with one display name share an option and
+ * either counts.
+ */
+export function buildExam(opts: BuildExamOptions): Question[] {
+  const { squad, roster, clubs, nationalities, seed = Date.now() } = opts;
+  const rng = createRng(seed);
+  const names = Array.from(new Set(roster.map((r) => r.player.name)));
+  const clubOptions = [...clubs];
+  const nationalityOptions = [...nationalities];
+  const numbered = roster.filter(
+    (r): r is RosterEntry & { member: { no: number } } => r.member.no !== null,
+  );
+  if (numbered.length === 0) {
+    throw new Error(`buildExam: squad "${squad.id}" has no numbered members.`);
+  }
+
+  const indexIn = (pool: readonly string[], value: string, what: string) => {
+    const i = pool.indexOf(value);
+    if (i < 0) throw new Error(`buildExam: "${value}" is not in the ${what} pool.`);
+    return i;
+  };
+
+  return shuffle(numbered, rng).map((subject): Question => {
+    const { player } = subject;
+    const parts: QuestionPart[] = [
+      { kind: 'name', options: names, correctIndex: indexIn(names, player.name, 'name') },
+      buildPositionPart(subject),
+    ];
+    if (squad.kind === 'club') {
+      parts.push({
+        kind: 'nationality',
+        options: nationalityOptions,
+        correctIndex: indexIn(nationalityOptions, player.nationality, 'nationality'),
+      });
+    } else if (isClub(player.club)) {
+      parts.push({
+        kind: 'club',
+        options: clubOptions,
+        correctIndex: indexIn(clubOptions, player.club, 'club'),
+      });
+    }
+    return {
+      playerId: player.id,
+      playerName: player.name,
+      memberNo: subject.member.no,
+      // The exam shows no stat chips (spec §1): nothing reads these.
+      age: null,
+      position: player.position,
+      affiliation: squad.kind === 'club' ? player.nationality : (player.club ?? '—'),
       parts,
     };
   });

@@ -47,7 +47,7 @@ describe('starred squads', () => {
 
   it('survives reset, like the other preferences', () => {
     useProgress.getState().toggleStar('spain');
-    useProgress.getState().recordScore('spain', 1, 8, '2026-10-21');
+    useProgress.getState().recordScore('spain', 1, { score: 8, ms: 0 }, '2026-10-21');
     useProgress.getState().reset();
     expect(useProgress.getState().bestScores).toEqual({});
     expect(useProgress.getState().starredSquads).toEqual(['spain']);
@@ -59,20 +59,75 @@ describe('best scores (#180)', () => {
   const NOW = '2026-10-21';
 
   it('keeps the date of the squad a best was set on', () => {
-    useProgress.getState().recordScore('arm', 1, 7, NOW);
-    expect(useProgress.getState().bestScores['arm:1']).toEqual({ score: 7, squadUpdated: NOW });
+    useProgress.getState().recordScore('arm', 1, { score: 7, ms: 0 }, NOW);
+    expect(useProgress.getState().bestScores['arm:1']).toEqual({
+      score: 7,
+      squadUpdated: NOW,
+      ms: 0,
+    });
   });
 
   it('keeps the higher score among rounds on the current squad', () => {
-    useProgress.getState().recordScore('arm', 1, 9, NOW);
-    useProgress.getState().recordScore('arm', 1, 6, NOW);
+    useProgress.getState().recordScore('arm', 1, { score: 9, ms: 0 }, NOW);
+    useProgress.getState().recordScore('arm', 1, { score: 6, ms: 0 }, NOW);
     expect(useProgress.getState().bestScores['arm:1']?.score).toBe(9);
   });
 
   it('replaces an outdated best with a round on the updated squad, even a lower one', () => {
-    useProgress.getState().recordScore('arm', 1, 10, OLD);
-    useProgress.getState().recordScore('arm', 1, 4, NOW);
-    expect(useProgress.getState().bestScores['arm:1']).toEqual({ score: 4, squadUpdated: NOW });
+    useProgress.getState().recordScore('arm', 1, { score: 10, ms: 0 }, OLD);
+    useProgress.getState().recordScore('arm', 1, { score: 4, ms: 0 }, NOW);
+    expect(useProgress.getState().bestScores['arm:1']).toEqual({
+      score: 4,
+      squadUpdated: NOW,
+      ms: 0,
+    });
+  });
+});
+
+describe('recordScore', () => {
+  it('keeps the time, and an equal score in a faster time replaces the best', () => {
+    const { recordScore } = useProgress.getState();
+    recordScore('spain', 1, { score: 8, ms: 100_000 }, '2026-12-01');
+    recordScore('spain', 1, { score: 8, ms: 90_000 }, '2026-12-01');
+    recordScore('spain', 1, { score: 7, ms: 10_000 }, '2026-12-01');
+    expect(useProgress.getState().bestScores['spain:1']).toEqual({
+      score: 8,
+      squadUpdated: '2026-12-01',
+      ms: 90_000,
+    });
+  });
+
+  it("keeps the exam's best under its own key, with its total", () => {
+    useProgress
+      .getState()
+      .recordScore('spain', 'exam', { score: 23, ms: 250_000, total: 27 }, '2026-12-01');
+    expect(useProgress.getState().bestScores['spain:exam']).toEqual({
+      score: 23,
+      squadUpdated: '2026-12-01',
+      ms: 250_000,
+      total: 27,
+    });
+  });
+});
+
+describe('the resets and the exam', () => {
+  beforeEach(() => {
+    useProgress.getState().recordScore('spain', 1, { score: 9, ms: 1 }, '2026-12-01');
+    useProgress
+      .getState()
+      .recordScore('spain', 'exam', { score: 20, ms: 1, total: 27 }, '2026-12-01');
+    useProgress.getState().setLastPlayed('spain', 'exam');
+  });
+
+  it("Start over drops the team's exam with its levels", () => {
+    useProgress.getState().resetSquad('spain');
+    expect(useProgress.getState().bestScores).toEqual({});
+  });
+
+  it('Clear all scores clears the exam and Continue', () => {
+    useProgress.getState().reset();
+    expect(useProgress.getState().bestScores).toEqual({});
+    expect(useProgress.getState().lastPlayed).toBeNull();
   });
 });
 

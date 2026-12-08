@@ -7,6 +7,7 @@
 // that file or data/index.json — see scripts/gen-squads.ts.
 import indexData from '@/data/index.json';
 import playersData from '@/data/players.json';
+import { examPools, type ExamPools } from './examPools';
 import { SQUAD_FILES } from './squads.generated';
 import type { League, Player, RosterEntry, Squad, SquadManifestEntry } from '@/types/squad';
 
@@ -25,6 +26,14 @@ export function squadLeague(id: string): League | undefined {
 
 export function getSquad(id: string): Squad | undefined {
   return SQUAD_FILES[id];
+}
+
+let pools: ExamPools | undefined;
+
+/** The exam's pools from every bundled player, computed on first use. */
+export function getExamPools(): ExamPools {
+  pools ??= examPools(playersData as Player[]);
+  return pools;
 }
 
 export function getPlayer(id: string): Player | undefined {

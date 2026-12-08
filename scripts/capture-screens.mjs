@@ -51,11 +51,15 @@ const OUT_DIR = outDirFor(PROFILE, LANGUAGE);
 // Fixed so a round is reproducible and design can diff turn against turn.
 const SEED = 20260821;
 // The level-1 and nationality shots are in the store listing, and want a subject
-// worth putting in front of a newcomer. These seeds put Lamine Yamal (19, FW) first
+// worth putting in front of a newcomer. These seeds put Lamine Yamal (10, FW) first
 // in Spain's level 1, and Kylian Mbappé (10, FW) first in Real Madrid's level 3,
-// against four different flags. Only those two captures use them, so every other
-// screen still diffs on SEED.
-const LEVEL1_SEED = 20260823;
+// against four different flags. `LEVEL23_SEED` puts Pedri (20, MF, Barcelona) first in
+// Spain's levels 2 and 3. SEED itself lands on Marc Roca (3), who has no Commons photo,
+// so a question shot on it would show the team's colours and no credit: every question
+// capture opens on a seed whose first player has a photo. Only those captures use the
+// dedicated seeds, so every other screen still diffs on SEED.
+const LEVEL1_SEED = 20260827;
+const LEVEL23_SEED = 20260818;
 const NATIONALITY_SEED = 20260845;
 
 // How long to wait after a navigation. The root layout holds the splash until
@@ -80,6 +84,13 @@ const TAP_TO_NEXT_MS = 250;
 // until one has: a shot waits for every image to finish (or this long), then
 // for the photo's fade-in, so it captures the photo rather than a race.
 const IMAGE_TIMEOUT_MS = 15_000;
+// Results show the round's time, and a real clock made it differ on every run.
+// A round is played on a still clock instead (`capture.roundClock`): Date stands
+// at ROUND_CLOCK_START, and each tap moves it on by ROUND_CLOCK_TAP_MS, so a
+// round's time is its number of taps, and the exam's double-tap guard (250 ms)
+// sees every tap well after the one before. Timers and animations run on.
+const ROUND_CLOCK_START = Date.parse('2026-08-23T12:00:00Z');
+const ROUND_CLOCK_TAP_MS = 2_000;
 
 // ---------------------------------------------------------------------------
 // Capture session
@@ -145,11 +156,38 @@ async function openCapture(browser, { colorScheme, suffix }) {
     },
 
     /**
+     * Playwright's `setFixedTime` holds Date still while timers run on, so a
+     * round's time comes from its taps, not from how fast this machine plays
+     * it. `stop` lets Date run again from the real time, once Results has
+     * mounted: the round's clock is off by then, and Results' tips, which time
+     * their settling with Date, open only after the celebration.
+     */
+    roundClock: {
+      taps: null,
+      async start() {
+        capture.roundClock.taps = 0;
+        await page.clock.setFixedTime(ROUND_CLOCK_START);
+      },
+      async tick() {
+        if (capture.roundClock.taps === null) return;
+        capture.roundClock.taps += 1;
+        await page.clock.setFixedTime(
+          ROUND_CLOCK_START + capture.roundClock.taps * ROUND_CLOCK_TAP_MS,
+        );
+      },
+      async stop() {
+        capture.roundClock.taps = null;
+        await page.clock.setSystemTime(Date.now());
+      },
+    },
+
+    /**
      * Tap something by its visible text. `exact` is on by default so an answer
      * label can't match a longer string that happens to contain it.
      */
     async tap(text, { exact = true, wait = REVEAL_MS } = {}) {
       capture.assertLive();
+      await capture.roundClock.tick();
       await page.getByText(text, { exact }).click();
       await page.waitForTimeout(wait);
     },
@@ -157,6 +195,7 @@ async function openCapture(browser, { colorScheme, suffix }) {
     /** Tap something by its `testID`, for controls that have no text of their own to find. */
     async tapId(testId, { wait = REVEAL_MS } = {}) {
       capture.assertLive();
+      await capture.roundClock.tick();
       await page.getByTestId(testId).click();
       await page.waitForTimeout(wait);
     },
@@ -168,6 +207,7 @@ async function openCapture(browser, { colorScheme, suffix }) {
      */
     async tapNext({ wait = REVEAL_MS } = {}) {
       capture.assertLive();
+      await capture.roundClock.tick();
       await page.getByTestId('question-next').click();
       await page.waitForTimeout(wait);
     },
@@ -218,9 +258,9 @@ async function openCapture(browser, { colorScheme, suffix }) {
 const L3_THIRD_PART_SHOTS = [
   {
     file: '08-question-l3',
-    path: `/play/esp/3?seed=${SEED}`,
-    name: 'Robin Le Normand',
-    position: 'DF',
+    path: `/play/esp/3?seed=${LEVEL23_SEED}`,
+    name: 'Pedri',
+    position: 'MF',
   },
   {
     file: '08-question-l3-nationality',
@@ -260,38 +300,39 @@ async function captureLevel3ThirdPart(capture, shot) {
 
 /** The correct answer to each question — a flawless round. */
 const ROUND_ALL_CORRECT = [
-  'Robin Le Normand',
-  'Víctor Muñoz',
-  'Josep Martínez',
-  'Rodri',
-  'Roberto Fernández',
+  'Marc Roca',
+  'Ferran Torres',
+  'Joan García',
+  'Pablo Barrios',
+  'Fabián Ruiz',
   'Mikel Merino',
   'Aymeric Laporte',
+  'Marc Pubill',
+  'Lamine Yamal',
   'Dean Huijsen',
-  'Dani Olmo',
-  'Iván Fresneda',
 ];
 
 /** The same round with the last question deliberately missed — 9/10. */
-const ROUND_ONE_MISS = [...ROUND_ALL_CORRECT.slice(0, -1), 'Dean Huijsen'];
+const ROUND_ONE_MISS = [...ROUND_ALL_CORRECT.slice(0, -1), 'Marc Cucurella'];
 
 /**
- * The first listed option of each question, which lands 1/10. This is the
- * round the failed-tier capture has always shown — it used to be produced by
- * blindly clicking the topmost option — so it stays spelled out here to keep
- * `09-results.png` from moving under an unrelated refactor.
+ * The first listed option of each question, which lands 2/10 (the first option
+ * is right on questions 1 and 7). This is the round the failed-tier capture has
+ * always shown — it used to be produced by blindly clicking the topmost option —
+ * so it stays spelled out here to keep `09-results.png` from moving under an
+ * unrelated refactor.
  */
 const ROUND_FIRST_OPTION = [
-  'Marc Cucurella',
-  'Roberto Fernández',
-  'Unai Simón',
-  'Dani Olmo',
-  'Lamine Yamal',
-  'Fermín López',
-  'Robin Le Normand',
-  'Iván Fresneda',
+  'Marc Roca',
+  'Mikel Oyarzabal',
+  'Álvaro Valles',
+  'Martín Zubimendi',
   'Álex Baena',
-  'Iván Fresneda',
+  'Pedri',
+  'Aymeric Laporte',
+  'Pedro Porro',
+  'Víctor Muñoz',
+  'Álex Grimaldo',
 ];
 
 /** The correct answer to each question of `bar` level 1 at SEED: a flawless club round. */
@@ -318,11 +359,12 @@ const BARCELONA_ALL_CORRECT = [
 // failed round opens the share sheet in both formats and the passed round opens
 // its photo credits. A flawless Barcelona round, whose Results are not shot,
 // opens the share sheet on Image, for the picture's celebrating variant in a
-// club's colours, as the store listing shows it.
+// club's colours, as the store listing shows it. A flawless round's shot skips the
+// celebration by a touch, so it is its end frame whatever the machine's speed.
 const RESULTS_SHOTS = [
   { file: '09-results', answers: ROUND_FIRST_OPTION, then: captureShareSheet },
   { file: '09-results-passed', answers: ROUND_ONE_MISS, then: captureCredits },
-  { file: '09-results-flawless', answers: ROUND_ALL_CORRECT },
+  { file: '09-results-flawless', answers: ROUND_ALL_CORRECT, skipCelebration: true },
   { squad: 'bar', answers: BARCELONA_ALL_CORRECT, then: captureShareSheetImage },
 ];
 
@@ -333,8 +375,9 @@ const RESULTS_SHOTS = [
  * Level 1 asks a single part per question, so each question is one answer tap
  * plus its next control.
  */
-async function captureResults(capture, { file, squad, answers, then }) {
+async function captureResults(capture, { file, squad, answers, skipCelebration, then }) {
   await playRound(capture, answers, squad);
+  if (skipCelebration) await touchScreen(capture);
   // The long pole is the round strip, the strike and the card rise.
   await capture.page.waitForTimeout(SETTLE_MS);
   if (file) await capture.shoot(file);
@@ -347,6 +390,7 @@ async function captureResults(capture, { file, squad, answers, then }) {
  */
 async function playRound(capture, answers, squad = 'esp') {
   const path = `/play/${squad}/1?seed=${SEED}`;
+  await capture.roundClock.start();
   await capture.open(path);
 
   for (const label of answers) {
@@ -362,6 +406,8 @@ async function playRound(capture, answers, squad = 'esp') {
         `the answer labels above no longer match the round this seed builds`,
     );
   }
+  await capture.page.getByTestId('results-primary').waitFor({ state: 'attached' });
+  await capture.roundClock.stop();
 }
 
 /**
@@ -396,6 +442,203 @@ async function captureShareSheetImage(capture) {
 }
 
 // ---------------------------------------------------------------------------
+// Exam mode
+// ---------------------------------------------------------------------------
+
+// Exam mode asks every player of Spain's squad in shirt-number order, and answers by
+// typing, so unlike a level it cannot be listed as option labels: each shirt number
+// is looked up in the squad's data and its player's name, position and club are
+// answered from there. An exam is reached by URL, but its Results only by playing it,
+// as a level's are.
+const EXAM_PATH = `/play/esp/exam?seed=${SEED}`;
+// How long an answered part may take to give way to the next, and how often that is looked at.
+const EXAM_ADVANCE_TIMEOUT_MS = 10_000;
+const EXAM_POLL_MS = 50;
+
+// Where the first exam round goes wrong, by question index (0-based): a wrong
+// position, a wrong name and a Don't know, so Results shows both kinds of miss.
+const EXAM_MISSES = {
+  1: { part: 'position', how: 'wrong' },
+  3: { part: 'name', how: 'wrong' },
+  5: { part: 'name', how: 'dontKnow' },
+};
+
+// A failed exam: two misses more, so 18/23, under the pass mark of 19.
+const EXAM_FAIL_MISSES = {
+  ...EXAM_MISSES,
+  7: { part: 'name', how: 'dontKnow' },
+  9: { part: 'position', how: 'wrong' },
+};
+
+/** Spain's squad by shirt number: `{ name, position, club }`, read from the bundled data. */
+async function examRoster() {
+  const read = async (path) =>
+    JSON.parse(await readFile(new URL(`../data/${path}`, import.meta.url), 'utf8'));
+  const squad = await read('squads/nation/esp.json');
+  const players = new Map((await read('players.json')).map((player) => [player.id, player]));
+  return new Map(
+    squad.members.map(({ playerId, no }) => {
+      const player = players.get(playerId);
+      if (!player) throw new Error(`esp has no player ${playerId} in data/players.json`);
+      return [no, player];
+    }),
+  );
+}
+
+/**
+ * Type into the exam's field and tap the suggestion whose text is exactly `text`: a
+ * short query's list also holds other players, and the first row is not always the one.
+ */
+async function examPick(capture, text) {
+  capture.assertLive();
+  const field = capture.page.getByTestId('exam-field');
+  await field.click();
+  await field.fill('');
+  await field.pressSequentially(text);
+  await capture.roundClock.tick();
+  await capture.page
+    .locator('[data-testid^="exam-suggestion-"]')
+    .filter({ hasText: new RegExp(`^${text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`) })
+    .first()
+    .click();
+}
+
+/** The exam screen's heading: the prompt, which differs on every part of every question. */
+async function examHeading(capture) {
+  return (await capture.page.getByRole('heading').first().innerText()).trim();
+}
+
+/**
+ * Wait for the exam to move on from the part whose heading was `previous`: the next part's
+ * prompt, the next player's number, or Results. Every part has its own heading, so a read
+ * after this is never of the screen just answered.
+ */
+async function waitForNextExamScreen(capture, previous) {
+  const deadline = Date.now() + EXAM_ADVANCE_TIMEOUT_MS;
+  while (!capture.page.url().includes('/results')) {
+    capture.assertLive();
+    if ((await examHeading(capture)) !== previous) return;
+    if (Date.now() > deadline) {
+      throw new Error(`the exam never moved on from "${previous}"`);
+    }
+    await capture.page.waitForTimeout(EXAM_POLL_MS);
+  }
+}
+
+/**
+ * Plays Spain's exam to its Results, answering every part from the squad's data except
+ * those `misses` names. Each question is read off the screen rather than counted: the
+ * position chips mean the position part, a number in the heading the name part, and
+ * the club part has neither; a player with no club is asked only two parts.
+ */
+async function playExam(capture, misses = {}) {
+  const roster = await examRoster();
+  await capture.roundClock.start();
+  await capture.open(EXAM_PATH);
+
+  let player = null;
+  let index = -1;
+  for (let step = 0; step < roster.size * 3 + 3; step++) {
+    if (capture.page.url().includes('/results')) {
+      // The exam's clock stopped with its last answer, so Date runs again before Results
+      // mounts: under a still Date, the failed exam's Results never left the dev build's
+      // "Bundling..." fallback.
+      await capture.roundClock.stop();
+      await capture.page.getByTestId('exam-results-primary').waitFor({ state: 'attached' });
+      return;
+    }
+
+    const heading = await examHeading(capture);
+    const shirt = heading.match(/\d+/);
+    const positionPart = (await capture.page.getByTestId('exam-position-GK').count()) > 0;
+    const part = positionPart ? 'position' : shirt ? 'name' : 'club';
+    if (part === 'name') {
+      player = roster.get(Number(shirt[0]));
+      if (!player) throw new Error(`the exam asked "${heading}", but esp has no such shirt number`);
+      index++;
+    }
+    if (!player) throw new Error(`the exam opened on "${heading}", not on a name part`);
+
+    const miss = misses[index]?.part === part ? misses[index].how : null;
+    if (miss === 'dontKnow') {
+      await capture.tapId('exam-dont-know', { wait: 0 });
+    } else if (part === 'position') {
+      const answer = miss ? (player.position === 'GK' ? 'FW' : 'GK') : player.position;
+      await capture.tapId(`exam-position-${answer}`, { wait: 0 });
+    } else if (part === 'name') {
+      const wrong = [...roster.values()].find((other) => other.name !== player.name);
+      await examPick(capture, miss ? wrong.name : player.name);
+    } else {
+      await examPick(capture, player.club);
+    }
+    await waitForNextExamScreen(capture, heading);
+  }
+  throw new Error(`played ${index + 1} exam questions and never landed on /results`);
+}
+
+/**
+ * The exam's question, captured mid-answer: the list showing under "pe", then, with the
+ * first suggestion picked, the position chips. The tips are already skipped.
+ */
+async function captureExamQuestion(capture) {
+  await capture.open(EXAM_PATH);
+  const field = capture.page.getByTestId('exam-field');
+  await field.click();
+  await field.pressSequentially('pe');
+  await capture.page.locator('[data-testid^="exam-suggestion-"]').first().waitFor();
+  await capture.shoot('10-exam-question');
+
+  await capture.page.locator('[data-testid^="exam-suggestion-"]').first().click();
+  await capture.page.getByTestId('exam-position-GK').waitFor();
+  await capture.shoot('10-exam-position');
+}
+
+/**
+ * A touch on the screen, which the browser has no mouse event for: Results listens for
+ * `touchstart` to skip its celebration. The event carries a real `Touch`, as the
+ * responder system reads its fields.
+ */
+async function touchScreen(capture) {
+  capture.assertLive();
+  await capture.page.evaluate(() => {
+    const x = window.innerWidth / 2;
+    const y = window.innerHeight / 2;
+    const target = document.elementFromPoint(x, y);
+    if (!target) throw new Error(`touchScreen: nothing on the page at (${x}, ${y})`);
+    const touch = new Touch({ identifier: 1, target, clientX: x, clientY: y, force: 1 });
+    const init = { bubbles: true, cancelable: true, touches: [touch], changedTouches: [touch] };
+    target.dispatchEvent(new TouchEvent('touchstart', { ...init, targetTouches: [touch] }));
+    target.dispatchEvent(new TouchEvent('touchend', { ...init, touches: [], targetTouches: [] }));
+  });
+}
+
+/**
+ * The exam's Results: a passed round with misses; a failed one, with its share sheet on
+ * Image and on Text; and a flawless one at its end frame. They run in that order, so the
+ * flawless one's time box shows `BEFORE 20/23`. A flawless Results celebrates for about
+ * 3 s with 23 players, and a touch skips it to that frame, which is what is shot, so the
+ * capture does not race the animation.
+ */
+async function captureExamResults(capture) {
+  await playExam(capture, EXAM_MISSES);
+  await capture.page.waitForTimeout(SETTLE_MS);
+  await capture.shoot('10-exam-results');
+
+  await playExam(capture, EXAM_FAIL_MISSES);
+  await capture.page.waitForTimeout(SETTLE_MS);
+  await capture.shoot('10-exam-results-failed');
+  await capture.tapId('exam-results-share', { wait: SHEET_MS });
+  await capture.shoot('10-exam-results-share');
+  await capture.tapId('share-format-text', { wait: SWAP_MS });
+  await capture.shoot('10-exam-results-share-text');
+
+  await playExam(capture);
+  await touchScreen(capture);
+  await capture.page.waitForTimeout(SETTLE_MS);
+  await capture.shoot('10-exam-results-flawless');
+}
+
+// ---------------------------------------------------------------------------
 // Study, in its three states
 // ---------------------------------------------------------------------------
 
@@ -418,27 +661,47 @@ async function captureStudy(capture) {
   await capture.shoot('05-study-hidden');
 }
 
-/** A squad's `lastUpdated`, from the generated manifest. */
-async function squadLastUpdated(squadId) {
+/** A squad's entry in the generated manifest. */
+async function manifestEntry(squadId) {
   const manifest = JSON.parse(
     await readFile(new URL('../data/index.json', import.meta.url), 'utf8'),
   );
   const entry = manifest.find((s) => s.id === squadId);
   if (!entry) throw new Error(`no squad ${squadId} in data/index.json`);
-  return entry.lastUpdated;
+  return entry;
+}
+
+/** A squad's `lastUpdated`, from the generated manifest. */
+async function squadLastUpdated(squadId) {
+  return (await manifestEntry(squadId)).lastUpdated;
+}
+
+/** How many players a squad has, which is the length of its exam. */
+async function squadSize(squadId) {
+  const entry = await manifestEntry(squadId);
+  // Nations sit under `nation/`, clubs under their league.
+  const folder = entry.kind === 'nation' ? 'nation' : `club/${entry.league}`;
+  const squad = JSON.parse(
+    await readFile(new URL(`../data/squads/${folder}/${squadId}.json`, import.meta.url), 'utf8'),
+  );
+  return squad.members.length;
 }
 
 /**
  * Merge best scores into the persisted progress store, as finished rounds would, for a
  * shot that wants a squad part way up the ladder. `scores` is keyed like the store
- * (`${squadId}:${level}`, see `scoreKey` in lib/scoring.ts); each is set on the squad as
- * of `squadUpdated` (#180), so a date other than the squad's own shows it outdated. It
- * writes localStorage only, so the next `capture.open` reloads the page and rehydrates
- * from it.
+ * (`${squadId}:${level}`, or `${squadId}:exam`, see `scoreKey` in lib/scoring.ts); each
+ * value is a score, or `{ score, ms, total }` for a best with its time (2.1.0) and, on an
+ * exam, the players it asked. Each is set on the squad as of `squadUpdated` (#180), so a
+ * date other than the squad's own shows it outdated. It writes localStorage only, so the
+ * next `capture.open` reloads the page and rehydrates from it.
  */
 async function seedBestScores(capture, scores, squadUpdated) {
   const dated = Object.fromEntries(
-    Object.entries(scores).map(([key, score]) => [key, { score, squadUpdated }]),
+    Object.entries(scores).map(([key, best]) => [
+      key,
+      { ...(typeof best === 'number' ? { score: best } : best), squadUpdated },
+    ]),
   );
   await capture.page.evaluate((seeded) => {
     const key = 'escuadra-progress';
@@ -551,10 +814,10 @@ async function captureRoundTips(capture) {
   // The two rounds below write Spain's best score and last-played, which the picker, Study
   // and Difficulty shots after this would show; the store is put back as it was when done.
   const progress = await readProgress(capture);
-  await captureTips(capture, `/play/esp/1?seed=${SEED}`, '06b-question-l1', 2);
-  await capture.open(`/play/esp/2?seed=${SEED}`);
+  await captureTips(capture, `/play/esp/1?seed=${LEVEL1_SEED}`, '06b-question-l1', 2);
+  await capture.open(`/play/esp/2?seed=${LEVEL23_SEED}`);
   await shootTipSteps(capture, ['07b-question-l2-tip']);
-  await capture.open(`/play/esp/3?seed=${SEED}`);
+  await capture.open(`/play/esp/3?seed=${LEVEL23_SEED}`);
   await shootTipSteps(capture, ['08b-question-l3-tip']);
 
   const seen = ['picker', 'difficulty', 'study', 'question-1', 'question-2', 'question-3'];
@@ -761,9 +1024,15 @@ async function captureTheme(browser, colorScheme, suffix) {
     await capture.tapId('difficulty-start-over', { wait: SHEET_MS });
     await capture.shoot('04g-difficulty-start-over');
 
+    // With the times a best now keeps (2.1.0), and an exam best on Liverpool.
     await seedBestScores(
       capture,
-      { 'liv:1': 10, 'liv:2': 9, 'liv:3': 8 },
+      {
+        'liv:1': { score: 10, ms: 71_000 },
+        'liv:2': { score: 9, ms: 118_000 },
+        'liv:3': { score: 8, ms: 142_000 },
+        'liv:exam': { score: 24, ms: 312_000, total: await squadSize('liv') },
+      },
       await squadLastUpdated('liv'),
     );
     await capture.open('/team/liv/difficulty');
@@ -777,11 +1046,21 @@ async function captureTheme(browser, colorScheme, suffix) {
     await capture.open('/team/arm/difficulty');
     await capture.tapId('difficulty-star', { wait: SWAP_MS });
     await capture.shoot('04d-difficulty-starred');
+    // Real Madrid played only in Exam mode (2.1.0): its row shows the exam's best, the
+    // step above level 3, where it read as never played. Put back once shot, so no
+    // later shot counts it.
+    const beforeExam = await readProgress(capture);
+    await seedBestScores(
+      capture,
+      { 'rma:exam': { score: 19, ms: 344_000, total: await squadSize('rma') } },
+      await squadLastUpdated('rma'),
+    );
     await capture.open('/team-picker');
     await capture.tapId('confederation-UEFA', { wait: SWAP_MS });
     await capture.shoot('03d-team-picker-nations-starred');
     await capture.tapId('kind-club', { wait: SWAP_MS });
     await capture.shoot('02b-team-picker-clubs-starred');
+    await writeProgress(capture, beforeExam);
 
     // Home (#181), returning: Argentina to continue, every level cleared, so
     // Continue offers level 3 again (8/10, current), with England, Brazil and
@@ -808,9 +1087,16 @@ async function captureTheme(browser, colorScheme, suffix) {
     // Difficulty with the squad done (#181): every level cleared and level 3 a
     // current 10/10, so the focused card is green. Arsenal's scores show on no
     // picker shot, since those ran above.
+    // Its exam is a full one, so the Exam mode row is green too.
+    const arsenalExam = await squadSize('ars');
     await seedBestScores(
       capture,
-      { 'ars:1': 9, 'ars:2': 8, 'ars:3': 10 },
+      {
+        'ars:1': { score: 9, ms: 84_000 },
+        'ars:2': { score: 8, ms: 131_000 },
+        'ars:3': { score: 10, ms: 167_000 },
+        'ars:exam': { score: arsenalExam, ms: 398_000, total: arsenalExam },
+      },
       await squadLastUpdated('ars'),
     );
     await capture.open('/team/ars/difficulty');
@@ -833,16 +1119,22 @@ async function captureTheme(browser, colorScheme, suffix) {
     await capture.open(`/play/esp/1?seed=${LEVEL1_SEED}`);
     await capture.shoot('06-question-l1');
 
-    await capture.open(`/play/esp/2?seed=${SEED}`);
+    await capture.open(`/play/esp/2?seed=${LEVEL23_SEED}`);
     await capture.shoot('07-question-l2');
 
     for (const shot of L3_THIRD_PART_SHOTS) {
       await captureLevel3ThirdPart(capture, shot);
     }
 
+    // Exam mode's shots are for the design handoff alone, as no listing uses one: each
+    // plays whole exams, which a store or language profile has no reason to wait for.
+    if (PROFILE === PROFILES.design) await captureExamQuestion(capture);
+
     for (const shot of RESULTS_SHOTS) {
       await captureResults(capture, shot);
     }
+
+    if (PROFILE === PROFILES.design) await captureExamResults(capture);
   } finally {
     await capture.close();
   }

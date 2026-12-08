@@ -10,6 +10,7 @@
 // Short labels carry a length budget ("≤ N chars: where") that translators
 // write to (#141, Text expansion). Spec: #141.
 
+import type { ClockParts } from '@/lib/duration';
 import { A_LA_ESCUADRA, ESCUADRA } from './names';
 
 /** A squad's `lastUpdated`, split so each language orders it its own way. */
@@ -41,6 +42,11 @@ function possessive(name: string): string {
   return name.endsWith('s') ? `${name}'` : `${name}'s`;
 }
 
+/** "1 minute", "2 seconds". */
+function unit(n: number, word: string): string {
+  return `${n} ${word}${n === 1 ? '' : 's'}`;
+}
+
 const PHOTO_CREDITS = 'Photo credits';
 const CROPPED = 'cropped';
 const USAGE_STATISTICS = 'Usage statistics';
@@ -58,6 +64,15 @@ export const en = {
     /** ≤ 14 chars: beside a clock, over or under a best score set before its
      *  squad was updated (#180), in mono capitals. */
     outdated: 'Outdated',
+    /** A time, spoken: "1 minute 42 seconds", "1 hour 2 minutes 7 seconds". */
+    timeSpoken: ({ hours, minutes, seconds }: ClockParts) =>
+      [
+        hours > 0 ? unit(hours, 'hour') : null,
+        hours > 0 || minutes > 0 ? unit(minutes, 'minute') : null,
+        unit(seconds, 'second'),
+      ]
+        .filter((part) => part !== null)
+        .join(' '),
   },
   home: {
     /** The gear button's spoken name. */
@@ -65,6 +80,9 @@ export const en = {
     /** ≤ 24 chars: Continue's meta line, in IBM Plex Mono capitals. */
     continueMeta: (level: number, best: number | undefined, total: number) =>
       best === undefined ? `LEVEL ${level}` : `LEVEL ${level} · BEST ${best}/${total}`,
+    /** ≤ 24 chars: Continue's meta line when the exam was played last, in IBM Plex Mono capitals. */
+    continueExam: (best: number | undefined, total: number | undefined) =>
+      best === undefined || total === undefined ? 'EXAM MODE' : `EXAM MODE · BEST ${best}/${total}`,
     /** ≤ 18 chars: the main button. */
     startTraining: 'Start Training',
     /** ≤ 24 chars: the headline over the buttons, in display capitals; it may wrap. */
@@ -85,6 +103,10 @@ export const en = {
     spoken: (step: number, count: number) => `How to play, tip ${step} of ${count}`,
     /** A level's single tip's spoken name, as a dialog. */
     spokenLevel: (level: number) => `How to play, level ${level}`,
+    /** ≤ 26 chars: over the exam's single tip, in mono capitals. */
+    kickerExam: 'How to play · Exam mode',
+    /** The exam's single tip's spoken name, as a dialog. */
+    spokenExam: 'How to play, exam mode',
     /** ≤ 10 chars: the button to the next tip, in display capitals. */
     next: 'Next',
     /** ≤ 12 chars: the last tip's button, in display capitals. */
@@ -153,6 +175,10 @@ export const en = {
       },
       next: { heading: 'On to the next', body: 'Play the next level, or study the squad first.' },
     },
+    exam: {
+      heading: 'Type, then pick',
+      body: 'Type 2 letters and pick from the list. Right and wrong come at the end.',
+    },
   },
   languageSheet: {
     /** ≤ 16 chars: the sheet's title. */
@@ -168,7 +194,6 @@ export const en = {
       play: 'Play',
       privacy: 'Privacy',
       support: 'Support',
-      comingNext: 'Coming next',
       about: 'About',
       yourData: 'Your data',
     },
@@ -203,12 +228,72 @@ export const en = {
     builtIn: 'built-in',
   },
   examMode: {
-    /** ≤ 20 chars: Coming next's title. */
+    /** ≤ 20 chars: the Exam mode row's title on Difficulty, Results' top bar, and a
+     *  team picker row's label once the team has an exam best. */
     title: 'Exam mode',
     /** ≤ 56 chars: the line under it. */
     line: 'The whole squad, on shirt numbers alone.',
-    /** ≤ 8 chars: the chip, in IBM Plex Mono capitals. */
-    soon: 'Soon',
+    /** ≤ 22 chars: the row's status before a first exam, in mono capitals. */
+    notTaken: 'Not taken yet',
+  },
+  exam: {
+    /** The progress, spoken. */
+    progressSpoken: (n: number, total: number) => `Player ${n} of ${total}`,
+    /** ≤ 28 chars: the field's placeholder, by part. */
+    placeholder: {
+      name: 'Type a name',
+      club: 'Type a club',
+      nationality: 'Type a nationality',
+      position: 'Pick a position below',
+    },
+    /** ≤ 12 chars: the button beside the field, and a missed part on Results. */
+    dontKnow: "Don't know",
+    /** ≤ 28 chars: where the list goes, under 2 letters. */
+    typeTwo: 'Type 2 letters',
+    /** Where the list goes when nothing matches; wraps. */
+    noMatch: {
+      name: (query: string) => `No one in the squad matches “${query}”`,
+      club: (query: string) => `No club matches “${query}”`,
+      nationality: (query: string) => `No nationality matches “${query}”`,
+    },
+    /** Under it; wraps. */
+    noMatchHint: "Check the spelling, or tap Don't know.",
+    /** Announced as the list changes. */
+    suggestionsSpoken: (count: number) =>
+      count === 0 ? 'No matches' : count === 1 ? '1 match' : `${count} matches`,
+    /** The close button's spoken name. */
+    leave: 'Leave the exam',
+    /** A flawless exam's verdict. */
+    flawlessVerdict: (team: string, season: string, count: number) =>
+      `${team} · ${season}, exam mode. All ${count}, from the shirt numbers alone.`,
+    /** A passed exam's title on Results, and the share picture's (spec 2026-12-07 §1). */
+    passedTitle: 'Exam passed',
+    /** Under a failed exam's title. `target` is "19/23", or "19 of 23" spoken. */
+    toPass: (target: string) => `Score ${target} to pass.`,
+    /** The stamp over an exam's score (spec 2026-12-07 §1, The stamp), drawn in
+     *  capitals inside a rectangle. A phrase breaks only between its words, into
+     *  lines of up to `sizes.stamp.maxLetters` letters (NICHT / BESTANDEN); a
+     *  word longer than that sets smaller, never below 10 pt on Results (8.5 pt on
+     *  the picture, `sizes.shareCard.stampScale`). ≤ 16 chars */
+    stampFailed: 'Failed',
+    /** ≤ 16 chars */
+    stampPassed: 'Passed',
+    /** ≤ 16 chars */
+    stampExcellent: 'Excellent',
+    /** ≤ 24 chars: the right players' eyebrow, in capitals. */
+    rightCount: (count: number) =>
+      count === 1 ? `RIGHT · ${count} PLAYER` : `RIGHT · ${count} PLAYERS`,
+    /** ≤ 32 chars with a long club: after a wrong part, what was given. */
+    you: (given: string) => `you: ${given}`,
+    /** A missed card's part, spoken. `slot` is "Name", "Position", "Club" or "Nationality". */
+    partSpoken: {
+      right: (slot: string, value: string) => `${slot}: ${value}, right`,
+      wrong: (slot: string, right: string, given: string) => `${slot}: ${right}, you said ${given}`,
+      dontKnow: (slot: string, right: string) => `${slot}: ${right}, you said Don't know`,
+      notAsked: (slot: string, right: string) => `${slot}: ${right}, not asked`,
+    },
+    /** ≤ 22 chars: the main button after an exam, and the retry icon's spoken name. */
+    retake: 'Retake exam',
   },
   reset: {
     /** ≤ 16 chars: a sheet's list heading, in IBM Plex Mono capitals. */
@@ -224,6 +309,8 @@ export const en = {
       bestScores: 'Best scores',
       /** ≤ 8 chars: one level's best in that row, in mono: "L1 10". */
       levelScore: (level: number, score: number) => `L${level} ${score}`,
+      /** ≤ 12 chars: the exam's best in that row, in mono: "Exam 23". */
+      examScore: (score: number) => `Exam ${score}`,
       /** ≤ 56 chars: the Keeps line, when the team is starred. */
       keepsStar: 'Your star, so the team stays in Your squads.',
       /** ≤ 20 chars: the confirm button, in Archivo capitals. */
@@ -409,6 +496,23 @@ export const en = {
     nothingMissed: (count: number) => `ALL ${count} · NOTHING MISSED`,
     /** The round strip, spoken. */
     roundSpoken: (right: number, total: number) => `Round: ${right} of ${total} right`,
+    /** ≤ 10 chars: the time box's label, in mono capitals. */
+    time: 'Time',
+    /** ≤ 12 chars each: the best box's label, the label for the best this round
+     *  beat and the tag beside a time that set a new best, in mono capitals. */
+    yourBest: 'Your best',
+    before: 'Before',
+    newBest: 'New best',
+    /** The box, spoken; `time` from `common.timeSpoken`. */
+    timeSpoken: (time: string) => `Time: ${time}`,
+    bestSpoken: (correct: number, total: number, time: string | null) =>
+      time === null
+        ? `Your best: ${correct} of ${total}`
+        : `Your best: ${correct} of ${total}, in ${time}`,
+    beforeSpoken: (correct: number, total: number, time: string | null) =>
+      time === null
+        ? `Before: ${correct} of ${total}`
+        : `Before: ${correct} of ${total}, in ${time}`,
   },
   share: {
     /** The share sheet's title, the results Share button's label, Android's share dialog. */
@@ -535,6 +639,11 @@ export const en = {
     /** The same, for a best set before the squad was updated (#180). */
     bestOutdatedSpoken: (level: number, correct: number, total: number) =>
       `Level ${level}, best ${correct} of ${total}, outdated`,
+    /** An exam best's score block, spoken after the team's name (2.1.0). */
+    examBestSpoken: (correct: number, total: number) => `Exam mode, best ${correct} of ${total}`,
+    /** The same, for an outdated exam best. */
+    examBestOutdatedSpoken: (correct: number, total: number) =>
+      `Exam mode, best ${correct} of ${total}, outdated`,
     /** The search field's placeholder and spoken name. */
     search: 'Search teams',
     clearSearch: 'Clear search',
@@ -567,7 +676,7 @@ export const en = {
           heading: 'Player photos',
           paragraphs: [
             "Player photos come from Wikimedia Commons. Each one is either in the public domain or used under the licence it carries on Commons: CC BY-SA, CC BY, CC0 or Commons' own Attribution licence. Photos are cropped to fill the space they appear in. On the question screen, a photo too small to fill the space is shown whole instead, over an enlarged, darkened copy of itself that fills it. Where the app's text sits over a photo, the app shades that part of the screen, and it dims the photo after a wrong answer. The photo files themselves are not edited. Not every player has a photo.",
-            `The author, the licence and the word "${CROPPED}" appear under the question for as long as a photo is on screen, and again under "${PHOTO_CREDITS}" in the results, for the whole round, and at the end of the Study screen, for every player it lists. Tap the author for the photo's page on Wikimedia Commons, or the licence for its terms.`,
+            `The author, the licence and the word "${CROPPED}" appear under the question for as long as a photo is on screen, and again under "${PHOTO_CREDITS}" in the results, for every photo the round showed, and at the end of the Study screen, for every player it lists. Tap the author for the photo's page on Wikimedia Commons, or the licence for its terms.`,
           ],
         },
         {
@@ -622,7 +731,7 @@ export const en = {
           paragraphs: [
             `${ESCUADRA} sends anonymous usage statistics to TelemetryDeck, an analytics service, unless you switch "${USAGE_STATISTICS}" off in the app's Settings. Each one carries a hashed form of a random identifier created for these statistics (separate from the one the app-update check uses), a random session code, the time the statistic was made, the app's version and the update it is running (and on iOS its build number), whether your phone runs iOS or Android and the main version of its system, and the app's language. The session code is new each time the app starts or comes back after five minutes or more in the background, and when you switch "${USAGE_STATISTICS}" back on. Like any online service, TelemetryDeck also receives your device's IP address and the standard technical details of each request, which on iOS include the app's build number and your device's full system version. TelemetryDeck's own privacy policy applies to what it receives. The identifier and the session code are random, not derived from your device, and not linked to you or your accounts. Neither ${ESCUADRA} nor the developer shares them or the statistics with anyone else.`,
             `Without a connection, statistics wait on your device and are sent once there is one. Only the newest 500 are kept, and any older than 30 days are deleted unsent. Switching "${USAGE_STATISTICS}" off deletes the ones waiting, and none are made while it is off. The statistic for Reset ${ESCUADRA} is sent straight away, before the reset, so without a connection it is lost.`,
-            `The statistics are: a session started; the app was started, with whether its language follows your phone's or was chosen in the app, your appearance setting, whether vibration is on, whether your phone is set to reduce motion, roughly how large your text is, and roughly how many teams you have starred and how many you have played; a team's screen was opened, with the team, whether it is a club or a nation, whether you came from Continue, Your squads or the team list, and whether you had searched; a round started, with the team, whether it is a club or a nation, the difficulty level, and whether it began from the team's screen, or, after a round, from Retry this round or Play level 2 or 3; a round finished, with the team, whether it is a club or a nation, the level, the score, whether it was ${A_LA_ESCUADRA}, your best score for that team and level before it, how many questions were missed on the name, the position and the club or nationality, and roughly how long it took; a round was left before its end, with the team, whether it is a club or a nation, the level, the question reached, the score so far and roughly how long it took; the Study screen was opened, with the team, whether it is a club or a nation, where you opened it from and whether it shows cards or a list; Hide names was switched on, with the team and whether it is a club or a nation; a screen's How to play tips were closed, with which screen and whether you skipped them; the opening animation was tapped through; a result was passed to your phone's share menu, with the team, whether it is a club or a nation, the level, the score and whether it was a picture or text; a search in the team list found nothing, with whether it was among clubs or nations; and scores were reset, with whether it was one team (and which), all scores or everything. They name a team only by the app's own code for it, and never include player names, your answers or anything you type.`,
+            `The statistics are: a session started; the app was started, with whether its language follows your phone's or was chosen in the app, your appearance setting, whether vibration is on, whether your phone is set to reduce motion, roughly how large your text is, and roughly how many teams you have starred and how many you have played; a team's screen was opened, with the team, whether it is a club or a nation, whether you came from Continue, Your squads or the team list, and whether you had searched; a round started, with the team, whether it is a club or a nation, the difficulty level or Exam mode, and whether it began from the team's screen, or, after a round, from Retry this round, Retake exam or Play level 2 or 3; a round finished, with the team, whether it is a club or a nation, the level, the score, whether it was ${A_LA_ESCUADRA}, your best score for that team and level before it, how many questions were missed on the name, the position and the club or nationality, roughly how long it took, and for an exam how many players it asked and how many you answered "Don't know"; a round was left before its end, with the team, whether it is a club or a nation, the level, the question reached, the score so far and roughly how long it took, and for an exam how many players it asks; the Study screen was opened, with the team, whether it is a club or a nation, where you opened it from and whether it shows cards or a list; Hide names was switched on, with the team and whether it is a club or a nation; a screen's How to play tips were closed, with which screen and whether you skipped them; the opening animation was tapped through; a result was passed to your phone's share menu, with the team, whether it is a club or a nation, the level, the score and whether it was a picture or text; a search in the team list found nothing, with whether it was among clubs or nations; and scores were reset, with whether it was one team (and which), all scores or everything. They name a team only by the app's own code for it, and never include player names, your answers or anything you type.`,
           ],
         },
         {
@@ -634,8 +743,8 @@ export const en = {
         {
           heading: 'What is stored on your device',
           paragraphs: [
-            `${ESCUADRA} saves twelve things locally, on your device: your best score for each team and difficulty level, from which it works out which levels you have completed; the last team and level you played; the teams you have starred; your appearance preference (Match phone, Light or Dark); your language choice; whether vibration is on; whether the Study screen shows cards or a list; which screens have shown you their How to play tips, and whether you skipped them; which app version last asked your phone to show a rating prompt; usage statistics waiting to be sent; your choice about usage statistics; and the random identifier those statistics use. The app-update check also keeps its own random identifier on your device.`,
-            `This data lives in the app's own private storage. Of the twelve, ${ESCUADRA} itself sends some off your device, and only while usage statistics are on: the identifier, in hashed form, with each statistic; your language with each statistic; your appearance and vibration choices when the app starts; your Study view choice when you open the Study screen; the team and level of each round you play, and your best score for that team and level when you finish it; which screens' How to play tips you closed, and whether you skipped them; roughly how many teams you have starred and how many you have played; and the statistics waiting to be sent. Deleting the app deletes all of it from your device, along with any cached photos. You can also erase it: one team's scores from that team's screen, or, in Settings under Your data, all your scores or, with Reset ${ESCUADRA}, everything listed above and any cached photos, except your choice about usage statistics, the app version that last asked your phone to show a rating prompt, and the app-update check's identifier. Reset ${ESCUADRA} gives usage statistics a new random identifier. ${ESCUADRA} keeps no backup or sync of its own, but your device's backups (on iOS, to iCloud or a computer; on Android, to Google) may include this data. The developer has no access to this storage.`,
+            `${ESCUADRA} saves twelve things locally, on your device: your best score, and its time, for each team, difficulty level and Exam mode, from which it works out which levels you have completed; the last team and level or Exam mode you played; the teams you have starred; your appearance preference (Match phone, Light or Dark); your language choice; whether vibration is on; whether the Study screen shows cards or a list; which screens have shown you their How to play tips, and whether you skipped them; which app version last asked your phone to show a rating prompt; usage statistics waiting to be sent; your choice about usage statistics; and the random identifier those statistics use. The app-update check also keeps its own random identifier on your device.`,
+            `This data lives in the app's own private storage. Of the twelve, ${ESCUADRA} itself sends some off your device, and only while usage statistics are on: the identifier, in hashed form, with each statistic; your language with each statistic; your appearance and vibration choices when the app starts; your Study view choice when you open the Study screen; the team and level or Exam mode of each round you play, and your best score for it when you finish it; which screens' How to play tips you closed, and whether you skipped them; roughly how many teams you have starred and how many you have played; and the statistics waiting to be sent. Deleting the app deletes all of it from your device, along with any cached photos. You can also erase it: one team's scores from that team's screen, or, in Settings under Your data, all your scores or, with Reset ${ESCUADRA}, everything listed above and any cached photos, except your choice about usage statistics, the app version that last asked your phone to show a rating prompt, and the app-update check's identifier. Reset ${ESCUADRA} gives usage statistics a new random identifier. ${ESCUADRA} keeps no backup or sync of its own, but your device's backups (on iOS, to iCloud or a computer; on Android, to Google) may include this data. The developer has no access to this storage.`,
           ],
         },
         {
@@ -660,7 +769,10 @@ export const en = {
       updated: (date: string) => `Last updated: ${date}`,
       /** Under the date: the app versions this page covers, as "2.0". */
       appliesTo: (version: string) => `This policy applies to ${ESCUADRA} ${version} and later.`,
-      /** The link after it, to the 1.x policy at privacy.html. */
+      /** A superseded policy's line, once a later version has its own pages:
+       *  "This policy applies to Escuadra 2.0." (scripts/privacy-pages.ts). */
+      appliesToOnly: (version: string) => `This policy applies to ${ESCUADRA} ${version}.`,
+      /** The link after it, to the previous policy's page in the same language (privacy.html for 2.0). */
       earlierVersions: 'Privacy policy for earlier versions',
       /** The spoken name of the Escuadra link in the header. */
       home: `${ESCUADRA} home`,

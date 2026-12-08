@@ -25,6 +25,7 @@ describe('shouldShowTips', () => {
   it('shows a screen whose tips have not shown', () => {
     expect(shouldShowTips('picker', [], false)).toBe(true);
     expect(shouldShowTips('study', ['picker'], false)).toBe(true);
+    expect(shouldShowTips('exam', ['question-1'], false)).toBe(true);
   });
   it('never shows a screen twice', () => {
     expect(shouldShowTips('picker', ['picker'], false)).toBe(false);

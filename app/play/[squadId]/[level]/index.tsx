@@ -12,6 +12,7 @@ import { TipsLayer } from '@/components/TipsLayer';
 import { useAppActive } from '@/hooks/useAppActive';
 import { useFocusHandOff } from '@/hooks/useFocusHandOff';
 import { useRoundClock } from '@/hooks/useRoundClock';
+import { useRoundPhotoPrefetch } from '@/hooks/useRoundPhotoPrefetch';
 import { useScreenReader } from '@/hooks/useScreenReader';
 import { useShot } from '@/hooks/useShot';
 import { useTips } from '@/hooks/useTips';
@@ -20,10 +21,11 @@ import { squadDisplayName } from '@/i18n/displayNames';
 import { useLanguage, useT } from '@/i18n/useT';
 import { riseIn } from '@/lib/entering';
 import { feedback } from '@/lib/haptics';
-import { photoFor, roundPhotoUrls } from '@/lib/photos';
+import { photoFor } from '@/lib/photos';
 import type { Level } from '@/lib/questionEngine';
 import { isFlawless } from '@/lib/resultsView';
-import { leftRound, missesByPart, previousBestValue } from '@/lib/roundStats';
+import { missesByPart, previousBestValue } from '@/lib/roundStats';
+import { trackLeftRound } from '@/lib/roundSignals';
 import {
   answerLayout,
   drawsRound,
@@ -58,7 +60,6 @@ import {
   typography,
 } from '@/theme/tokens';
 import { useThemeColors, useThemeName } from '@/theme/useTheme';
-import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useIsFocused, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -77,21 +78,6 @@ import {
 import Animated, { FadeOut, Keyframe } from 'react-native-reanimated';
 import { useSafeAreaFrame, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useReduceMotion } from '@/hooks/useReduceMotion';
-
-/** Usage statistics (#221): a round still in progress, about to be thrown away. */
-function trackLeftRound(): void {
-  const left = leftRound(useSession.getState());
-  const squad = left ? getSquad(left.squad) : undefined;
-  if (!left || !squad) return;
-  track('round.left', {
-    squad: left.squad,
-    kind: squad.kind,
-    level: left.level,
-    question: left.question,
-    score: left.score,
-    seconds: roundSeconds(left.activeMs),
-  });
-}
 
 // The Spotlight question screen (spec §2). Its layers, back to front:
 // - the photo stage;
@@ -176,8 +162,15 @@ export default function Question() {
       const { bestScores } = useProgress.getState();
       session.setEarlierRounds(Object.keys(bestScores).length > 0);
       if (squad) {
-        const previousBest = previousBestValue(bestScores[scoreKey(squadId, level)]);
-        recordScore(squadId, level, score.correct, squad.lastUpdated);
+        const best = bestScores[scoreKey(squadId, level)];
+        const previousBest = previousBestValue(best);
+        session.setPreviousBest(best);
+        recordScore(
+          squadId,
+          level,
+          { score: score.correct, ms: useSession.getState().activeMs },
+          squad.lastUpdated,
+        );
         // The clock stopped in this same commit: `complete` turned it off, and
         // React runs every effect's cleanup before any effect's setup (React 17+).
         track('round.completed', {
@@ -188,7 +181,7 @@ export default function Question() {
           aLaEscuadra: isFlawless(score.correct, score.attempted),
           previousBest,
           ...missesByPart(session.results, level),
-          seconds: roundSeconds(useSession.getState().activeMs),
+          seconds: roundSeconds(useSession.getState().activeMs, level),
         });
       }
       router.replace({
@@ -199,15 +192,7 @@ export default function Question() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session.phase]);
 
-  // A round's photos are fetched when it starts (spec §9), so no question
-  // waits on its photo. The result is ignored: it is false as soon as one
-  // fails, and a failure only means the team colours show a moment longer.
-  useEffect(() => {
-    if (session.squadId !== squadId || session.questions.length === 0) return;
-    const urls = roundPhotoUrls(session.questions, getPlayer);
-    if (urls.length > 0) Image.prefetch(urls, { cachePolicy: 'disk' }).catch(() => {});
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [session.questions]);
+  useRoundPhotoPrefetch(session.questions, session.squadId === squadId);
 
   const verdict = session.results[session.currentIndex]?.correct ?? null;
 

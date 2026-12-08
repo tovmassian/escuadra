@@ -34,6 +34,7 @@ CÓMO FUNCIONA
 Nivel 1: un dorsal y algunas pistas (posición, edad y club o nacionalidad); elige al jugador entre cuatro nombres.
 Nivel 2: un dorsal, la edad y el club o la nacionalidad; elige el nombre y luego la posición.
 Nivel 3: solo el dorsal; elige el nombre entre seis de la misma plantilla, luego la posición y luego el club o la nacionalidad.
+Modo examen: toda la plantilla solo con los dorsales, sin fotos ni pistas; tienes que saberte de memoria el nombre, la posición y el club o la nacionalidad de cada jugador. Durante el examen no sabrás si has acertado; todos los resultados se muestran al final.
 
 Cada pregunta vale un punto. En los niveles 2 y 3 solo sumas el punto si aciertas todas las partes: no hay puntos parciales. Los fallos son lo importante del ejercicio, así que la pantalla de resultados te muestra cada jugador que fallaste, para repasarlo antes de la siguiente ronda.
 
@@ -43,7 +44,7 @@ ADEMÁS
 • Plantilla: recorre cualquier plantilla completa en tarjetas o en lista, y activa “Sin nombres” para ponerte a prueba
 • Tus equipos: marca un equipo con la estrella y te esperará en la pantalla principal de la app
 • Comparte una ronda como imagen o como texto
-• Tu récord, guardado por equipo y por nivel
+• Tu récord y su tiempo, guardados por equipo, por nivel y para el examen
 • Temas claro y oscuro, que por defecto siguen el ajuste de tu dispositivo
 • Sin cuenta, sin registro y sin anuncios
 
@@ -55,11 +56,9 @@ Los datos de las plantillas se recopilan de Wikipedia y Wikidata y corresponden 
 
 ## What's new (both, 500)
 
-Nuevo diseño, con la ronda, los resultados y la pantalla “Plantilla” renovados.
-• Fotos de jugadores de Wikimedia Commons cuando las hay, con su crédito
-• 157 selecciones nacionales, antes 46
-• Ahora también en español, francés, italiano y alemán
-• Desliza para ver tus fallos o repasa una plantilla en tarjetas o en lista
-• Marca un equipo con la estrella para tenerlo en Tus equipos
-• Comparte una ronda como imagen o texto
-• Estadísticas de uso anónimas; desactívalas en Ajustes
+Modo examen y tu tiempo en cada ronda.
+• Modo examen: toda la plantilla solo con los dorsales, sin fotos ni pistas. Nombre, posición y club o nacionalidad de cada jugador, de memoria; resultados al final
+• El tiempo de cada ronda en Resultados, y un récord que lo tiene en cuenta: más puntos y, a igualdad, menos tiempo
+• Cada récord muestra ahora su tiempo junto a los puntos
+• Ronda sin fallos: los dorsales suben detrás de los puntos
+• Plantilla: filtros de posición más grandes y fáciles de tocar

@@ -8,7 +8,7 @@
 // contract: add, never rename (docs/superpowers/specs/2026-10-26-telemetry-2-0-design.md).
 
 import type { Language, LanguageSource } from '@/i18n/resolveLanguage';
-import type { Level } from '@/lib/questionEngine';
+import type { RoundLevel } from '@/lib/questionEngine';
 import type { ShareFormat } from '@/lib/shareResult';
 import type { StudyView } from '@/lib/studyView';
 import type { TipScreen } from '@/lib/tips';
@@ -27,7 +27,7 @@ export type TeamFrom = (typeof TEAM_FROM)[number];
 /** Where Study was opened from: Difficulty's ladder or Results. */
 export const STUDY_FROM = ['ladder', 'results'] as const;
 export type StudyFrom = (typeof STUDY_FROM)[number];
-/** What built the round: Difficulty's Play, or Results' Retry or next level. */
+/** What built the round: Difficulty's Play or its Exam mode row (`ladder`), or Results' Retry, Retake exam (`retry`) or next level. */
 export type RoundSource = 'ladder' | 'retry' | 'nextLevel';
 export type ResetScope = 'team' | 'scores' | 'all';
 /** The best score before this round, or `none` on a first play. */
@@ -58,8 +58,10 @@ export const TELEMETRY_EVENTS = {
     'missedPosition',
     'missedClubOrNationality',
     'seconds',
+    'total',
+    'dontKnow',
   ],
-  'round.left': ['squad', 'kind', 'level', 'question', 'score', 'seconds'],
+  'round.left': ['squad', 'kind', 'level', 'question', 'score', 'seconds', 'total'],
   'study.opened': ['squad', 'kind', 'from', 'view'],
   'study.namesHidden': ['squad', 'kind'],
   'tips.closed': ['screen', 'skipped'],
@@ -92,25 +94,36 @@ export interface TelemetryProps {
     teams: CountBucket;
   };
   'team.opened': TeamProps & { from?: TeamFrom; search?: boolean };
-  'round.started': TeamProps & { level: Level; source: RoundSource };
+  'round.started': TeamProps & { level: RoundLevel; source: RoundSource };
   'round.completed': TeamProps & {
-    level: Level;
+    level: RoundLevel;
     score: number;
     aLaEscuadra: boolean;
     previousBest: PreviousBest;
     missedName: number;
-    /** Levels 2 and 3. */
+    /** Levels 2 and 3, and the exam. */
     missedPosition?: number;
-    /** Level 3. */
+    /** Level 3, and the exam's players asked a club or nationality. */
     missedClubOrNationality?: number;
     seconds: number;
+    /** The exam: the players it asked. */
+    total?: number;
+    /** The exam: the players answered Don't know. */
+    dontKnow?: number;
   };
-  'round.left': TeamProps & { level: Level; question: number; score: number; seconds: number };
+  'round.left': TeamProps & {
+    level: RoundLevel;
+    question: number;
+    score: number;
+    seconds: number;
+    /** The exam: the players it asks. */
+    total?: number;
+  };
   'study.opened': TeamProps & { from?: StudyFrom; view: StudyView };
   'study.namesHidden': TeamProps;
   'tips.closed': { screen: TipScreen; skipped: boolean };
   'intro.skipped': None;
-  'result.shared': TeamProps & { level: Level; score: number; format: ShareFormat };
+  'result.shared': TeamProps & { level: RoundLevel; score: number; format: ShareFormat };
   'picker.noResults': { kind: SquadKind };
   'progress.reset': { scope: ResetScope; squad?: string };
 }
@@ -188,9 +201,11 @@ export function textSizeBucket(fontScale: number): TextSize {
   return fontScale <= 1.35 ? 'large' : 'largest';
 }
 
-/** A round's active time, to the nearest 10 seconds, capped at 10 minutes. */
-export function roundSeconds(ms: number): number {
-  return Math.min(600, Math.max(0, Math.round(ms / 10_000) * 10));
+/** A round's active time, to the nearest 10 seconds: a level's capped at 10
+ *  minutes, an exam's at an hour, since an exam often runs past 10 (2.1.0). */
+export function roundSeconds(ms: number, level: RoundLevel): number {
+  const cap = level === 'exam' ? 3600 : 600;
+  return Math.min(cap, Math.max(0, Math.round(ms / 10_000) * 10));
 }
 
 /** How long a non-empty search must find nothing before `picker.noResults`. */

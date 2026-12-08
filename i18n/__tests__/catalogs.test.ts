@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { CATALOGS } from '../catalogs';
 import { en } from '../en';
-import { catalogLeaves } from '../leaves';
+import { catalogLeaves, SAMPLE_ARGS } from '../leaves';
 import { SUPPORTED_LANGUAGES, type Language } from '../resolveLanguage';
 
 // Texts that are rightly the same as in English, by language, each with a
@@ -59,6 +59,8 @@ const SAME_AS_ENGLISH: Partial<Record<Exclude<Language, 'en'>, readonly string[]
     // "Licences" is the French word too.
     'settings.licences',
     'about.licences.label',
+    // "Excellent" is the French word too, on the exam's stamp.
+    'exam.stampExcellent',
   ],
   es: [
     // Club is the Spanish word too, and CLUB its chip code.
@@ -112,7 +114,7 @@ it('pins the English About the translations were made from', () => {
     .filter((leaf) => leaf.path.startsWith('about.'))
     .map((leaf) => `${leaf.path}\t${leaf.text}`)
     .join('\n');
-  expect(createHash('sha256').update(text).digest('hex').slice(0, 16)).toBe('c1cad237e2bf27a1');
+  expect(createHash('sha256').update(text).digest('hex').slice(0, 16)).toBe('ea4c74961e4412b3');
 });
 
 describe.each(SUPPORTED_LANGUAGES)('the %s catalog', (language) => {
@@ -144,7 +146,8 @@ describe.each(SUPPORTED_LANGUAGES)('the %s catalog', (language) => {
   // name must reach the screen exactly as given.
   it('prints every value it is given unchanged', () => {
     const wrong = leaves.filter((leaf) => {
-      if (!leaf.call || leaf.path === 'formats.date' || leaf.path === 'formats.longDate') {
+      // These take a date or a time, not values to write into the text.
+      if (!leaf.call || Object.hasOwn(SAMPLE_ARGS, leaf.path)) {
         return false;
       }
       const values = Array.from({ length: leaf.arity }, (_, i) => `Qx${i}`);

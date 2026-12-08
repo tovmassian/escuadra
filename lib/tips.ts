@@ -3,7 +3,14 @@
 // and text go around a measured target. Pure, so it is tested; `TipsLayer` draws it.
 
 export type TipScreen =
-  'picker' | 'difficulty' | 'study' | 'question-1' | 'question-2' | 'question-3' | 'results';
+  | 'picker'
+  | 'difficulty'
+  | 'study'
+  | 'question-1'
+  | 'question-2'
+  | 'question-3'
+  | 'exam'
+  | 'results';
 
 /** Results' tips (#184): the misses, then what to do next. */
 export type ResultsTip = 'missed' | 'again' | 'next';

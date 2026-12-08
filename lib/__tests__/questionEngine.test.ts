@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { FLAG_BY_NATIONALITY } from '../flags';
-import { buildRound, isQuestionCorrect } from '../questionEngine';
+import { buildExam, buildRound, isQuestionCorrect } from '../questionEngine';
 import type { Player, RosterEntry, Squad } from '@/types/squad';
 
 function player(overrides: Partial<Player> & Pick<Player, 'id' | 'name' | 'position'>): Player {
@@ -260,5 +260,113 @@ describe('the engine is language-free (#144)', () => {
     for (const option of options) {
       expect(FLAG_BY_NATIONALITY[option]).toBeDefined();
     }
+  });
+});
+
+describe('buildExam', () => {
+  const p = (id: string, name: string, club: string | null, nationality = 'Spain'): Player => ({
+    id,
+    name,
+    fullName: name,
+    birth: null,
+    position: 'DF',
+    nationality,
+    club,
+    photo: null,
+    wikiTitle: null,
+  });
+  const entry = (player: Player, no: number | null): RosterEntry => ({
+    member: { playerId: player.id, no },
+    player,
+  });
+  const examSquad = (kind: Squad['kind']): Squad => ({
+    id: 'test',
+    kind,
+    name: 'Test',
+    season: '2026',
+    primaryColor: '#000000',
+    secondaryColor: '#ffffff',
+    verified: true,
+    marker: { bands: ['#000000'], orientation: 'vertical' },
+    lastUpdated: '2026-12-01',
+    source: '',
+    members: [],
+  });
+  const examRoster: RosterEntry[] = [
+    entry(p('a', 'Tenzin Dorji', 'Paro'), 1),
+    entry(p('b', 'Tenzin Dorji', 'Thimphu City'), 2),
+    entry(p('c', 'Pedri', 'Barcelona'), 8),
+    entry(p('d', 'Free Agent', null), 9),
+    entry(p('e', 'Old Hand', 'Retired'), 11),
+    entry(p('f', 'New Signing', 'Barcelona'), null),
+  ];
+  const clubs = ['Barcelona', 'Paro', 'Thimphu City'];
+  const nationalities = ['Bhutan', 'Spain'];
+  const exam = (kind: Squad['kind'], seed = 1) =>
+    buildExam({ squad: examSquad(kind), roster: examRoster, clubs, nationalities, seed });
+
+  it('asks every numbered member once', () => {
+    expect(
+      exam('nation')
+        .map((q) => q.memberNo)
+        .sort((x, y) => x - y),
+    ).toEqual([1, 2, 8, 9, 11]);
+  });
+
+  it('offers every name in the squad once, numberless members included', () => {
+    const [q] = exam('nation');
+    expect(q?.parts[0]?.options).toEqual([
+      'Tenzin Dorji',
+      'Pedri',
+      'Free Agent',
+      'Old Hand',
+      'New Signing',
+    ]);
+  });
+
+  it('counts either of two players with one name', () => {
+    const dorjis = exam('nation').filter((q) => q.playerName === 'Tenzin Dorji');
+    expect(dorjis.map((q) => q.parts[0]?.correctIndex)).toEqual([0, 0]);
+  });
+
+  it('asks a nation squad name, position and club, from the whole club pool', () => {
+    const pedri = exam('nation').find((q) => q.playerId === 'c');
+    expect(pedri?.parts.map((part) => part.kind)).toEqual(['name', 'position', 'club']);
+    expect(pedri?.parts[2]?.options).toEqual(clubs);
+    expect(pedri?.parts[2]?.correctIndex).toBe(0);
+  });
+
+  it('asks a free agent, or a club that is not one, name and position only', () => {
+    const questions = exam('nation');
+    expect(questions.find((q) => q.playerId === 'd')?.parts.map((x) => x.kind)).toEqual([
+      'name',
+      'position',
+    ]);
+    expect(questions.find((q) => q.playerId === 'e')?.parts.map((x) => x.kind)).toEqual([
+      'name',
+      'position',
+    ]);
+  });
+
+  it('asks a club squad the nationality, from the whole pool', () => {
+    expect(
+      exam('club').every(
+        (q) => q.parts[2]?.kind === 'nationality' && q.parts[2].options.length === 2,
+      ),
+    ).toBe(true);
+  });
+
+  it('is the same exam for the same seed', () => {
+    expect(exam('nation', 7).map((q) => q.playerId)).toEqual(
+      exam('nation', 7).map((q) => q.playerId),
+    );
+  });
+
+  it('grades an exact pick, every part right', () => {
+    const [q] = exam('nation');
+    if (!q) throw new Error('no question');
+    const right = q.parts.map((part) => part.correctIndex);
+    expect(isQuestionCorrect(q, right)).toBe(true);
+    expect(isQuestionCorrect(q, [...right.slice(0, -1), -1])).toBe(false);
   });
 });

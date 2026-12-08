@@ -3,6 +3,7 @@ import { OutdatedGlyph } from './ActionGlyphs';
 import { LockGlyph } from './LockGlyph';
 import { A_LA_ESCUADRA } from '@/i18n/names';
 import { useT } from '@/i18n/useT';
+import { clockText } from '@/lib/duration';
 import { rungAccessibilityLabel, rungTag, unlockHint, type LadderRow } from '@/lib/ladderView';
 import {
   borderWidths,
@@ -37,6 +38,7 @@ export function LadderRung({ row, title, onPress }: LadderRungProps) {
   const best = cleared ? row.best : undefined;
   const outdated = best?.outdated === true;
   const escuadra = best !== undefined && !outdated && rungTag(best) === 'escuadra';
+  const time = best?.ms === undefined ? null : clockText(best.ms);
   const scoreColor = outdated ? colors.textMuted : colors.textPrimary;
   const styles = StyleSheet.create({
     row: {
@@ -64,6 +66,9 @@ export function LadderRung({ row, title, onPress }: LadderRungProps) {
       flex: 1,
     },
     score: { alignItems: 'flex-end', gap: spacing.xxs - spacing.hair },
+    // The time beside the score on one baseline, as the board draws it.
+    figures: { flexDirection: 'row', alignItems: 'baseline', gap: spacing.xs + spacing.nudge },
+    time: { ...typography.statMonoSmall, color: colors.textSecondary },
     best: { ...typography.rungScore, color: escuadra ? colors.successText : scoreColor },
     tail: { ...typography.rungScoreTail, color: escuadra ? colors.successText : colors.textMuted },
     tag: { ...typography.soonChip, color: outdated ? colors.textMuted : colors.successText },
@@ -102,10 +107,17 @@ export function LadderRung({ row, title, onPress }: LadderRungProps) {
       </Text>
       {best ? (
         <View style={styles.score}>
-          <Text style={styles.best} maxFontSizeMultiplier={fontScaleCap.display}>
-            {best.correct}
-            <Text style={styles.tail}>/{best.total}</Text>
-          </Text>
+          <View style={styles.figures}>
+            {time !== null && (
+              <Text style={styles.time} maxFontSizeMultiplier={fontScaleCap.display}>
+                {time}
+              </Text>
+            )}
+            <Text style={styles.best} maxFontSizeMultiplier={fontScaleCap.display}>
+              {best.correct}
+              <Text style={styles.tail}>/{best.total}</Text>
+            </Text>
+          </View>
           {outdated ? (
             <View style={styles.outdatedTag}>
               <OutdatedGlyph color={colors.textMuted} size={iconSize.outdated} />

@@ -25,6 +25,7 @@ import { useTitleFocus } from '@/hooks/useTitleFocus';
 import { squadDisplayName } from '@/i18n/displayNames';
 import { useLanguage, useT } from '@/i18n/useT';
 import {
+  examRow,
   focusedLevel,
   formatLastUpdated,
   hasOutdated,
@@ -52,7 +53,7 @@ import { useThemeColors } from '@/theme/useTheme';
 
 // Difficulty (#178): the team's bands under a veil, then the ladder: cleared
 // levels compact with their best, the focused level a Play card, locked
-// levels with what opens them; Exam mode, as a placeholder; Study; and when
+// levels with what opens them; Exam mode, beside the ladder; Study; and when
 // the squad was last updated. The corner star keeps the team in Your squads
 // (#179). A best set before the squad's last update is grey, and a line under
 // the heading says why (#180).
@@ -159,6 +160,7 @@ export default function Difficulty() {
   const name = squadDisplayName(squad, language);
   const scores = squadScores(bestScores, squad.id);
   const rows = ladderRows(squad.id, bestScores, squad.lastUpdated);
+  const exam = examRow(squad.id, bestScores, squad.lastUpdated);
   const focused = focusedLevel(rows);
   const play = (level: Level) =>
     router.push({
@@ -192,7 +194,7 @@ export default function Difficulty() {
             <Text style={styles.heading} accessibilityRole="header">
               {t.ladder.heading}
             </Text>
-            {hasOutdated(rows) && (
+            {(hasOutdated(rows) || exam.best?.outdated === true) && (
               <View style={styles.outdatedNote}>
                 <OutdatedGlyph color={colors.textMuted} size={iconSize.outdatedNote} />
                 <Text style={styles.outdatedText}>{squadUpdatedLine(squad.lastUpdated, t)}</Text>
@@ -220,7 +222,12 @@ export default function Difficulty() {
             );
           })}
           <View style={styles.exam}>
-            <ExamModeRow />
+            <ExamModeRow
+              row={exam}
+              onPress={() =>
+                router.push({ pathname: '/play/[squadId]/exam', params: { squadId: squad.id } })
+              }
+            />
           </View>
         </View>
       </ScrollView>
@@ -297,7 +304,13 @@ export default function Difficulty() {
         clears={[
           {
             label: t.reset.team.bestScores,
-            value: scores.map((s) => t.reset.team.levelScore(s.level, s.score)).join(' · '),
+            value: scores
+              .map((s) =>
+                s.level === 'exam'
+                  ? t.reset.team.examScore(s.score)
+                  : t.reset.team.levelScore(s.level, s.score),
+              )
+              .join(' · '),
           },
         ]}
         keeps={starred ? t.reset.team.keepsStar : undefined}

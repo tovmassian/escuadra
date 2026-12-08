@@ -4,15 +4,16 @@
 import type { Messages } from '@/i18n/en';
 import { A_LA_ESCUADRA } from '@/i18n/names';
 import { isOutdated, type BestScore } from '@/lib/bestScore';
+import { clockParts, clockText } from '@/lib/duration';
 import { leagueName } from '@/lib/pickerView';
 import type { Level } from '@/lib/questionEngine';
-import { PASS_RATIO, ROUND_LENGTH, scoreKey } from '@/lib/scoring';
+import { ROUND_LENGTH, passMark, scoreKey } from '@/lib/scoring';
 import type { League, Squad } from '@/types/squad';
 
 const LEVELS: Level[] = [1, 2, 3];
 
 /** The lowest score that passes a round: 8 of 10 at `PASS_RATIO` 0.8. */
-const PASS_MARK = Math.ceil(PASS_RATIO * ROUND_LENGTH);
+const PASS_MARK = passMark(ROUND_LENGTH);
 
 /** `cleared`: passed, at the same bar as the results screen's verdict.
  *  `unlocked`: open to play, perhaps already played below the bar. */
@@ -22,8 +23,9 @@ export interface LadderRow {
   level: Level;
   status: DifficultyStatus;
   /** The best recorded score. Never on a locked rung. `outdated`: set before
-   *  the squad was last updated (#180), so drawn grey. */
-  best?: { correct: number; total: number; outdated: boolean };
+   *  the squad was last updated (#180), so drawn grey. `ms`: the round's time,
+   *  absent on a best from before 2.1.0. */
+  best?: { correct: number; total: number; outdated: boolean; ms?: number };
 }
 
 /** Each level opens only once the one before it is open and cleared. An
@@ -51,7 +53,12 @@ export function ladderRows(
     return {
       level,
       status: cleared ? 'cleared' : 'unlocked',
-      best: { correct: best.score, total: ROUND_LENGTH, outdated: isOutdated(best, lastUpdated) },
+      best: {
+        correct: best.score,
+        total: ROUND_LENGTH,
+        outdated: isOutdated(best, lastUpdated),
+        ...(best.ms === undefined ? {} : { ms: best.ms }),
+      },
     };
   });
 }
@@ -116,27 +123,50 @@ export function isEscuadra(row: LadderRow): boolean {
   return row.best !== undefined && !row.best.outdated && rungTag(row.best) === 'escuadra';
 }
 
+type Line = { text: string; spoken: string };
+
+/** A line with a best's time after it, when the best has one. */
+function withTime(line: Line, ms: number | undefined, messages: Messages): Line {
+  if (ms === undefined) return line;
+  return {
+    text: `${line.text} · ${clockText(ms)}`,
+    spoken: `${line.spoken}, ${messages.common.timeSpoken(clockParts(ms))}`,
+  };
+}
+
 /** The focused card's status line, as shown and as spoken. */
-export function statusLine(row: LadderRow, messages: Messages): { text: string; spoken: string } {
+export function statusLine(row: LadderRow, messages: Messages): Line {
   if (!row.best) return { text: messages.ladder.notPlayed, spoken: messages.ladder.notPlayed };
-  const { correct, total, outdated } = row.best;
+  const { correct, total, outdated, ms } = row.best;
   if (isEscuadra(row)) {
     // "a la escuadra" is never translated, so only the score joins it here.
-    return {
-      text: `${A_LA_ESCUADRA} · ${correct}/${total}`,
-      spoken: `${messages.ladder.yourBestSpoken(correct, total)}, ${A_LA_ESCUADRA}`,
-    };
+    return withTime(
+      {
+        text: `${A_LA_ESCUADRA} · ${correct}/${total}`,
+        spoken: `${messages.ladder.yourBestSpoken(correct, total)}, ${A_LA_ESCUADRA}`,
+      },
+      ms,
+      messages,
+    );
   }
   if (outdated) {
-    return {
-      text: messages.ladder.bestOutdated(correct, total),
-      spoken: messages.ladder.bestOutdatedSpoken(correct, total),
-    };
+    return withTime(
+      {
+        text: messages.ladder.bestOutdated(correct, total),
+        spoken: messages.ladder.bestOutdatedSpoken(correct, total),
+      },
+      ms,
+      messages,
+    );
   }
-  return {
-    text: messages.ladder.yourBest(correct, total),
-    spoken: messages.ladder.yourBestSpoken(correct, total),
-  };
+  return withTime(
+    {
+      text: messages.ladder.yourBest(correct, total),
+      spoken: messages.ladder.yourBestSpoken(correct, total),
+    },
+    ms,
+    messages,
+  );
 }
 
 export function playLevelLabel(level: Level, messages: Messages): string {
@@ -149,17 +179,70 @@ export function rungAccessibilityLabel(row: LadderRow, title: string, messages: 
   if (row.status === 'locked') {
     return messages.ladder.rungLocked(title, PASS_MARK, ROUND_LENGTH, row.level - 1);
   }
-  if (row.best?.outdated) {
-    return messages.ladder.rungOutdated(title, row.best.correct, row.best.total);
+  if (!row.best) return title;
+  const { correct, total, ms } = row.best;
+  const label = (spoken: string) => withTime({ text: '', spoken }, ms, messages).spoken;
+  if (row.best.outdated) return label(messages.ladder.rungOutdated(title, correct, total));
+  if (row.status === 'cleared') {
+    return label(
+      rungTag(row.best) === 'escuadra'
+        ? messages.ladder.rungEscuadra(title, correct, total)
+        : messages.ladder.rungCleared(title, correct, total),
+    );
   }
-  if (row.best && row.status === 'cleared') {
-    const { correct, total } = row.best;
-    return rungTag(row.best) === 'escuadra'
-      ? messages.ladder.rungEscuadra(title, correct, total)
-      : messages.ladder.rungCleared(title, correct, total);
+  return label(messages.ladder.rungBest(title, correct, total));
+}
+
+/** Difficulty's Exam mode row (spec 2026-12-07 §1, §10 proposals 8 and 12). */
+export interface ExamRow {
+  best?: { correct: number; total: number; outdated: boolean; ms?: number };
+  /** A current best of every player asked: the row turns green. */
+  escuadra: boolean;
+}
+
+export function examRow(
+  squadId: string,
+  bestScores: Record<string, BestScore>,
+  lastUpdated: string,
+): ExamRow {
+  const best = bestScores[scoreKey(squadId, 'exam')];
+  if (best === undefined) return { escuadra: false };
+  const total = best.total ?? best.score;
+  const outdated = isOutdated(best, lastUpdated);
+  return {
+    best: {
+      correct: best.score,
+      total,
+      outdated,
+      ...(best.ms === undefined ? {} : { ms: best.ms }),
+    },
+    escuadra: !outdated && best.score === total,
+  };
+}
+
+/** The row's status: "23/27 · 4:12", "a la escuadra · 27/27 · 3:20" or
+ *  "Not taken yet". Capitals come from the style; an outdated best adds the
+ *  screen's OUTDATED mark. */
+export function examStatus(row: ExamRow, messages: Messages): Line {
+  if (row.best === undefined) {
+    return { text: messages.examMode.notTaken, spoken: messages.examMode.notTaken };
   }
-  if (row.best) return messages.ladder.rungBest(title, row.best.correct, row.best.total);
-  return title;
+  const { correct, total, outdated, ms } = row.best;
+  const score = `${correct}/${total}`;
+  if (row.escuadra) {
+    return withTime(
+      {
+        text: `${A_LA_ESCUADRA} · ${score}`,
+        spoken: `${messages.ladder.yourBestSpoken(correct, total)}, ${A_LA_ESCUADRA}`,
+      },
+      ms,
+      messages,
+    );
+  }
+  const spoken = outdated
+    ? messages.ladder.bestOutdatedSpoken(correct, total)
+    : messages.ladder.yourBestSpoken(correct, total);
+  return withTime({ text: score, spoken }, ms, messages);
 }
 
 /** The line under "The ladder" when a score is outdated (#180). */

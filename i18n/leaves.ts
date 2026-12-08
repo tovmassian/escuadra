@@ -16,10 +16,12 @@ export interface Leaf {
 
 const PLACEHOLDERS = ['{1}', '{2}', '{3}', '{4}', '{5}'];
 
-/** Functions whose argument is not a value to write into the text. */
-const SAMPLE_ARGS: Readonly<Record<string, readonly unknown[]>> = {
+/** Functions whose argument is not a value to write into the text: a date or a
+ *  time. `catalogs.test.ts` leaves them out of its check on written values. */
+export const SAMPLE_ARGS: Readonly<Record<string, readonly unknown[]>> = {
   'formats.date': [{ day: 21, month: 8, year: 2026 }],
   'formats.longDate': [{ day: 21, month: 8, year: 2026 }],
+  'common.timeSpoken': [{ hours: 1, minutes: 2, seconds: 7 }],
 };
 
 export function catalogLeaves(messages: Messages): Leaf[] {

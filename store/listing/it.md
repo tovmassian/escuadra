@@ -34,6 +34,7 @@ COME FUNZIONA
 Livello 1: un numero di maglia e qualche indizio (ruolo, età e club o nazionalità); scegli il giocatore tra quattro nomi.
 Livello 2: un numero di maglia, l’età e il club o la nazionalità; scegli il nome, poi il ruolo.
 Livello 3: solo il numero di maglia; scegli il nome tra sei presi dalla stessa rosa, poi il ruolo, poi il club o la nazionalità.
+Modalità esame: tutta la rosa solo con i numeri di maglia, senza foto né aiuti; devi sapere a memoria nome, ruolo e club o nazionalità di ogni giocatore. Durante l’esame non sai se una risposta è giusta; tutti i risultati ti vengono mostrati alla fine.
 
 Ogni domanda vale un punto. Ai livelli 2 e 3 prendi il punto solo se tutte le parti sono giuste: niente punteggi parziali. Gli errori sono il senso dell’esercizio, perciò la schermata dei risultati ti mostra ogni giocatore che hai sbagliato, da ripassare prima della partita successiva.
 
@@ -43,7 +44,7 @@ E INOLTRE
 • Rosa: sfoglia qualsiasi rosa completa come schede o come elenco, e copri i nomi per metterti alla prova
 • Le tue squadre: metti la stella a una squadra e ti aspetta nella schermata principale dell’app
 • Condividi il risultato come immagine o come testo
-• Il tuo record, salvato per squadra e per livello
+• Il tuo record e il suo tempo, salvati per squadra, per livello e per l’esame
 • Temi chiaro e scuro, che per impostazione predefinita seguono il tuo dispositivo
 • Nessun account, nessun accesso e nessuna pubblicità
 
@@ -55,11 +56,9 @@ I dati delle rose sono raccolti da Wikipedia e Wikidata e si riferiscono alla st
 
 ## What's new (both, 500)
 
-Nuovo look, con la partita e le schermate Risultati e Rosa rinnovate.
-• Foto dei giocatori da Wikimedia Commons, dove disponibili, con i crediti
-• 157 nazionali, prima erano 46
-• Ora anche in italiano, spagnolo, francese e tedesco
-• Scorri i tuoi errori, o ripassa una rosa come schede o elenco
-• Metti la stella a una squadra per ritrovarla in “Le tue squadre”
-• Condividi il risultato come immagine o testo
-• Statistiche d’uso anonime, disattivabili in Impostazioni
+Modalità esame, e il tuo tempo in ogni partita.
+• Modalità esame: tutta la rosa solo con i numeri, senza foto né aiuti. Nome, ruolo e club o nazionalità di ogni giocatore a memoria; risultati alla fine
+• Il tempo di ogni partita in Risultati, e un record che ne tiene conto: più punti e, a parità, meno tempo
+• Ora ogni record mostra il tempo accanto al punteggio
+• Partita senza errori: i numeri di maglia salgono dietro al punteggio
+• Rosa: filtri per ruolo più grandi e più facili da toccare

@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { en } from '@/i18n/en';
 import { nextBest, type BestScore } from '@/lib/bestScore';
+import { clockParts } from '@/lib/duration';
 import {
+  examRow,
+  examStatus,
   focusedLevel,
   hasOutdated,
   formatLastUpdated,
@@ -110,7 +113,7 @@ describe('ladderRows', () => {
   // outdated best whatever its value, so a lower score locks the levels above.
   it('locks the levels above again when a lower score replaces an outdated clear', () => {
     const bests = current({ 'bar:1': 10, 'bar:2': 9 }, OLD);
-    bests['bar:1'] = nextBest(bests['bar:1'], 5, NOW);
+    bests['bar:1'] = nextBest(bests['bar:1'], { score: 5, ms: 0 }, NOW);
     const rows = ladderRows('bar', bests, NOW);
     expect(rows.map((r) => r.status)).toEqual(['unlocked', 'locked', 'locked']);
   });
@@ -372,4 +375,86 @@ describe('isEscuadra', () => {
 
 describe('playLevelLabel', () => {
   it('names the level', () => expect(playLevelLabel(2, en)).toBe('Play level 2'));
+});
+
+describe('time on the ladder', () => {
+  it("adds the best's time to the focused card's line, shown and spoken", () => {
+    const rows = ladderRows(
+      'spain',
+      { 'spain:1': { score: 9, squadUpdated: NOW, ms: 102_000 } },
+      NOW,
+    );
+    const row = rows[0];
+    if (!row) throw new Error('no row');
+    expect(statusLine(row, en)).toEqual({
+      text: 'Your best · 9/10 · 1:42',
+      spoken: 'Your best, 9 of 10, 1 minute 42 seconds',
+    });
+  });
+
+  it('leaves a best from before 2.1.0 without a time', () => {
+    const [row] = ladderRows('spain', { 'spain:1': { score: 9, squadUpdated: NOW } }, NOW);
+    if (!row) throw new Error('no row');
+    expect(statusLine(row, en).text).toBe('Your best · 9/10');
+  });
+
+  it("speaks a cleared rung's time", () => {
+    const [row] = ladderRows(
+      'spain',
+      { 'spain:1': { score: 8, squadUpdated: NOW, ms: 60_000 } },
+      NOW,
+    );
+    if (!row) throw new Error('no row');
+    expect(rungAccessibilityLabel(row, 'Name from Number', en)).toBe(
+      'Name from Number, best 8 of 10, cleared, 1 minute 0 seconds',
+    );
+  });
+});
+
+describe('the exam row', () => {
+  it('before a first exam', () => {
+    const row = examRow('spain', {}, NOW);
+    expect(row).toEqual({ escuadra: false });
+    expect(examStatus(row, en)).toEqual({ text: 'Not taken yet', spoken: 'Not taken yet' });
+  });
+
+  it('with a best and its time', () => {
+    const row = examRow(
+      'spain',
+      { 'spain:exam': { score: 23, squadUpdated: NOW, ms: 252_000, total: 27 } },
+      NOW,
+    );
+    expect(row).toEqual({
+      best: { correct: 23, total: 27, outdated: false, ms: 252_000 },
+      escuadra: false,
+    });
+    expect(examStatus(row, en)).toEqual({
+      text: '23/27 · 4:12',
+      spoken: 'Your best, 23 of 27, 4 minutes 12 seconds',
+    });
+  });
+
+  it('reads an outdated best as outdated when spoken, with its score and time as shown', () => {
+    const row = examRow(
+      'spain',
+      { 'spain:exam': { score: 23, squadUpdated: '2026-10-01', ms: 252_000, total: 27 } },
+      NOW,
+    );
+    expect(row.best?.outdated).toBe(true);
+    expect(examStatus(row, en)).toEqual({
+      text: '23/27 · 4:12',
+      spoken: `${en.ladder.bestOutdatedSpoken(23, 27)}, ${en.common.timeSpoken(clockParts(252_000))}`,
+    });
+  });
+
+  it('a la escuadra on a current full exam, not on an outdated one', () => {
+    const full = { score: 27, squadUpdated: NOW, ms: 200_000, total: 27 };
+    expect(examRow('spain', { 'spain:exam': full }, NOW).escuadra).toBe(true);
+    expect(examStatus(examRow('spain', { 'spain:exam': full }, NOW), en).text).toBe(
+      'a la escuadra · 27/27 · 3:20',
+    );
+    expect(
+      examRow('spain', { 'spain:exam': { ...full, squadUpdated: '2026-10-01' } }, NOW).escuadra,
+    ).toBe(false);
+  });
 });

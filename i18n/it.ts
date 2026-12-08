@@ -8,6 +8,7 @@
 // Brasile", "dell’Inter", "dei Paesi Bassi"): the data gives no gender or
 // article. A round of ten questions is a "partita", the word Italian quiz apps
 // use for one game; "turno" reads as whose turn it is, and nobody takes turns.
+import type { ClockParts } from '@/lib/duration';
 import type { CalendarDate, Messages } from './en';
 import { A_LA_ESCUADRA, ESCUADRA } from './names';
 
@@ -27,6 +28,11 @@ const MONTHS_LONG = [
   'dicembre',
 ];
 
+/** "1 minuto", "2 secondi". */
+function unit(n: number, one: string, many: string): string {
+  return `${n} ${n === 1 ? one : many}`;
+}
+
 const PHOTO_CREDITS = 'Crediti foto';
 // Feminine: it is the photo that is cropped.
 const CROPPED = 'ritagliata';
@@ -39,6 +45,14 @@ export const it: Messages = {
     close: 'Chiudi',
     scoreSpoken: (correct: number, attempted: number) => `Punteggio: ${correct} su ${attempted}`,
     outdated: 'Obsoleto',
+    timeSpoken: ({ hours, minutes, seconds }: ClockParts) =>
+      [
+        hours > 0 ? unit(hours, 'ora', 'ore') : null,
+        hours > 0 || minutes > 0 ? unit(minutes, 'minuto', 'minuti') : null,
+        unit(seconds, 'secondo', 'secondi'),
+      ]
+        .filter((part) => part !== null)
+        .join(' '),
   },
   home: {
     // "Impostazioni", as iOS and Android name the screen.
@@ -47,6 +61,9 @@ export const it: Messages = {
     // Italian says "il mio record".
     continueMeta: (level: number, best: number | undefined, total: number) =>
       best === undefined ? `LIVELLO ${level}` : `LIVELLO ${level} · RECORD ${best}/${total}`,
+    // "MODALITÀ ESAME · RECORD 27/27" is 29 chars against 24.
+    continueExam: (best: number | undefined, total: number | undefined) =>
+      best === undefined || total === undefined ? 'ESAME' : `ESAME · RECORD ${best}/${total}`,
     startTraining: 'Allenati',
     headline: 'Conosci ogni numero.',
     continueTeam: (team: string) => `Continua: ${team}`,
@@ -60,6 +77,9 @@ export const it: Messages = {
     kickerLevel: (level: number) => `Come si gioca · Livello ${level}`,
     spoken: (step: number, count: number) => `Come si gioca, consiglio ${step} di ${count}`,
     spokenLevel: (level: number) => `Come si gioca, livello ${level}`,
+    // "Come si gioca · Modalità esame" is 30 chars against 26.
+    kickerExam: 'Come si gioca · Esame',
+    spokenExam: 'Come si gioca, modalità esame',
     next: 'Avanti',
     // "Capito", as the round's "Capito, avanti" says.
     gotIt: 'Capito',
@@ -134,6 +154,10 @@ export const it: Messages = {
         body: 'Gioca il livello successivo o ripassa prima la rosa.',
       },
     },
+    exam: {
+      heading: 'Scrivi, poi scegli',
+      body: 'Scrivi 2 lettere e scegli dall’elenco. Giusto o sbagliato, lo scopri alla fine.',
+    },
   },
   languageSheet: {
     title: 'Lingua',
@@ -148,7 +172,6 @@ export const it: Messages = {
       // The section holds only the Rate card: backing the app, not a help desk
       // ("Assistenza", as the web pages' nav says; "Supporto" reads the same).
       support: 'Sostieni l’app',
-      comingNext: 'In arrivo',
       // "Info", as the About screen's title says.
       about: 'Info',
       yourData: 'I tuoi dati',
@@ -181,7 +204,49 @@ export const it: Messages = {
   examMode: {
     title: 'Modalità esame',
     line: 'Tutta la rosa, solo con i numeri di maglia.',
-    soon: 'A breve',
+    // "Sostenuto": an exam is sat, not played.
+    notTaken: 'Non ancora sostenuto',
+  },
+  exam: {
+    progressSpoken: (n: number, total: number) => `Giocatore ${n} di ${total}`,
+    placeholder: {
+      name: 'Scrivi un nome',
+      club: 'Scrivi un club',
+      nationality: 'Scrivi una nazionalità',
+      position: 'Scegli un ruolo qui sotto',
+    },
+    dontKnow: 'Non lo so',
+    typeTwo: 'Scrivi 2 lettere',
+    noMatch: {
+      name: (query: string) => `Nessuno in rosa corrisponde a “${query}”`,
+      club: (query: string) => `Nessun club corrisponde a “${query}”`,
+      nationality: (query: string) => `Nessuna nazionalità corrisponde a “${query}”`,
+    },
+    noMatchHint: 'Controlla l’ortografia o tocca “Non lo so”.',
+    suggestionsSpoken: (count: number) =>
+      count === 0 ? 'Nessun risultato' : count === 1 ? '1 risultato' : `${count} risultati`,
+    leave: 'Esci dall’esame',
+    flawlessVerdict: (team: string, season: string, count: number) =>
+      `${team} · ${season}, modalità esame. Tutti e ${count}, solo con i numeri di maglia.`,
+    passedTitle: 'Esame superato',
+    toPass: (target: string) => `Fai ${target} per superare l’esame.`,
+    stampFailed: 'Non superato',
+    stampPassed: 'Superato',
+    stampExcellent: 'Eccellente',
+    // "Giusto", as the round says after a right answer; no "giocatori", as
+    // `results.missedCount` has none: "i giocatori giusti" reads as the right
+    // players for the job.
+    rightCount: (count: number) => (count === 1 ? `GIUSTO · ${count}` : `GIUSTI · ${count}`),
+    you: (given: string) => `tu: ${given}`,
+    partSpoken: {
+      right: (slot: string, value: string) => `${slot}: ${value}, esatto`,
+      wrong: (slot: string, right: string, given: string) =>
+        `${slot}: ${right}, hai risposto ${given}`,
+      dontKnow: (slot: string, right: string) => `${slot}: ${right}, hai risposto “Non lo so”`,
+      // As round.slotSpoken.notAsked: "domanda" takes the agreement, so the slot needs no gender.
+      notAsked: (slot: string, right: string) => `${slot}: ${right}, domanda non posta`,
+    },
+    retake: 'Rifai l’esame',
   },
   reset: {
     clears: 'Cancella',
@@ -193,6 +258,7 @@ export const it: Messages = {
       bestScores: 'Record',
       // L for Livello.
       levelScore: (level: number, score: number) => `L${level} ${score}`,
+      examScore: (score: number) => `Esame ${score}`,
       keepsStar: 'La tua stella: la squadra resta in “Le tue squadre”.',
       confirm: 'Ricomincia da zero',
     },
@@ -259,9 +325,9 @@ export const it: Messages = {
       pending: (slot: string) => `${slot}: da indovinare dopo`,
       correct: (slot: string, value: string) => `${slot}: ${value}, esatto`,
       wrong: (slot: string, value: string) => `${slot}: ${value}, la risposta giusta`,
-      // Not "non richiesto": Età and Nazionalità are feminine, and the slot
-      // comes in as a parameter with no gender.
-      notAsked: (slot: string, value: string) => `${slot}: ${value}, non fa parte della domanda`,
+      // Not "non richiesto": Età and Nazionalità are feminine and the slot comes in
+      // with no gender, so "domanda" takes the agreement.
+      notAsked: (slot: string, value: string) => `${slot}: ${value}, domanda non posta`,
     },
     leave: 'Esci dalla partita',
     shirtNumber: (no: number) => `Maglia numero ${no}`,
@@ -345,6 +411,21 @@ export const it: Messages = {
     nothingMissed: (count: number) => `TUTTI E ${count} · ZERO ERRORI`,
     roundSpoken: (right: number, total: number) =>
       `Partita: ${right} ${right === 1 ? 'risposta giusta' : 'risposte giuste'} su ${total}`,
+    time: 'Tempo',
+    // "Record", as ladder.bestOutdated labels the best; "Il tuo record" is 13
+    // chars against 12.
+    yourBest: 'Record',
+    before: 'Precedente',
+    newBest: 'Nuovo record',
+    timeSpoken: (time: string) => `Tempo: ${time}`,
+    bestSpoken: (correct: number, total: number, time: string | null) =>
+      time === null
+        ? `Il tuo record: ${correct} su ${total}`
+        : `Il tuo record: ${correct} su ${total}, in ${time}`,
+    beforeSpoken: (correct: number, total: number, time: string | null) =>
+      time === null
+        ? `Record precedente: ${correct} su ${total}`
+        : `Record precedente: ${correct} su ${total}, in ${time}`,
   },
   share: {
     // Italian shares "il risultato", not the game.
@@ -441,6 +522,10 @@ export const it: Messages = {
       `Livello ${level}, record ${correct} su ${total}`,
     bestOutdatedSpoken: (level: number, correct: number, total: number) =>
       `Livello ${level}, record ${correct} su ${total}, obsoleto`,
+    examBestSpoken: (correct: number, total: number) =>
+      `Modalità esame, record ${correct} su ${total}`,
+    examBestOutdatedSpoken: (correct: number, total: number) =>
+      `Modalità esame, record ${correct} su ${total}, obsoleto`,
     search: 'Cerca squadre',
     clearSearch: 'Cancella la ricerca',
     noTeams: 'Nessuna squadra trovata',
@@ -471,7 +556,7 @@ export const it: Messages = {
           heading: 'Foto dei giocatori',
           paragraphs: [
             'Le foto dei giocatori provengono da Wikimedia Commons. Ognuna è di pubblico dominio oppure è usata con la licenza riportata su Commons: CC BY-SA, CC BY, CC0 o la licenza “Attribution” propria di Commons. Le foto vengono ritagliate per riempire lo spazio in cui compaiono. Nella schermata delle domande, una foto troppo piccola per riempire quello spazio viene invece mostrata intera, sopra una copia ingrandita e scurita di sé stessa che lo riempie. Dove il testo dell’app si sovrappone a una foto, l’app ombreggia quella parte dello schermo, e scurisce la foto dopo una risposta sbagliata. I file delle foto in sé non vengono modificati. Non tutti i giocatori hanno una foto.',
-            `L’autore, la licenza e la parola “${CROPPED}” compaiono sotto la domanda finché una foto è sullo schermo, e di nuovo sotto “${PHOTO_CREDITS}” nei risultati, per l’intera partita, e in fondo alla schermata “Rosa”, per ogni giocatore elencato. Tocca l’autore per aprire la pagina della foto su Wikimedia Commons, o la licenza per leggerne le condizioni.`,
+            `L’autore, la licenza e la parola “${CROPPED}” compaiono sotto la domanda finché una foto è sullo schermo, e di nuovo sotto “${PHOTO_CREDITS}” nei risultati, per ogni foto mostrata nella partita, e in fondo alla schermata “Rosa”, per ogni giocatore elencato. Tocca l’autore per aprire la pagina della foto su Wikimedia Commons, o la licenza per leggerne le condizioni.`,
           ],
         },
         {
@@ -521,7 +606,7 @@ export const it: Messages = {
           paragraphs: [
             `${ESCUADRA} invia statistiche d’uso anonime a TelemetryDeck, un servizio di analisi statistica, a meno che tu non disattivi “${USAGE_STATISTICS}” nella schermata “Impostazioni” dell’app. Ciascuna contiene un identificativo casuale sotto forma di hash, creato per queste statistiche (diverso da quello usato dal controllo degli aggiornamenti dell’app), un codice di sessione casuale, il momento in cui la statistica è stata creata, la versione dell’app e l’aggiornamento in uso (e, su iOS, il numero di build dell’app), se il tuo telefono usa iOS o Android e la versione principale del suo sistema operativo, e la lingua dell’app. Il codice di sessione è nuovo a ogni avvio dell’app o quando l’app torna in primo piano dopo cinque minuti o più in background, e quando riattivi “${USAGE_STATISTICS}”. Come qualsiasi servizio online, TelemetryDeck riceve anche l’indirizzo IP del tuo dispositivo e i dettagli tecnici standard di ogni richiesta, che su iOS includono il numero di build dell’app e la versione di sistema completa del tuo dispositivo. A ciò che TelemetryDeck riceve si applica l’informativa sulla privacy di TelemetryDeck. L’identificativo delle statistiche e il codice di sessione sono casuali, non derivati dal tuo dispositivo e non collegati a te né ai tuoi account. Né ${ESCUADRA} né lo sviluppatore condividono l’identificativo, il codice di sessione o le statistiche con nessun altro.`,
             `Senza connessione, le statistiche restano in attesa sul tuo dispositivo e vengono inviate appena c’è una connessione. Vengono conservate solo le 500 più recenti, e quelle più vecchie di 30 giorni vengono eliminate senza essere inviate. Se disattivi “${USAGE_STATISTICS}”, quelle in attesa vengono eliminate e, finché le statistiche d’uso restano disattivate, non ne viene creata nessuna. La statistica relativa a “Ripristina ${ESCUADRA}” viene inviata subito, prima del ripristino, quindi senza connessione va persa.`,
-            `Le statistiche sono: l’inizio di una sessione; l’avvio dell’app, con l’indicazione se la sua lingua segue quella del tuo telefono o è stata scelta nell’app, la tua impostazione dell’aspetto, se la vibrazione è attiva, se il tuo telefono è impostato per ridurre il movimento, la dimensione approssimativa del testo, e all’incirca quante squadre hai contrassegnato con una stella e con quante hai giocato; l’apertura della schermata di una squadra, con la squadra, il suo tipo (club o nazionale), l’indicazione se l’hai aperta da “Continua”, da “Le tue squadre” o dall’elenco delle squadre, e se avevi fatto una ricerca; l’inizio di una partita, con la squadra, il suo tipo (club o nazionale), il livello di difficoltà e l’indicazione se è iniziata dalla schermata della squadra o, dopo una partita, da “Rigioca la partita”, “Gioca il livello 2” o “Gioca il livello 3”; la fine di una partita, con la squadra, il suo tipo (club o nazionale), il livello, il punteggio, l’indicazione se è stata ${A_LA_ESCUADRA}, il tuo record precedente per quella squadra e quel livello, quante domande sono state sbagliate sul nome, sul ruolo e sul club o sulla nazionalità, e all’incirca quanto è durata; l’uscita da una partita prima della fine, con la squadra, il suo tipo (club o nazionale), il livello, la domanda raggiunta, il punteggio fino a quel momento e all’incirca quanto è durata; l’apertura della schermata “Rosa”, con la squadra, il suo tipo (club o nazionale), da dove l’hai aperta e l’indicazione se mostra schede o un elenco; l’attivazione di “Copri i nomi”, con la squadra e il suo tipo (club o nazionale); la chiusura dei consigli di “Come si gioca” di una schermata, con la schermata e l’indicazione se li hai saltati; l’animazione di apertura saltata con un tocco; il passaggio di un risultato al menu di condivisione del tuo telefono, con la squadra, il suo tipo (club o nazionale), il livello, il punteggio e l’indicazione se si trattava di un’immagine o di un testo; una ricerca nell’elenco delle squadre senza risultati, con l’indicazione se era tra i club o tra le nazionali; e la cancellazione dei record, con l’indicazione se riguardava una squadra (e quale), tutti i record o tutto. Le statistiche identificano una squadra solo con il codice che l’app stessa le attribuisce, e non includono mai i nomi dei giocatori, le tue risposte né nulla di ciò che scrivi.`,
+            `Le statistiche sono: l’inizio di una sessione; l’avvio dell’app, con l’indicazione se la sua lingua segue quella del tuo telefono o è stata scelta nell’app, la tua impostazione dell’aspetto, se la vibrazione è attiva, se il tuo telefono è impostato per ridurre il movimento, la dimensione approssimativa del testo, e all’incirca quante squadre hai contrassegnato con una stella e con quante hai giocato; l’apertura della schermata di una squadra, con la squadra, il suo tipo (club o nazionale), l’indicazione se l’hai aperta da “Continua”, da “Le tue squadre” o dall’elenco delle squadre, e se avevi fatto una ricerca; l’inizio di una partita, con la squadra, il suo tipo (club o nazionale), il livello di difficoltà o la modalità esame e l’indicazione se è iniziata dalla schermata della squadra o, dopo una partita, da “Rigioca la partita”, “Rifai l’esame”, “Gioca il livello 2” o “Gioca il livello 3”; la fine di una partita, con la squadra, il suo tipo (club o nazionale), il livello, il punteggio, l’indicazione se è stata ${A_LA_ESCUADRA}, il tuo record precedente per quella squadra e quel livello, quante domande sono state sbagliate sul nome, sul ruolo e sul club o sulla nazionalità, all’incirca quanto è durata e, per un esame, quanti giocatori ha chiesto e quante volte hai risposto “Non lo so”; l’uscita da una partita prima della fine, con la squadra, il suo tipo (club o nazionale), il livello, la domanda raggiunta, il punteggio fino a quel momento, all’incirca quanto è durata e, per un esame, quanti giocatori chiede; l’apertura della schermata “Rosa”, con la squadra, il suo tipo (club o nazionale), da dove l’hai aperta e l’indicazione se mostra schede o un elenco; l’attivazione di “Copri i nomi”, con la squadra e il suo tipo (club o nazionale); la chiusura dei consigli di “Come si gioca” di una schermata, con la schermata e l’indicazione se li hai saltati; l’animazione di apertura saltata con un tocco; il passaggio di un risultato al menu di condivisione del tuo telefono, con la squadra, il suo tipo (club o nazionale), il livello, il punteggio e l’indicazione se si trattava di un’immagine o di un testo; una ricerca nell’elenco delle squadre senza risultati, con l’indicazione se era tra i club o tra le nazionali; e la cancellazione dei record, con l’indicazione se riguardava una squadra (e quale), tutti i record o tutto. Le statistiche identificano una squadra solo con il codice che l’app stessa le attribuisce, e non includono mai i nomi dei giocatori, le tue risposte né nulla di ciò che scrivi.`,
           ],
         },
         {
@@ -533,8 +618,8 @@ export const it: Messages = {
         {
           heading: 'Cosa viene salvato sul tuo dispositivo',
           paragraphs: [
-            `${ESCUADRA} salva dodici informazioni in locale, sul tuo dispositivo: il tuo record per ogni squadra e livello di difficoltà, da cui l’app ricava quali livelli hai superato; la squadra e il livello della tua ultima partita; le squadre che hai contrassegnato con una stella; la tua preferenza per l’aspetto (“Sistema”, “Chiaro” o “Scuro”); la tua scelta della lingua; se la vibrazione è attiva; se la schermata “Rosa” mostra schede o un elenco; quali schermate ti hanno già mostrato i loro consigli di “Come si gioca” e se li hai saltati; quale versione dell’app ha chiesto per ultima al tuo telefono di mostrare un invito a valutarla; le statistiche d’uso in attesa di essere inviate; la tua scelta sulle statistiche d’uso; e l’identificativo casuale usato da queste statistiche. Anche il controllo degli aggiornamenti dell’app conserva un proprio identificativo casuale sul tuo dispositivo.`,
-            `Questi dati si trovano nello spazio di archiviazione privato dell’app. Di queste dodici informazioni, ${ESCUADRA} di per sé ne invia alcune fuori dal tuo dispositivo, e solo mentre le statistiche d’uso sono attive: l’identificativo, sotto forma di hash, con ogni statistica; la tua lingua con ogni statistica; le tue scelte per l’aspetto e la vibrazione all’avvio dell’app; la vista scelta per la schermata “Rosa” quando la apri; la squadra e il livello di ogni partita che giochi, e il tuo record per quella squadra e quel livello quando la finisci; di quali schermate hai chiuso i consigli di “Come si gioca”, e se li hai saltati; all’incirca quante squadre hai contrassegnato con una stella e con quante hai giocato; e le statistiche in attesa di essere inviate. Se elimini l’app, tutti questi dati vengono cancellati dal tuo dispositivo, insieme alle eventuali foto nella cache. Puoi anche cancellarli: i record di una squadra dalla schermata di quella squadra o, da “Impostazioni”, in “I tuoi dati”, tutti i tuoi record o, con “Ripristina ${ESCUADRA}”, tutto ciò che è elencato sopra e le eventuali foto nella cache, tranne la tua scelta sulle statistiche d’uso, la versione dell’app che ha chiesto per ultima al tuo telefono di mostrare un invito a valutarla e l’identificativo del controllo degli aggiornamenti dell’app. “Ripristina ${ESCUADRA}” assegna alle statistiche d’uso un nuovo identificativo casuale. ${ESCUADRA} non crea backup propri e non sincronizza i dati, ma i backup del tuo dispositivo (su iOS, su iCloud o su un computer; su Android, su Google) possono includere questi dati. Lo sviluppatore non ha accesso a questo spazio di archiviazione.`,
+            `${ESCUADRA} salva dodici informazioni in locale, sul tuo dispositivo: il tuo record, con il relativo tempo, per ogni squadra, in ogni livello di difficoltà e in modalità esame, da cui l’app ricava quali livelli hai superato; la squadra e il livello o la modalità esame della tua ultima partita; le squadre che hai contrassegnato con una stella; la tua preferenza per l’aspetto (“Sistema”, “Chiaro” o “Scuro”); la tua scelta della lingua; se la vibrazione è attiva; se la schermata “Rosa” mostra schede o un elenco; quali schermate ti hanno già mostrato i loro consigli di “Come si gioca” e se li hai saltati; quale versione dell’app ha chiesto per ultima al tuo telefono di mostrare un invito a valutarla; le statistiche d’uso in attesa di essere inviate; la tua scelta sulle statistiche d’uso; e l’identificativo casuale usato da queste statistiche. Anche il controllo degli aggiornamenti dell’app conserva un proprio identificativo casuale sul tuo dispositivo.`,
+            `Questi dati si trovano nello spazio di archiviazione privato dell’app. Di queste dodici informazioni, ${ESCUADRA} di per sé ne invia alcune fuori dal tuo dispositivo, e solo mentre le statistiche d’uso sono attive: l’identificativo, sotto forma di hash, con ogni statistica; la tua lingua con ogni statistica; le tue scelte per l’aspetto e la vibrazione all’avvio dell’app; la vista scelta per la schermata “Rosa” quando la apri; la squadra e il livello o la modalità esame di ogni partita che giochi, e il tuo record corrispondente quando la finisci; di quali schermate hai chiuso i consigli di “Come si gioca”, e se li hai saltati; all’incirca quante squadre hai contrassegnato con una stella e con quante hai giocato; e le statistiche in attesa di essere inviate. Se elimini l’app, tutti questi dati vengono cancellati dal tuo dispositivo, insieme alle eventuali foto nella cache. Puoi anche cancellarli: i record di una squadra dalla schermata di quella squadra o, da “Impostazioni”, in “I tuoi dati”, tutti i tuoi record o, con “Ripristina ${ESCUADRA}”, tutto ciò che è elencato sopra e le eventuali foto nella cache, tranne la tua scelta sulle statistiche d’uso, la versione dell’app che ha chiesto per ultima al tuo telefono di mostrare un invito a valutarla e l’identificativo del controllo degli aggiornamenti dell’app. “Ripristina ${ESCUADRA}” assegna alle statistiche d’uso un nuovo identificativo casuale. ${ESCUADRA} non crea backup propri e non sincronizza i dati, ma i backup del tuo dispositivo (su iOS, su iCloud o su un computer; su Android, su Google) possono includere questi dati. Lo sviluppatore non ha accesso a questo spazio di archiviazione.`,
           ],
         },
         {
@@ -557,6 +642,7 @@ export const it: Messages = {
       updated: (date: string) => `Ultimo aggiornamento: ${date}`,
       appliesTo: (version: string) =>
         `Questa informativa si applica a ${ESCUADRA} ${version} e alle versioni successive.`,
+      appliesToOnly: (version: string) => `Questa informativa si applica a ${ESCUADRA} ${version}.`,
       earlierVersions: 'Informativa sulla privacy per le versioni precedenti',
       home: `Home page di ${ESCUADRA}`,
       languages: 'Lingua',

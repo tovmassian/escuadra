@@ -1,57 +1,48 @@
-import { CloseGlyph, RetryGlyph, ShareGlyph } from '@/components/ActionGlyphs';
-import { EscuadraStrike } from '@/components/EscuadraStrike';
-import { PhotoCredits } from '@/components/PhotoCredits';
 import { PlayerCard } from '@/components/PlayerCard';
+import { ResultsActions } from '@/components/ResultsActions';
+import { ResultsHeader } from '@/components/ResultsHeader';
+import { ResultsTopBar } from '@/components/ResultsTopBar';
 import { RoundStrip } from '@/components/RoundStrip';
+import { RosterCircles } from '@/components/RosterCircles';
 import { ShareSheet } from '@/components/ShareSheet';
 import { TipsLayer, type TipSpec } from '@/components/TipsLayer';
+import { useCelebration } from '@/hooks/useCelebration';
+import { useResultsNavigation } from '@/hooks/useResultsNavigation';
+import { useReviewPrompt } from '@/hooks/useReviewPrompt';
 import { useTips } from '@/hooks/useTips';
 import { useTitleFocus } from '@/hooks/useTitleFocus';
 import { squadDisplayName } from '@/i18n/displayNames';
 import { useLanguage, useT } from '@/i18n/useT';
-import { popIn, riseIn, slideIn } from '@/lib/entering';
-import { feedback } from '@/lib/haptics';
+import { riseIn, slideIn } from '@/lib/entering';
 import { photoCreditRows, photoFor } from '@/lib/photos';
 import type { Level } from '@/lib/questionEngine';
 import {
-  actionsAt,
   missedLine,
   missedSpoken,
   resultActions,
   resultCopy,
   resultTier,
+  timeBox,
   type PrimaryAction,
-  type ResultTier,
 } from '@/lib/resultsView';
 import { getPlayer, getRoster, getSquad } from '@/lib/squads';
-import { bannerBands, stageVeil } from '@/lib/stageView';
-import { askForReview } from '@/lib/storeReview';
 import { track } from '@/lib/telemetry';
 import { resultsTips } from '@/lib/tips';
 import { selectMissed, selectScore, useSession, type QuestionResult } from '@/stores/session';
-import { MARK_VIEWBOX, markGeometry } from '@/theme/brand';
 import {
-  borderWidths,
-  durations,
-  fontScaleCap,
-  opacity,
   radii,
   resultsTimeline,
   sizes,
   spacing,
   spotlightMotion,
-  stage,
-  strikeTiming,
   typography,
 } from '@/theme/tokens';
-import { useThemeColors, useThemeName } from '@/theme/useTheme';
+import { useThemeColors } from '@/theme/useTheme';
 import type { TeamMarker } from '@/types/squad';
-import { Image } from 'expo-image';
-import { router, useFocusEffect, useIsFocused, useLocalSearchParams } from 'expo-router';
-import { useCallback, useEffect, useRef, useState, type Ref } from 'react';
+import { router, useIsFocused, useLocalSearchParams } from 'expo-router';
+import { useRef, useState, type Ref } from 'react';
 import {
   FlatList,
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -60,21 +51,10 @@ import {
   type ViewInstance,
   type ScrollViewInstance,
 } from 'react-native';
-import Animated, {
-  cancelAnimation,
-  useAnimatedStyle,
-  useSharedValue,
-  withDelay,
-  withSequence,
-  withTiming,
-} from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useReduceMotion } from '@/hooks/useReduceMotion';
 
 const MAX_LEVEL: Level = 3;
-
-// Five circles to a row on a 10/10.
-const ROSTER_COLUMNS = 5;
 
 // The Results screen (spec §3), top to bottom: a top bar (close, the team and
 // level, share), the score with its escuadra corner, the tier's title and
@@ -82,28 +62,37 @@ const ROSTER_COLUMNS = 5;
 // on a 10/10, the ten players in circles), and the actions. The share button
 // opens the share sheet (spec §4.1), a modal over the screen. Its motion is the
 // celebration carve-out (`resultsTimeline`, spec §6): the strip fills and the
-// score counts up with it, then the tier's beat, then the actions.
+// score counts up with it, then the tier's beat, then the actions. The timeline
+// is `useCelebration`'s (`lib/celebration.ts`); a flawless round's runs longer,
+// with the round's shirt numbers rising behind the score, and a tap skips it to
+// its end frame (spec 2026-12-07 §4). The time box sits under the verdict. The
+// top bar, the head and the actions are shared with the exam's Results.
 export default function Results() {
   const insets = useSafeAreaInsets();
   const colors = useThemeColors();
   const t = useT();
   const language = useLanguage();
-  const reduced = useReduceMotion();
   const { squadId, level: levelParam } = useLocalSearchParams<{ squadId: string; level: string }>();
   const level = Number(levelParam) as Level;
   // The finished round, read once as the screen opens. Retry, the next level
   // and the X change the session while this screen is still up, animating
   // out: read live, it redrew with the next round's empty strip, or nothing.
   const [round] = useState(() => {
-    const { squadId, level, results, earlierRounds } = useSession.getState();
-    return { squadId, level, results, earlierRounds };
+    const { squadId, level, results, earlierRounds, activeMs, previousBest } =
+      useSession.getState();
+    return { squadId, level, results, earlierRounds, activeMs, previousBest };
   });
   const squad = getSquad(squadId);
   const score = selectScore(round.results);
   const tier = resultTier(score.correct, score.attempted);
+  const celebration = useCelebration(
+    tier,
+    round.results.length,
+    t.common.scoreSpoken(score.correct, score.attempted),
+  );
+  const { beats } = celebration;
   const hasNextLevel = level < MAX_LEVEL;
-  // Sharing is not a next step in the study loop, so it sits in the top bar,
-  // apart from the actions, and opens a sheet rather than leaving the screen.
+  // The share sheet, opened from the top bar rather than leaving the screen.
   const [sharing, setSharing] = useState(false);
   // The photo-credits sheet, and a credit's in-app browser opened from it.
   const [crediting, setCrediting] = useState(false);
@@ -112,15 +101,10 @@ export default function Results() {
   // celebration is over. The misses' cards, then the actions, scrolled to on a
   // short screen. A tip with nothing to point at is left out, and with both
   // out the layer never opens, so Results keeps its tips for next time.
-  const [celebrated, setCelebrated] = useState(false);
-  useEffect(() => {
-    const timer = setTimeout(() => setCelebrated(true), resultsTimeline.tips);
-    return () => clearTimeout(timer);
-  }, []);
   // Not behind a sheet opened before then, or Study pushed over Results: the
   // tips wait for it to close.
   const focused = useIsFocused();
-  const tips = useTips('results', celebrated && focused && !sharing && !crediting);
+  const tips = useTips('results', celebration.celebrated && focused && !sharing && !crediting);
   const missed = selectMissed(round.results);
   const tipKeys = resultsTips({
     missed: missed.length,
@@ -138,110 +122,25 @@ export default function Results() {
   // no second round.
   const leaving = useRef(false);
 
-  // After an a la escuadra round, once the celebration is over, perhaps ask
-  // for a store rating (#57). Nothing here sets state, so the screen never
-  // waits on it or re-renders for it. The wait calls the ask off if the
-  // screen is left or covered (Study is pushed over it), if the share sheet
-  // or the photo-credits sheet opens, or while the How to play tips show.
-  // Coming back, or closing the sheet or the tips, starts the wait again.
-  // lib/storeReview.ts also never asks while the app is in the background.
-  const flawless =
-    tier === 'excellent' && !!squad && round.squadId === squadId && round.level === level;
-  const earlierRounds = round.earlierRounds;
-  useFocusEffect(
-    useCallback(() => {
-      if (!flawless || sharing || crediting || showTips) return;
-      let shown = true;
-      const timer = setTimeout(
-        () => askForReview({ flawless, earlierRounds }, () => shown),
-        resultsTimeline.reviewPrompt,
-      );
-      return () => {
-        shown = false;
-        clearTimeout(timer);
-      };
-    }, [flawless, earlierRounds, sharing, crediting, showTips]),
-  );
+  const { chooseDifferentTeam, studySquad } = useResultsNavigation(squadId);
+  // The rating prompt (#57), held off while a sheet or the tips cover the screen.
+  useReviewPrompt({
+    flawless: tier === 'excellent' && !!squad && round.squadId === squadId && round.level === level,
+    earlierRounds: round.earlierRounds,
+    celebrated: celebration.celebrated,
+    covered: sharing || crediting || showTips,
+  });
 
   const styles = StyleSheet.create({
     root: { flex: 1, backgroundColor: colors.background },
+    frame: { flexGrow: 1 },
     content: {
       flexGrow: 1,
       paddingTop: insets.top,
       paddingBottom: insets.bottom + spacing.lg,
     },
-    topBar: {
-      height: sizes.topBar.height,
-      flexDirection: 'row',
-      alignItems: 'center',
-      paddingHorizontal: spacing.xs,
-    },
-    close: {
-      width: sizes.minTapTarget,
-      height: sizes.minTapTarget,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-    context: {
-      ...typography.rowTitle,
-      flex: 1,
-      minWidth: 0,
-      textAlign: 'center',
-      color: colors.textSecondary,
-    },
-    share: {
-      width: sizes.minTapTarget,
-      height: sizes.minTapTarget,
-      borderRadius: sizes.minTapTarget / 2,
-      borderWidth: borderWidths.thick,
-      borderColor: colors.border,
-      backgroundColor: colors.tile,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-    scoreBlock: { paddingHorizontal: spacing.lg, paddingTop: spacing.xs, gap: spacing.xs },
-    title: {
-      ...typography.titleDisplay,
-      color: tier === 'excellent' ? colors.success : colors.textPrimary,
-    },
-    verdict: { ...typography.secondary, color: colors.textSecondary },
     strip: { paddingHorizontal: spacing.lg, paddingTop: spacing.lg },
     spacer: { flex: 1, minHeight: spacing.lg },
-    actions: { paddingHorizontal: spacing.lg, gap: spacing.sm },
-    // The main button and the Study row, without the credits: the second tip's target.
-    actionsButtons: { gap: spacing.sm },
-    cta: {
-      minHeight: sizes.cta.normal,
-      paddingVertical: spacing.xs,
-      paddingHorizontal: spacing.md,
-      borderRadius: sizes.cta.normal / 2,
-      alignItems: 'center',
-      justifyContent: 'center',
-      backgroundColor: colors.ctaBg,
-    },
-    ctaText: { ...typography.ctaLabel, color: colors.ctaText, textAlign: 'center' },
-    row: { flexDirection: 'row', gap: spacing.sm },
-    outline: {
-      flex: 1,
-      minHeight: sizes.cta.compact,
-      paddingVertical: spacing.xs,
-      paddingHorizontal: spacing.md,
-      borderRadius: sizes.cta.compact / 2,
-      borderWidth: borderWidths.thick,
-      borderColor: colors.border,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-    outlineText: { ...typography.ctaLabel, color: colors.textPrimary, textAlign: 'center' },
-    retry: {
-      width: sizes.cta.compact,
-      height: sizes.cta.compact,
-      borderRadius: sizes.cta.compact / 2,
-      borderWidth: borderWidths.thick,
-      borderColor: colors.border,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
   });
 
   if (!squad || round.squadId !== squadId || round.level !== level) return null;
@@ -254,10 +153,6 @@ export default function Results() {
     correct: r.correct === true,
   }));
   const photoCredits = photoCreditRows(round.results, (id) => photoFor(getPlayer(id)));
-  // The tier's beat (spec §6): a fail's title and cards come at once the strip
-  // has mostly filled; a pass waits for the strip, then the strike.
-  const beat = tier === 'fail' ? resultsTimeline.failBeat : resultsTimeline.passBeat;
-  const actionAt = (k: number) => actionsAt(tier) + k * resultsTimeline.actionsStagger;
 
   const retry = (atLevel: Level) => {
     if (leaving.current) return;
@@ -276,15 +171,6 @@ export default function Results() {
       pathname: '/play/[squadId]/[level]',
       params: { squadId, level: String(atLevel) },
     });
-  };
-
-  const chooseDifferentTeam = () => {
-    useSession.getState().reset();
-    router.dismissTo('/team-picker');
-  };
-
-  const studySquad = () => {
-    router.push({ pathname: '/team/[squadId]/study', params: { squadId, from: 'results' } });
   };
 
   const primary: Record<PrimaryAction, { label: string; onPress: () => void }> = {
@@ -315,139 +201,74 @@ export default function Results() {
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
         alwaysBounceVertical={false}
+        onTouchStart={celebration.skip}
       >
-        <View style={styles.topBar} {...titleFocus.chrome}>
-          <Pressable
-            testID="results-close"
-            onPress={chooseDifferentTeam}
-            accessibilityRole="button"
-            accessibilityLabel={t.results.close}
-            style={({ pressed }) => [styles.close, pressed && { opacity: opacity.settled }]}
-          >
-            <CloseGlyph color={colors.textSecondary} />
-          </Pressable>
-          <Text
-            style={styles.context}
-            numberOfLines={1}
-            maxFontSizeMultiplier={fontScaleCap.display}
-          >
-            {[teamName, t.common.level(level)].join(' · ')}
-          </Text>
-          <Pressable
-            testID="results-share"
-            onPress={() => setSharing(true)}
-            accessibilityRole="button"
-            accessibilityLabel={t.share.title}
-            style={({ pressed }) => [styles.share, pressed && { opacity: opacity.settled }]}
-          >
-            <ShareGlyph color={colors.textPrimary} />
-          </Pressable>
-        </View>
-
-        <View style={styles.scoreBlock}>
-          <Score
-            correct={score.correct}
-            attempted={score.attempted}
-            outcomes={strip.map((s) => s.correct)}
-            tier={tier}
+        {/* Re-keyed when the celebration settles, so a skip shows every
+            animation's end frame at once (spec 2026-12-07 §4). */}
+        <View key={celebration.settled ? 'end' : 'play'} style={styles.frame}>
+          <ResultsTopBar
+            context={[teamName, t.common.level(level)].join(' · ')}
+            close={{ testID: 'results-close', onPress: chooseDifferentTeam }}
+            share={{ testID: 'results-share', onPress: () => setSharing(true) }}
+            chrome={titleFocus.chrome}
           />
-          <Animated.Text
-            ref={titleRef}
-            entering={riseIn(reduced, spotlightMotion.numberRise, resultsTimeline.rise, beat)}
-            style={styles.title}
-            maxFontSizeMultiplier={fontScaleCap.display}
-            accessibilityRole="header"
-          >
-            {copy.title}
-          </Animated.Text>
-          <Animated.Text
-            entering={riseIn(
-              reduced,
-              spotlightMotion.numberRise,
-              resultsTimeline.rise,
-              beat + resultsTimeline.actionsStagger,
+
+          <ResultsHeader
+            tier={tier}
+            stamp={null}
+            score={score}
+            strip={strip}
+            title={copy.title}
+            titleRef={titleRef}
+            verdict={{ text: copy.verdict, spoken: copy.verdictSpoken }}
+            time={timeBox(
+              round.previousBest,
+              { score: score.correct, ms: round.activeMs },
+              squad.lastUpdated,
             )}
-            style={styles.verdict}
-            accessibilityLabel={copy.verdictSpoken}
-          >
-            {copy.verdict}
-          </Animated.Text>
-        </View>
+            beats={beats}
+            settled={celebration.settled}
+          />
 
-        <View style={styles.strip}>
-          <RoundStrip items={strip} />
-        </View>
-
-        {missed.length > 0 ? (
-          <MissedCards ref={missedRef} missed={missed} marker={squad.marker} beat={beat} />
-        ) : null}
-        {tier === 'excellent' ? <Roster results={round.results} marker={squad.marker} /> : null}
-
-        <View style={styles.spacer} />
-
-        <View style={styles.actions}>
-          <View ref={actionsRef} collapsable={false} style={styles.actionsButtons}>
-            <Animated.View
-              entering={riseIn(
-                reduced,
-                spotlightMotion.numberRise,
-                resultsTimeline.rise,
-                actionAt(0),
-              )}
-            >
-              <Pressable
-                testID="results-primary"
-                onPress={main.onPress}
-                accessibilityRole="button"
-                style={({ pressed }) => [styles.cta, pressed && { opacity: opacity.settled }]}
-              >
-                <Text style={styles.ctaText} maxFontSizeMultiplier={fontScaleCap.button}>
-                  {main.label}
-                </Text>
-              </Pressable>
-            </Animated.View>
-            <Animated.View
-              entering={riseIn(
-                reduced,
-                spotlightMotion.numberRise,
-                resultsTimeline.rise,
-                actionAt(1),
-              )}
-              style={styles.row}
-            >
-              <Pressable
-                testID="results-study"
-                onPress={studySquad}
-                accessibilityRole="button"
-                style={({ pressed }) => [styles.outline, pressed && { opacity: opacity.settled }]}
-              >
-                <Text style={styles.outlineText} maxFontSizeMultiplier={fontScaleCap.button}>
-                  {t.results.studySquad}
-                </Text>
-              </Pressable>
-              {actions.retryIcon ? (
-                <Pressable
-                  testID="results-retry"
-                  onPress={() => retry(level)}
-                  accessibilityRole="button"
-                  accessibilityLabel={t.results.retry}
-                  style={({ pressed }) => [styles.retry, pressed && { opacity: opacity.settled }]}
-                >
-                  <RetryGlyph color={colors.textPrimary} />
-                </Pressable>
-              ) : null}
-            </Animated.View>
+          <View style={styles.strip}>
+            <RoundStrip items={strip} settled={celebration.settled} />
           </View>
-          <Animated.View
-            entering={riseIn(
-              reduced,
-              spotlightMotion.numberRise,
-              resultsTimeline.rise,
-              actionAt(2),
-            )}
-          >
-            <PhotoCredits rows={photoCredits} onOpenChange={setCrediting} />
-          </Animated.View>
+
+          {missed.length > 0 ? (
+            <MissedCards
+              ref={missedRef}
+              missed={missed}
+              marker={squad.marker}
+              beat={beats.list}
+              settled={celebration.settled}
+            />
+          ) : null}
+          {tier === 'excellent' ? (
+            <RosterCircles
+              results={round.results}
+              marker={squad.marker}
+              label={{ text: t.results.nothingMissed(round.results.length), at: beats.label }}
+              at={beats.list}
+              settled={celebration.settled}
+            />
+          ) : null}
+
+          <View style={styles.spacer} />
+
+          <ResultsActions
+            ref={actionsRef}
+            primary={{ testID: 'results-primary', ...main }}
+            study={{ testID: 'results-study', onPress: studySquad }}
+            retry={
+              actions.retryIcon
+                ? { testID: 'results-retry', label: t.results.retry, onPress: () => retry(level) }
+                : null
+            }
+            credits={photoCredits}
+            onCreditsOpenChange={setCrediting}
+            at={beats.actions}
+            settled={celebration.settled}
+          />
         </View>
       </ScrollView>
       <ShareSheet
@@ -487,150 +308,6 @@ export default function Results() {
   );
 }
 
-// The score, counting up as the strip fills, with the escuadra corner at its
-// top right: two grey bars on a fail; on a pass, the strike, mounted at the
-// pass beat. A 10/10's score is green and pops as the strike starts. The
-// haptic plays as the ball lands (spec §7); a fail plays none.
-function Score({
-  correct,
-  attempted,
-  outcomes,
-  tier,
-}: {
-  correct: number;
-  attempted: number;
-  outcomes: boolean[];
-  tier: ResultTier;
-}) {
-  const colors = useThemeColors();
-  const t = useT();
-  const reduced = useReduceMotion();
-  const passed = tier !== 'fail';
-  const flawless = tier === 'excellent';
-  const timing = flawless ? strikeTiming.excellent : strikeTiming.passed;
-  // Reduce Motion: the final score and the strike's resting mark, at once.
-  // The strike settles on its own because `EscuadraStrike`'s `withTiming`,
-  // `withDelay` and `withSequence` keep Reanimated's default
-  // `ReduceMotion.System`; a `reduceMotion: ReduceMotion.Never` added there
-  // would break this.
-  const [shown, setShown] = useState(reduced ? correct : 0);
-  const [struck, setStruck] = useState(passed && reduced);
-  const pop = useSharedValue(1);
-
-  useEffect(() => {
-    const timers: ReturnType<typeof setTimeout>[] = [];
-    if (!reduced) {
-      // One step per green segment, as it finishes filling.
-      let count = 0;
-      outcomes.forEach((ok, i) => {
-        if (!ok) return;
-        count += 1;
-        const value = count;
-        timers.push(
-          setTimeout(
-            () => setShown(value),
-            i * resultsTimeline.segmentStagger + resultsTimeline.segmentFill,
-          ),
-        );
-      });
-      if (passed) timers.push(setTimeout(() => setStruck(true), resultsTimeline.passBeat));
-      if (flawless) {
-        pop.value = withDelay(
-          resultsTimeline.passBeat,
-          withSequence(
-            withTiming(spotlightMotion.streakPopScale, { duration: durations.pop }),
-            withTiming(1, { duration: durations.popSettle }),
-          ),
-        );
-      }
-    }
-    if (passed) {
-      const lands = reduced ? 0 : resultsTimeline.passBeat + timing.ballDelay + timing.ballDuration;
-      timers.push(setTimeout(() => feedback(flawless ? 'escuadra' : 'passed'), lands));
-    }
-    return () => {
-      timers.forEach(clearTimeout);
-      cancelAnimation(pop);
-    };
-    // Once, on mount: the round is over, so nothing here changes while the
-    // screen shows.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const popStyle = useAnimatedStyle(() => ({ transform: [{ scale: pop.value }] }));
-
-  const corner = sizes.corner.results;
-  // Sized so the strike's crossbar is `corner.arm` long, and placed so the
-  // crossbar's top right meets the row's top right, where the bars sit on a
-  // fail.
-  const { crossbar } = markGeometry;
-  const strikeSize = (corner.arm * MARK_VIEWBOX) / crossbar.w;
-  const unit = strikeSize / MARK_VIEWBOX;
-  const styles = StyleSheet.create({
-    row: {
-      alignSelf: 'flex-start',
-      flexDirection: 'row',
-      alignItems: 'baseline',
-      paddingRight: corner.arm + spacing.md,
-    },
-    count: { ...typography.scoreDisplay, color: flawless ? colors.success : colors.textPrimary },
-    tail: { ...typography.scoreTail, color: colors.textMuted },
-    crossbar: {
-      position: 'absolute',
-      top: 0,
-      right: 0,
-      width: corner.arm,
-      height: corner.bar,
-      backgroundColor: colors.textMuted,
-    },
-    post: {
-      position: 'absolute',
-      top: 0,
-      right: 0,
-      width: corner.bar,
-      height: corner.arm,
-      backgroundColor: colors.textMuted,
-    },
-    strike: {
-      position: 'absolute',
-      top: -crossbar.y * unit,
-      right: -(MARK_VIEWBOX - crossbar.x - crossbar.w) * unit,
-    },
-  });
-
-  return (
-    <View
-      style={styles.row}
-      accessible
-      accessibilityLabel={t.common.scoreSpoken(correct, attempted)}
-    >
-      <Animated.Text style={[styles.count, popStyle]} maxFontSizeMultiplier={fontScaleCap.display}>
-        {shown}
-      </Animated.Text>
-      <Text style={styles.tail} maxFontSizeMultiplier={fontScaleCap.display}>
-        /{attempted}
-      </Text>
-      {passed ? (
-        struck ? (
-          <View style={styles.strike} pointerEvents="none">
-            <EscuadraStrike
-              size={strikeSize}
-              color={flawless ? colors.success : colors.accentLine}
-              ballColor={colors.success}
-              timing={timing}
-            />
-          </View>
-        ) : null
-      ) : (
-        <>
-          <View style={styles.crossbar} />
-          <View style={styles.post} />
-        </>
-      )}
-    </View>
-  );
-}
-
 // The missed players as a row of cards that snaps one card at a time. Each
 // slides in from the right at the tier's beat, `cardStagger` apart. `ref` is
 // the label and cards' (the How to play tip's target), inside the section's
@@ -640,16 +317,17 @@ function MissedCards({
   missed,
   marker,
   beat,
+  settled,
 }: {
   ref?: Ref<ViewInstance>;
   missed: QuestionResult[];
   marker: TeamMarker;
   beat: number;
+  settled: boolean;
 }) {
   const colors = useThemeColors();
   const t = useT();
   const language = useLanguage();
-  const reduced = useReduceMotion();
   const card = sizes.playerCard.results;
   const styles = StyleSheet.create({
     section: { paddingTop: spacing.xl },
@@ -670,7 +348,7 @@ function MissedCards({
     <View style={styles.section}>
       <View ref={ref} collapsable={false} style={styles.missedBody}>
         <Animated.View
-          entering={riseIn(reduced, spotlightMotion.rise, resultsTimeline.rise, beat)}
+          entering={riseIn(settled, spotlightMotion.rise, resultsTimeline.rise, beat)}
           style={styles.labelRow}
         >
           <Text style={styles.label}>{t.results.missedCount(missed.length)}</Text>
@@ -683,7 +361,7 @@ function MissedCards({
           renderItem={({ item, index }) => (
             <Animated.View
               entering={slideIn(
-                reduced,
+                settled,
                 spotlightMotion.slide,
                 resultsTimeline.rise,
                 beat + index * resultsTimeline.cardStagger,
@@ -714,148 +392,4 @@ function MissedCards({
 
 function CardGap() {
   return <View style={{ width: spacing.sm }} />;
-}
-
-// A 10/10: the ten players in circles, five to a row, each popping in from the
-// pass beat, `circleStagger` apart. A circle is the player's photo over the
-// team's bands and shirt number, so a photo that is loading, failed or offline
-// (spec §13) leaves the bands and number.
-function Roster({ results, marker }: { results: QuestionResult[]; marker: TeamMarker }) {
-  const colors = useThemeColors();
-  const t = useT();
-  const reduced = useReduceMotion();
-  const styles = StyleSheet.create({
-    section: { paddingTop: spacing.xl, paddingHorizontal: spacing.lg, gap: spacing.sm },
-    label: { ...typography.captionEyebrow, color: colors.successText },
-    grid: { gap: spacing.sm },
-    row: { flexDirection: 'row', gap: spacing.xs },
-    cell: { flex: 1, minWidth: 0, alignItems: 'center', gap: spacing.xxs },
-    name: { ...typography.rosterName, color: colors.textSecondary },
-  });
-  const rows: (QuestionResult | null)[][] = [];
-  for (let i = 0; i < results.length; i += ROSTER_COLUMNS) {
-    const row: (QuestionResult | null)[] = results.slice(i, i + ROSTER_COLUMNS);
-    // Pad a short last row, so its circles stay in their columns.
-    while (row.length < ROSTER_COLUMNS) row.push(null);
-    rows.push(row);
-  }
-
-  return (
-    <View style={styles.section}>
-      <Animated.View
-        entering={riseIn(
-          reduced,
-          spotlightMotion.rise,
-          resultsTimeline.rise,
-          resultsTimeline.passBeat,
-        )}
-      >
-        <Text style={styles.label}>{t.results.nothingMissed(results.length)}</Text>
-      </Animated.View>
-      <View style={styles.grid}>
-        {rows.map((row, r) => (
-          <View key={r} style={styles.row}>
-            {row.map((result, c) => {
-              if (!result) return <View key={c} style={styles.cell} />;
-              const i = r * ROSTER_COLUMNS + c;
-              const { playerId, playerName, memberNo } = result.question;
-              return (
-                <Animated.View
-                  key={playerId}
-                  entering={popIn(
-                    reduced,
-                    spotlightMotion.rosterInScale,
-                    resultsTimeline.rise,
-                    resultsTimeline.passBeat + i * resultsTimeline.circleStagger,
-                  )}
-                  style={styles.cell}
-                  accessible
-                  accessibilityLabel={`${memberNo}, ${playerName}`}
-                >
-                  <RosterCircle
-                    shirtNumber={memberNo}
-                    photoUrl={photoFor(getPlayer(playerId))?.url ?? null}
-                    marker={marker}
-                  />
-                  <Text
-                    style={styles.name}
-                    numberOfLines={1}
-                    maxFontSizeMultiplier={fontScaleCap.display}
-                  >
-                    {shortName(playerName)}
-                  </Text>
-                </Animated.View>
-              );
-            })}
-          </View>
-        ))}
-      </View>
-    </View>
-  );
-}
-
-function RosterCircle({
-  shirtNumber,
-  photoUrl,
-  marker,
-}: {
-  shirtNumber: number;
-  photoUrl: string | null;
-  marker: TeamMarker;
-}) {
-  const colors = useThemeColors();
-  const themeName = useThemeName();
-  const bands = bannerBands(marker);
-  const size = sizes.rosterAvatar;
-  const styles = StyleSheet.create({
-    circle: {
-      width: size,
-      height: size,
-      borderRadius: size / 2,
-      borderWidth: borderWidths.emphasis,
-      borderColor: colors.success,
-      overflow: 'hidden',
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-    bands: { ...StyleSheet.absoluteFill, flexDirection: 'row' },
-    veil: {
-      ...StyleSheet.absoluteFill,
-      backgroundColor: colors.veilInk,
-      opacity: stageVeil(bands, themeName),
-    },
-    number: { ...typography.badgeNumber, color: colors.onPhoto },
-  });
-
-  return (
-    <View style={styles.circle}>
-      <View style={styles.bands}>
-        {bands.map((band, i) => (
-          <View key={i} style={{ flex: band.weight, backgroundColor: band.color }} />
-        ))}
-      </View>
-      <View style={styles.veil} />
-      <Text style={styles.number} maxFontSizeMultiplier={fontScaleCap.display}>
-        {shirtNumber}
-      </Text>
-      {photoUrl ? (
-        <Image
-          key={photoUrl}
-          recyclingKey={photoUrl}
-          source={{ uri: photoUrl }}
-          style={StyleSheet.absoluteFill}
-          contentFit="cover"
-          contentPosition={stage.focal}
-          transition={durations.reveal}
-          cachePolicy="disk"
-        />
-      ) : null}
-    </View>
-  );
-}
-
-/** The name under a circle: its last word ("Ferran Torres" → "Torres"). */
-function shortName(name: string): string {
-  const words = name.trim().split(/\s+/);
-  return words[words.length - 1] ?? name;
 }

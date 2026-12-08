@@ -4,11 +4,11 @@
 import { A_LA_ESCUADRA_TITLE } from '@/i18n/names';
 import type { Messages } from '@/i18n/en';
 import type { SupportedLanguage } from '@/i18n/resolveLanguage';
+import { isOutdated, nextBest, type BestScore, type RoundRecord } from '@/lib/bestScore';
 import { isPosition, optionText, positionLabel } from '@/lib/roundView';
-import type { QuestionPart } from '@/lib/questionEngine';
-import { PASS_RATIO, ROUND_LENGTH } from '@/lib/scoring';
+import type { QuestionPart, RoundLevel } from '@/lib/questionEngine';
+import { PASS_RATIO, ROUND_LENGTH, passMark } from '@/lib/scoring';
 import type { QuestionResult } from '@/stores/session';
-import { resultsTimeline } from '@/theme/tokens';
 
 /**
  * A la escuadra — the flawless round the product is named for.
@@ -39,6 +39,56 @@ export function resultTier(correct: number, attempted: number): ResultTier {
   return 'fail';
 }
 
+/** The exam's stamp beside its score (spec 2026-12-07 §1, The stamp): its tier,
+ *  with a fail read as Failed. A level is never stamped; it keeps its corner. */
+export type Stamp = 'failed' | 'passed' | 'excellent';
+
+export function resultStamp(level: RoundLevel, tier: ResultTier): Stamp | null {
+  if (level !== 'exam') return null;
+  return tier === 'fail' ? 'failed' : tier;
+}
+
+export function stampWord(stamp: Stamp, messages: Messages): string {
+  const { exam } = messages;
+  if (stamp === 'failed') return exam.stampFailed;
+  return stamp === 'passed' ? exam.stampPassed : exam.stampExcellent;
+}
+
+/**
+ * The stamp's word as the stamp sets it, never broken inside a word (spec
+ * 2026-12-07 §1, The stamp): its words packed into lines of at most `maxLetters`
+ * letters, a line per word that would not fit beside the last ("Nicht /
+ * bestanden"). `fit` scales the stamp's type so a longer single word
+ * ("Sobresaliente") sets as wide as `maxLetters` letters instead of breaking,
+ * the same on web and native. Letters are counted in capitals, as the stamp
+ * draws them.
+ */
+export function stampText(word: string, maxLetters: number): { text: string; fit: number } {
+  const letters = (s: string) => [...s.toUpperCase()].length;
+  const lines: string[] = [];
+  for (const w of word.trim().split(/\s+/)) {
+    const last = lines[lines.length - 1];
+    if (last !== undefined && letters(`${last} ${w}`) <= maxLetters) {
+      lines[lines.length - 1] = `${last} ${w}`;
+    } else {
+      lines.push(w);
+    }
+  }
+  const longest = Math.max(...lines.map(letters));
+  return { text: lines.join('\n'), fit: Math.min(1, maxLetters / longest) };
+}
+
+/** The score's spoken label on Results: "18 of 23", then the stamp's word if any. */
+export function scoreLabel(
+  correct: number,
+  attempted: number,
+  stamp: Stamp | null,
+  messages: Messages,
+): string {
+  const score = messages.common.scoreSpoken(correct, attempted);
+  return stamp === null ? score : `${score}, ${stampWord(stamp, messages)}`;
+}
+
 export type PrimaryAction = 'nextLevel' | 'retry' | 'chooseTeam';
 
 export interface ResultActions {
@@ -58,18 +108,6 @@ export interface ResultActions {
 export function resultActions(passed: boolean, hasNextLevel: boolean): ResultActions {
   const primary: PrimaryAction = passed ? (hasNextLevel ? 'nextLevel' : 'chooseTeam') : 'retry';
   return { primary, secondary: 'study', retryIcon: primary !== 'retry' };
-}
-
-/**
- * When the actions start to rise, in ms from Results opening. Spec §6 has them
- * last: `actionsAfter` past the tier's beat, or, after a 10/10, one
- * `actionsStagger` after the last of its circles, so the cascade runs on from
- * the circles to the buttons.
- */
-export function actionsAt(tier: ResultTier): number {
-  const { failBeat, passBeat, actionsAfter, circleStagger, actionsStagger } = resultsTimeline;
-  if (tier === 'excellent') return passBeat + (ROUND_LENGTH - 1) * circleStagger + actionsStagger;
-  return (tier === 'fail' ? failBeat : passBeat) + actionsAfter;
 }
 
 export interface ResultCopy {
@@ -107,13 +145,13 @@ export function resultCopy(
   if (tier === 'passed') {
     return { title: results.clearedTitle(level), verdict: results.clearedVerdict };
   }
-  const passMark = Math.ceil(PASS_RATIO * ROUND_LENGTH);
+  const mark = passMark(ROUND_LENGTH);
   const verdict = (target: string) =>
     hasNextLevel ? results.toUnlock(target, level + 1) : results.toClear(target, level);
   return {
     title: results.failTitle,
-    verdict: verdict(`${passMark}/${ROUND_LENGTH}`),
-    verdictSpoken: verdict(results.targetSpoken(passMark, ROUND_LENGTH)),
+    verdict: verdict(`${mark}/${ROUND_LENGTH}`),
+    verdictSpoken: verdict(results.targetSpoken(mark, ROUND_LENGTH)),
   };
 }
 
@@ -163,4 +201,35 @@ function missedText(
     return `${before} · ${results.wrongPart[part.kind](right, picked)}`;
   }
   return '';
+}
+
+export interface TimeBoxModel {
+  /** This round's time. */
+  ms: number;
+  /** This round beat a current best: TIME is tagged NEW BEST. */
+  newBest: boolean;
+  /** Beside TIME: YOUR BEST, or BEFORE with the best this round beat. */
+  other: { kind: 'yourBest' | 'before'; score: number; total: number; ms?: number } | null;
+}
+
+/** Results' time box (spec 2026-12-07 §2 and §10 proposals 9 and 11). A first
+ *  round, or one after the squad changed, is itself the best; a round that beats
+ *  a current best is tagged and shows what it beat; any other shows the best. */
+export function timeBox(
+  prev: BestScore | undefined,
+  round: RoundRecord,
+  lastUpdated: string,
+): TimeBoxModel {
+  const of = (b: { score: number; ms?: number; total?: number }) => ({
+    score: b.score,
+    total: b.total ?? ROUND_LENGTH,
+    ...(b.ms === undefined ? {} : { ms: b.ms }),
+  });
+  if (prev === undefined || isOutdated(prev, lastUpdated)) {
+    return { ms: round.ms, newBest: false, other: { kind: 'yourBest', ...of(round) } };
+  }
+  if (nextBest(prev, round, lastUpdated) !== prev) {
+    return { ms: round.ms, newBest: true, other: { kind: 'before', ...of(prev) } };
+  }
+  return { ms: round.ms, newBest: false, other: { kind: 'yourBest', ...of(prev) } };
 }

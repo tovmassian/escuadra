@@ -30,8 +30,14 @@ const SILENT_PROPS = [
   'contentFit',
   'cachePolicy',
   'keyboardShouldPersistTaps',
+  'behavior',
   'autoCapitalize',
+  'keyboardType',
   'returnKeyType',
+  'submitBehavior',
+  'autoComplete',
+  'textContentType',
+  'importantForAutofill',
   'decelerationRate',
   'animationType',
   'gradient',
@@ -88,6 +94,31 @@ module.exports = defineConfig([
                 "Under Reduce Motion it can leave a view at opacity 0 on Android: use `fadeIn` from '@/lib/entering'.",
             },
           ],
+        },
+      ],
+    },
+  },
+  {
+    // On Android, Hermes builds a new collator for every `localeCompare` call: sorting
+    // the exam's 183 nationalities held a tap for seconds (2026-12-08). Tests run on
+    // Node, where it is the reference.
+    files: [
+      'app/**/*.{ts,tsx}',
+      'components/**/*.{ts,tsx}',
+      'hooks/**/*.{ts,tsx}',
+      'i18n/**/*.{ts,tsx}',
+      'lib/**/*.{ts,tsx}',
+      'stores/**/*.{ts,tsx}',
+      'theme/**/*.{ts,tsx}',
+    ],
+    ignores: ['**/__tests__/**'],
+    rules: {
+      'no-restricted-properties': [
+        'error',
+        {
+          property: 'localeCompare',
+          message:
+            "Hermes on Android builds a collator for every call: sort with `compareIn` from '@/lib/collate'.",
         },
       ],
     },
