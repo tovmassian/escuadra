@@ -40,7 +40,8 @@ function scaled<T extends Scalable>(style: T, k: number) {
 
 // The picture a player sends (spec §4.2): the team's bands across the top, the
 // score as the one big thing, a level's corner or the exam's stamp (`ExamStamp`,
-// at rest), a square per question (5 to a row for a level's 10, more past it),
+// at rest, over the "/N" as on Results, so the picture is no taller for it),
+// a square per question (5 to a row for a level's 10, more past it),
 // and the question the receiver will ask themselves. It is always drawn in the
 // dark palette, whatever the app's theme is, so the picture is the same wherever
 // it lands and does not depend on the sender's setting. It carries no photos and
@@ -104,11 +105,16 @@ export function ShareCard({ view, items, marker, width, ref }: ShareCardProps) {
     },
     // Room at the right for a level's corner.
     cornerRoom: { paddingRight: (card.cornerArm + spacing.lg) * k },
-    // The exam's stamp, as Results lays it out: beside the score where it fits,
-    // else on a line under it, where a two-digit score at the picture's size puts
-    // it.
-    stamped: { flexWrap: 'wrap', rowGap: spacing.xs * k },
-    stamp: { alignSelf: 'center', marginLeft: spacing.md * k },
+    // The exam's stamp hangs over the tail as on Results (`ResultScore`), out
+    // of the row's layout, in a box wider than any stamp.
+    stamp: {
+      position: 'absolute',
+      left: card.stampOverTail.left * k,
+      bottom: '100%',
+      marginBottom: card.stampOverTail.lift * k,
+      width: sizes.stamp.room * k * card.stampScale,
+      alignItems: 'flex-start',
+    },
     count: {
       ...scaled(typography.shareScore, k),
       color: flawless ? colors.success : colors.textPrimary,
@@ -189,25 +195,28 @@ export function ShareCard({ view, items, marker, width, ref }: ShareCardProps) {
         <Text style={styles.eyebrow} allowFontScaling={false}>
           {view.eyebrow}
         </Text>
-        <View style={[styles.score, view.stamp === null ? styles.cornerRoom : styles.stamped]}>
+        <View style={[styles.score, view.stamp === null ? styles.cornerRoom : null]}>
           <Text style={styles.count} allowFontScaling={false}>
             {view.correct}
           </Text>
-          <Text style={styles.tail} allowFontScaling={false}>
-            /{view.total}
-          </Text>
-          {view.stamp !== null ? (
-            <View style={styles.stamp}>
-              <ExamStamp
-                stamp={view.stamp}
-                palette={colors}
-                scale={k * card.stampScale}
-                landAt={null}
-                settled
-                allowFontScaling={false}
-              />
-            </View>
-          ) : passed ? (
+          <View>
+            <Text style={styles.tail} allowFontScaling={false}>
+              /{view.total}
+            </Text>
+            {view.stamp !== null ? (
+              <View style={styles.stamp} pointerEvents="none">
+                <ExamStamp
+                  stamp={view.stamp}
+                  palette={colors}
+                  scale={k * card.stampScale}
+                  landAt={null}
+                  settled
+                  allowFontScaling={false}
+                />
+              </View>
+            ) : null}
+          </View>
+          {view.stamp !== null ? null : passed ? (
             <View style={styles.strike} pointerEvents="none">
               <EscuadraMark
                 size={strikeSize}

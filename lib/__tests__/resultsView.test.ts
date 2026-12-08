@@ -15,7 +15,7 @@ import {
   timeBox,
 } from '../resultsView';
 import { CATALOGS } from '@/i18n/catalogs';
-import { sizes } from '@/theme/tokens';
+import { sizes, typography } from '@/theme/tokens';
 import { passMark } from '@/lib/scoring';
 import type { QuestionResult } from '@/stores/session';
 
@@ -368,13 +368,19 @@ describe('stampText', () => {
     expect(stampText('Großartig', 9).fit).toBe(9 / 10);
   });
 
-  it("never breaks a catalog's stamp word, and keeps every line to `maxLetters` wide", () => {
+  it("never breaks a catalog's stamp word, keeps every line to `maxLetters` wide, and never sets one below 10 pt", () => {
     const { maxLetters } = sizes.stamp;
+    // The app's smallest type: the picker's rail letters. At `maxLetters` 10
+    // the stamp's 13 pt reaches it at 13 letters, so a 14-letter word fails.
+    const floor = 10;
     for (const [language, messages] of Object.entries(CATALOGS)) {
       for (const stamp of ['failed', 'passed', 'excellent'] as const) {
         const word = stampWord(stamp, messages);
         const { text, fit } = stampText(word, maxLetters);
         expect(text.split(/\s+/), `${language} ${stamp}`).toEqual(word.split(/\s+/));
+        expect(typography.stamp.fontSize * fit, `${language} ${word}`).toBeGreaterThanOrEqual(
+          floor,
+        );
         for (const line of text.split('\n')) {
           expect(line.toUpperCase().length * fit, `${language} ${line}`).toBeLessThanOrEqual(
             maxLetters,

@@ -28,13 +28,14 @@ import { useThemeColors } from '@/theme/useTheme';
 
 // Results' score, counting up as the strip fills. A level's has the escuadra
 // corner at its top right: two grey bars on a fail; on a pass, the strike,
-// mounted at `strikeAt`. The exam's has its stamp beside it instead, landing at
-// `stampAt` (`ExamStamp`, spec 2026-12-07 §1, The stamp), or under it where the
-// row has no room, so its word never breaks. A flawless score is green and pops
-// at `strikeAt`. Settled (Reduce Motion, a skipped or unplayed celebration), it
-// shows the final score and the strike's resting mark or the stamp at once. The
-// landing haptic is `useCelebration`'s. Shared by both Results screens (spec
-// 2026-12-07 §5).
+// mounted at `strikeAt`. The exam's has its stamp instead, where the corner was:
+// over the "/N", out of the row's layout, so neither the score nor anything
+// under it ever moves (`ExamStamp`, spec 2026-12-07 §1, The stamp). It lands at
+// `stampAt`, once the count has finished and the tail is where it stays. A
+// flawless score is green and pops at `strikeAt`. Settled (Reduce Motion, a
+// skipped or unplayed celebration), it shows the final score and the strike's
+// resting mark or the stamp at once. The landing haptic is `useCelebration`'s.
+// Shared by both Results screens (spec 2026-12-07 §5).
 export function ResultScore({
   correct,
   attempted,
@@ -112,6 +113,7 @@ export function ResultScore({
   const strikeSize = (corner.arm * MARK_VIEWBOX) / crossbar.w;
   const unit = strikeSize / MARK_VIEWBOX;
   const frameColor = flawless ? colors.success : colors.accentLine;
+  const over = sizes.stamp.overTail;
   const styles = StyleSheet.create({
     row: {
       alignSelf: 'flex-start',
@@ -120,11 +122,16 @@ export function ResultScore({
     },
     // Room at the right for the corner.
     cornerRoom: { paddingRight: corner.arm + spacing.md },
-    // The stamp beside the score, or on a line under it where the row has no
-    // room (a narrow screen, large text), rather than squeezed until its word
-    // breaks.
-    stamped: { flexWrap: 'wrap', rowGap: spacing.xs },
-    stamp: { alignSelf: 'center', marginLeft: spacing.md },
+    // The stamp hangs over the tail from the tail's own box, past the row's
+    // right edge, in a box wider than any stamp, so its word never wraps.
+    stamp: {
+      position: 'absolute',
+      left: over.left,
+      bottom: '100%',
+      marginBottom: over.lift,
+      width: sizes.stamp.room,
+      alignItems: 'flex-start',
+    },
     count: { ...typography.scoreDisplay, color: flawless ? colors.success : colors.textPrimary },
     tail: { ...typography.scoreTail, color: colors.textMuted },
     crossbar: {
@@ -152,46 +159,50 @@ export function ResultScore({
 
   return (
     <View
-      style={[styles.row, hasCorner ? styles.cornerRoom : styles.stamped]}
+      style={[styles.row, hasCorner ? styles.cornerRoom : null]}
       accessible
       accessibilityLabel={scoreLabel(correct, attempted, stamp, t)}
     >
       <Animated.Text style={[styles.count, popStyle]} maxFontSizeMultiplier={fontScaleCap.display}>
         {shown}
       </Animated.Text>
-      <Text style={styles.tail} maxFontSizeMultiplier={fontScaleCap.display}>
-        /{attempted}
-      </Text>
-      {stamp !== null ? (
-        <View style={styles.stamp}>
-          <ExamStamp stamp={stamp} landAt={stampAt} settled={settled} />
-        </View>
-      ) : passed ? (
-        struck ? (
-          <View style={styles.strike} pointerEvents="none">
-            {settled ? (
-              <EscuadraMark
-                size={strikeSize}
-                color={frameColor}
-                ballColor={colors.success}
-                showTrail={flawless}
-              />
-            ) : (
-              <EscuadraStrike
-                size={strikeSize}
-                color={frameColor}
-                ballColor={colors.success}
-                timing={timing}
-              />
-            )}
+      {/* The tail's own box: the row aligns it by the text's baseline, and the
+        stamp hangs from it. */}
+      <View>
+        <Text style={styles.tail} maxFontSizeMultiplier={fontScaleCap.display}>
+          /{attempted}
+        </Text>
+        {stamp !== null ? (
+          <View style={styles.stamp} pointerEvents="none">
+            <ExamStamp stamp={stamp} landAt={stampAt} settled={settled} />
           </View>
-        ) : null
-      ) : (
+        ) : null}
+      </View>
+      {hasCorner && passed && struck ? (
+        <View style={styles.strike} pointerEvents="none">
+          {settled ? (
+            <EscuadraMark
+              size={strikeSize}
+              color={frameColor}
+              ballColor={colors.success}
+              showTrail={flawless}
+            />
+          ) : (
+            <EscuadraStrike
+              size={strikeSize}
+              color={frameColor}
+              ballColor={colors.success}
+              timing={timing}
+            />
+          )}
+        </View>
+      ) : null}
+      {hasCorner && !passed ? (
         <>
           <View style={styles.crossbar} />
           <View style={styles.post} />
         </>
-      )}
+      ) : null}
     </View>
   );
 }

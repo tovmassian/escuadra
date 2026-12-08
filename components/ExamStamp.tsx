@@ -16,11 +16,11 @@ import Animated, {
 // The exam's rubber stamp (spec 2026-12-07 §1, The stamp): a tilted border with
 // a drawn rectangle inside it and the word in capitals, Failed in `error`, Passed
 // in `accentLine`, Excellent in `success`. Only the exam is stamped; a level
-// keeps its corner. Results draws it beside the score (`ResultScore`), landing at
-// its beat, and the share picture draws it at rest, in the dark palette and at
-// the card's scale (`ShareCard`). A word never breaks: a line per word that would
-// not fit, and a longer word sets smaller (`stampText`). Decorative to a screen
-// reader, since the score's label speaks the word.
+// keeps its corner. Results hangs it over the score's "/N" (`ResultScore`),
+// landing at its beat, and the share picture draws it there at rest, in the
+// dark palette and at the card's scale (`ShareCard`). A word never breaks: a
+// phrase breaks between words, and a longer word sets smaller (`stampText`).
+// Decorative to a screen reader, since the score's label speaks the word.
 export function ExamStamp({
   stamp,
   palette,

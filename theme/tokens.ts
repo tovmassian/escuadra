@@ -619,11 +619,13 @@ export const typography = {
     marginVertical: -22,
     letterSpacing: -4,
   },
-  // The exam's stamp beside Results' score (spec 2026-12-07 §1, The stamp): the
-  // titles' display face, in capitals, a line per word that would not fit. Sized
-  // so a word of `sizes.stamp.maxLetters` sets on one line beside a two-digit
-  // exam score on a 390 pt screen: BESTANDEN, the widest, is 101 pt, its stamp
-  // 135 pt of the 139 pt right of "33/33". A longer word shrinks (`stampText`).
+  // The exam's stamp over the "/N" of Results' score (spec 2026-12-07 §1, The
+  // stamp): the titles' display face, in capitals. A phrase breaks only between
+  // words, into lines of up to `sizes.stamp.maxLetters` letters; a longer word
+  // sets smaller, never below 10 pt (`stampText`). Ten of the widest letter, W,
+  // set 147.5 pt, a 181.5 pt stamp, which fits right of any exam count on a
+  // 360 pt screen with 3 pt to spare; the catalogs' widest, AUSGEZEICHNET at
+  // 10 pt, sets 108 pt.
   stamp: {
     fontFamily: 'Archivo-SemiExpandedExtraBold',
     fontSize: 13,
@@ -1181,7 +1183,7 @@ export const strikeTiming: Record<'excellent' | 'passed', StrikeTiming> = {
   },
 };
 
-// The exam's stamp landing beside Results' score (spec 2026-12-07 §1, The stamp):
+// The exam's stamp landing over Results' score (spec 2026-12-07 §1, The stamp):
 // it starts `fromScale` times its size and presses down to 1 over `duration` ms,
 // under the 300 ms rule. The duration follows `MOTION_TIME_SCALE` with its
 // neighbours; the scale does not.
@@ -1350,9 +1352,22 @@ export const sizes = {
   // outer border, the drawn inner rectangle's line, the gap between them, the
   // word's padding inside the inner rectangle, and the two radii. A line of more
   // than `maxLetters` letters (a single long word) sets smaller, as wide as
-  // `maxLetters` (`stampText`), so a word never breaks.
+  // `maxLetters` (`stampText`), so a word never breaks: a 13-letter word sets at
+  // 13 × 10/13 = 10 pt.
+  // `overTail` hangs it over the "/N" of Results' score, where the corner was,
+  // out of the row's layout, so neither the score nor anything under it moves.
+  // Its left is `left` in from the tail's: the count's −4 tracking puts a 7's
+  // bar 3.1 pt past that edge and the tilt takes the stamp's corner up to 3 pt
+  // back, which leaves 2 pt between them (1 pt at `fontScaleCap.display`). Its
+  // bottom is `lift` above the tail's box, whose top is about the slash's
+  // (Archivo, 0.736 em), so the tilted lower corner of every catalog word's
+  // stamp clears the slash by 2 pt or more. It hangs in a box `room` wide,
+  // wider than any stamp (ten Ws at `fontScaleCap.display` are 211 pt), so the
+  // tail's narrow box never wraps its word.
   stamp: {
-    maxLetters: 9,
+    maxLetters: 10,
+    overTail: { left: 8, lift: 12 },
+    room: 220,
     rotate: -8,
     border: 3,
     innerBorder: 1,
@@ -1419,10 +1434,12 @@ export const sizes = {
     squareRadius: 10,
     titleGap: 14, // score to title
     gridGap: 26, // title to the squares
-    // The picture's stamp is drawn this much larger than Results', before the
-    // card's own scale. Under an exam's score, as it sits, it keeps a 4-row
-    // grid and a two-line title inside the card's padding.
-    stampScale: 1.2,
+    // The picture's stamp, over its "/N" as on Results (`sizes.stamp.overTail`,
+    // here at this layout), is Results' at `stampScale`, before the card's own
+    // scale: ten of the widest capitals, a 123 pt stamp, fit right of "33"
+    // inside the 304 pt content width (169 for "33", 8 in, 125 with the tilt).
+    stampScale: 0.68,
+    stampOverTail: { left: 8, lift: 10 },
   },
   // Every bottom sheet (`Sheet`): its grab handle and its close button.
   sheet: { handleWidth: 36, handleHeight: 5, close: 36 },

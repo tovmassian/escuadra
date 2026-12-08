@@ -112,16 +112,17 @@ rectangle inside written FAILED, PASSED, EXCELLENT. Colours - Red, Purple, Green
 replaces the first version's red fail corner.
 
 - **Only the exam, in place of the corner.** The exam's score has no corner; the stamp sits
-  beside it, where the corner was. A level keeps its corner: grey bars on a fail, the
-  strike on a pass.
+  beside the score, above its "/N", where the corner was, and never moves the score or
+  what follows it. A level keeps its corner: grey bars on a fail, the strike on a pass.
 - **Its look:** a rubber stamp. An outer border and a drawn rectangle inside it, the word
   in capitals between them, tilted (`sizes.stamp`). It is text, not an emblem, so
   guardrail 2 does not touch it.
 - **Its word and colour,** by `resultTier`: Failed in `error`, Passed in `accentLine` (the
   brand's violet, a passed level's strike), Excellent in `success`. Excellent is a flawless
   exam only. The words are `exam.stampFailed`, `exam.stampPassed` and
-  `exam.stampExcellent`; a long one ("Nicht bestanden") wraps to two lines inside the
-  stamp.
+  `exam.stampExcellent`. A phrase sets a word to a line ("Nicht bestanden" → NICHT /
+  BESTANDEN), and a word longer than ten letters sets smaller, never below 10 pt
+  (`stampText`).
 - **It lands** (`stampMotion`: from larger and transparent to rest, under 300 ms): on a pass
   or a flawless exam at the strike's beat, with that beat's haptic as it lands; on a fail
   once the strip has filled, `stripEnd(segments)`, with no haptic. A flawless score still

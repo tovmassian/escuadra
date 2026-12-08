@@ -270,8 +270,10 @@ export const en = {
     passedTitle: 'Exam passed',
     /** Under a failed exam's title. `target` is "19/23", or "19 of 23" spoken. */
     toPass: (target: string) => `Score ${target} to pass.`,
-    /** The stamp beside an exam's score (spec 2026-12-07 §1, The stamp), drawn in
-     *  capitals inside a rectangle; a long word wraps to two lines. ≤ 16 chars */
+    /** The stamp over an exam's score (spec 2026-12-07 §1, The stamp), drawn in
+     *  capitals inside a rectangle. A phrase breaks only between its words, into
+     *  lines of up to `sizes.stamp.maxLetters` letters (NICHT / BESTANDEN); a
+     *  word longer than that sets smaller, never below 10 pt. ≤ 16 chars */
     stampFailed: 'Failed',
     /** ≤ 16 chars */
     stampPassed: 'Passed',
