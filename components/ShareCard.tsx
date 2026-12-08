@@ -1,7 +1,7 @@
 import { EscuadraMark } from '@/components/EscuadraMark';
 import { ESCUADRA_WORDMARK } from '@/i18n/names';
 import { useT } from '@/i18n/useT';
-import type { ShareCardView, ShareItem } from '@/lib/shareResult';
+import { shareColumns, type ShareCardView, type ShareItem } from '@/lib/shareResult';
 import { bannerBands } from '@/lib/stageView';
 import { MARK_VIEWBOX, markGeometry } from '@/theme/brand';
 import { borderWidths, palettes, sizes, spacing, typography } from '@/theme/tokens';
@@ -38,10 +38,11 @@ function scaled<T extends Scalable>(style: T, k: number) {
 }
 
 // The picture a player sends (spec §4.2): the team's bands across the top, the
-// score as the one big thing, a square per question, and the question the
-// receiver will ask themselves. It is always drawn in the dark palette,
-// whatever the app's theme is, so the picture is the same wherever it lands
-// and does not depend on the sender's setting. It carries no photos and no
+// score as the one big thing, a square per question (5 to a row, an exam's 7),
+// the corner red on a failed exam, and the question the receiver will ask
+// themselves. It is always drawn in the dark palette, whatever the app's theme
+// is, so the picture is the same wherever it lands and does not depend on the
+// sender's setting. It carries no photos and no
 // player names (spec §1): a name gives the answer away to the people it is
 // meant to challenge, and a photo would need its credit and a network load
 // inside a capture. Every metric is `sizes.shareCard`'s 360 pt layout times
@@ -63,16 +64,23 @@ export function ShareCard({ view, items, marker, width, ref }: ShareCardProps) {
   const strikeSize = (card.cornerArm * k * MARK_VIEWBOX) / crossbar.w;
   const unit = strikeSize / MARK_VIEWBOX;
 
-  // The squares fill the content width exactly, `columns` to a row.
+  // The squares fill the content width exactly: a level's 5 to a row, an exam's 7
+  // (`shareColumns`). A row of 7 draws smaller squares, and their numbers and
+  // corners with them, by `fit`.
   const gap = spacing.xs * k;
-  const squareSide = (width - 2 * card.pad * k - (card.columns - 1) * gap) / card.columns;
-  // Laid out as rows rather than left to wrap: five squares and four gaps
-  // equal the row's width, and a float that overshoots by a hair would push
-  // the fifth onto a row of its own.
+  const inner = width - 2 * card.pad * k;
+  const columns = shareColumns(items.length);
+  const squareSide = (inner - (columns - 1) * gap) / columns;
+  const fit = squareSide / ((inner - (card.columns - 1) * gap) / card.columns);
+  // Laid out as rows rather than left to wrap: the squares and gaps equal the
+  // row's width, and a float that overshoots by a hair would push the last
+  // one onto a row of its own.
   const rows: ShareItem[][] = [];
-  for (let i = 0; i < items.length; i += card.columns) {
-    rows.push(items.slice(i, i + card.columns));
+  for (let i = 0; i < items.length; i += columns) {
+    rows.push(items.slice(i, i + columns));
   }
+  // The corner's bars on a fail: red on the exam, the card's grey on a level.
+  const failColor = view.failTone === 'miss' ? colors.error : colors.border;
 
   const styles = StyleSheet.create({
     root: {
@@ -108,7 +116,7 @@ export function ShareCard({ view, items, marker, width, ref }: ShareCardProps) {
       right: 0,
       width: card.cornerArm * k,
       height: card.cornerBar * k,
-      backgroundColor: colors.border,
+      backgroundColor: failColor,
     },
     post: {
       position: 'absolute',
@@ -116,7 +124,7 @@ export function ShareCard({ view, items, marker, width, ref }: ShareCardProps) {
       right: 0,
       width: card.cornerBar * k,
       height: card.cornerArm * k,
-      backgroundColor: colors.border,
+      backgroundColor: failColor,
     },
     strike: {
       position: 'absolute',
@@ -133,14 +141,14 @@ export function ShareCard({ view, items, marker, width, ref }: ShareCardProps) {
     square: {
       width: squareSide,
       height: squareSide,
-      borderRadius: card.squareRadius * k,
+      borderRadius: card.squareRadius * k * fit,
       borderWidth: borderWidths.emphasis * k,
       alignItems: 'center',
       justifyContent: 'center',
     },
     squareRight: { backgroundColor: colors.success, borderColor: colors.success },
     squareWrong: { backgroundColor: 'transparent', borderColor: colors.error },
-    squareNumber: scaled(typography.shareSquare, k),
+    squareNumber: scaled(typography.shareSquare, k * fit),
     squareNumberRight: { color: colors.background },
     squareNumberWrong: { color: colors.error },
     footer: { gap: spacing.xxs * k },

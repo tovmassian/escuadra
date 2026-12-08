@@ -17,6 +17,7 @@ import { riseIn, slideIn } from '@/lib/entering';
 import { photoCreditRows, photoFor } from '@/lib/photos';
 import type { Level } from '@/lib/questionEngine';
 import {
+  failCornerTone,
   missedLine,
   missedSpoken,
   resultActions,
@@ -215,6 +216,7 @@ export default function Results() {
 
           <ResultsHeader
             tier={tier}
+            failTone={failCornerTone(level)}
             score={score}
             strip={strip}
             title={copy.title}

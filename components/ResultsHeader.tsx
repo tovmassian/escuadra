@@ -3,7 +3,7 @@ import { RoundWall } from '@/components/RoundWall';
 import { TimeBox } from '@/components/TimeBox';
 import { riseIn } from '@/lib/entering';
 import type { Beats } from '@/lib/celebration';
-import type { ResultTier, TimeBoxModel } from '@/lib/resultsView';
+import type { CornerTone, ResultTier, TimeBoxModel } from '@/lib/resultsView';
 import {
   fontScaleCap,
   resultsTimeline,
@@ -22,6 +22,7 @@ import Animated from 'react-native-reanimated';
 // part enters at its beat of `useCelebration`'s timeline.
 export function ResultsHeader({
   tier,
+  failTone,
   score,
   strip,
   title,
@@ -32,6 +33,8 @@ export function ResultsHeader({
   settled,
 }: {
   tier: ResultTier;
+  /** How a failed round's corner is drawn: `failCornerTone` of the round's level. */
+  failTone: CornerTone;
   score: { correct: number; attempted: number };
   /** The round strip's segments: the wall's numbers and the count's steps. */
   strip: { no: number; correct: boolean }[];
@@ -68,6 +71,7 @@ export function ResultsHeader({
             attempted={score.attempted}
             outcomes={strip.map((s) => s.correct)}
             tier={tier}
+            failTone={failTone}
             strikeAt={beats.strike}
             settled={settled}
           />

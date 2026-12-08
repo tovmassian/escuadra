@@ -5,17 +5,17 @@ import { ResultsHeader } from '@/components/ResultsHeader';
 import { ResultsTopBar } from '@/components/ResultsTopBar';
 import { RosterCircles } from '@/components/RosterCircles';
 import { RoundStrip } from '@/components/RoundStrip';
+import { ShareSheet } from '@/components/ShareSheet';
 import { useCelebration } from '@/hooks/useCelebration';
 import { useResultsNavigation } from '@/hooks/useResultsNavigation';
 import { useReviewPrompt } from '@/hooks/useReviewPrompt';
 import { useTitleFocus } from '@/hooks/useTitleFocus';
 import { squadDisplayName } from '@/i18n/displayNames';
-import { A_LA_ESCUADRA_TITLE } from '@/i18n/names';
 import { useLanguage, useT } from '@/i18n/useT';
 import { riseIn, slideIn } from '@/lib/entering';
-import { examGroups } from '@/lib/examResultsView';
+import { examGroups, examResultCopy } from '@/lib/examResultsView';
 import { photoCreditRows, photoFor } from '@/lib/photos';
-import { isFlawless, timeBox, type ResultTier } from '@/lib/resultsView';
+import { failCornerTone, resultTier, timeBox } from '@/lib/resultsView';
 import { getExamPools, getPlayer, getRoster, getSquad } from '@/lib/squads';
 import { track } from '@/lib/telemetry';
 import { selectScore, useSession } from '@/stores/session';
@@ -32,9 +32,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 // misses as cards with every part, the right players as rows, then the actions
 // and the photo credits. A flawless exam is a la escuadra: the levels'
 // celebration, timed for its length, with the wall and the circles in place of
-// the lists. Any other exam takes the fail tier's look: the levels' pass mark
-// does not apply to an exam. No Share in this version. The top bar, the head
-// and the actions are the level Results' own.
+// the lists. An exam passes at the levels' 80% (`passMark`), with a passed
+// level's look, and a failed exam's corner is red (`failCornerTone`). Share
+// opens the levels' share sheet. The top bar, the head and the actions are the
+// level Results' own.
 export default function ExamResults() {
   const insets = useSafeAreaInsets();
   const colors = useThemeColors();
@@ -50,7 +51,7 @@ export default function ExamResults() {
   });
   const squad = getSquad(squadId);
   const score = selectScore(round.results);
-  const tier: ResultTier = isFlawless(score.correct, score.attempted) ? 'excellent' : 'fail';
+  const tier = resultTier(score.correct, score.attempted);
   const flawless = tier === 'excellent';
   const celebration = useCelebration(
     tier,
@@ -60,6 +61,8 @@ export default function ExamResults() {
   const { beats } = celebration;
   // The photo-credits sheet, and a credit's in-app browser opened from it.
   const [crediting, setCrediting] = useState(false);
+  // The share sheet, opened from the top bar, as on a level's Results.
+  const [sharing, setSharing] = useState(false);
   const titleRef = useRef<TextInstance>(null);
   const titleFocus = useTitleFocus(titleRef, true);
   // Set once a new exam starts, so a second tap before Results leaves starts
@@ -73,7 +76,7 @@ export default function ExamResults() {
     flawless: flawless && current,
     earlierRounds: round.earlierRounds,
     celebrated: celebration.celebrated,
-    covered: crediting,
+    covered: crediting || sharing,
   });
 
   const styles = StyleSheet.create({
@@ -91,6 +94,7 @@ export default function ExamResults() {
   if (!squad || !current) return null;
 
   const teamName = squadDisplayName(squad, language);
+  const copy = examResultCopy({ tier, total: score.attempted, teamName, season: squad.season }, t);
   const { missed, right } = examGroups(round.results);
   const strip = round.results.map((r) => ({
     no: r.question.memberNo,
@@ -121,112 +125,136 @@ export default function ExamResults() {
     : { label: t.exam.retake, onPress: retake };
 
   return (
-    <ScrollView
-      style={styles.root}
-      contentContainerStyle={styles.content}
-      showsVerticalScrollIndicator={false}
-      alwaysBounceVertical={false}
-      onTouchStart={celebration.skip}
-    >
-      {/* Re-keyed when the celebration settles, so a skip shows every
+    <>
+      <ScrollView
+        style={styles.root}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+        alwaysBounceVertical={false}
+        onTouchStart={celebration.skip}
+      >
+        {/* Re-keyed when the celebration settles, so a skip shows every
           animation's end frame at once (spec 2026-12-07 §4). */}
-      <View key={celebration.settled ? 'end' : 'play'} style={styles.frame}>
-        <ResultsTopBar
-          context={[teamName, t.examMode.title].join(' · ')}
-          close={{ testID: 'exam-results-close', onPress: chooseDifferentTeam }}
-          share={null}
-          chrome={titleFocus.chrome}
-        />
+        <View key={celebration.settled ? 'end' : 'play'} style={styles.frame}>
+          <ResultsTopBar
+            context={[teamName, t.examMode.title].join(' · ')}
+            close={{ testID: 'exam-results-close', onPress: chooseDifferentTeam }}
+            share={{ testID: 'exam-results-share', onPress: () => setSharing(true) }}
+            chrome={titleFocus.chrome}
+          />
 
-        <ResultsHeader
-          tier={tier}
-          score={score}
-          strip={strip}
-          title={flawless ? A_LA_ESCUADRA_TITLE : t.results.failTitle}
-          titleRef={titleRef}
-          verdict={
-            flawless
-              ? { text: t.exam.flawlessVerdict(teamName, squad.season, score.attempted) }
-              : null
-          }
-          time={timeBox(
-            round.previousBest,
-            { score: score.correct, ms: round.activeMs, total: score.attempted },
-            squad.lastUpdated,
-          )}
-          beats={beats}
-          settled={celebration.settled}
-        />
-
-        <View style={styles.strip}>
-          <RoundStrip items={strip} numbered={false} settled={celebration.settled} />
-        </View>
-
-        {flawless ? (
-          <RosterCircles
-            results={right}
-            marker={squad.marker}
-            label={{ text: t.results.nothingMissed(round.results.length), at: beats.label }}
-            at={beats.list}
+          <ResultsHeader
+            tier={tier}
+            failTone={failCornerTone('exam')}
+            score={score}
+            strip={strip}
+            title={copy.title}
+            titleRef={titleRef}
+            verdict={copy.verdict}
+            time={timeBox(
+              round.previousBest,
+              { score: score.correct, ms: round.activeMs, total: score.attempted },
+              squad.lastUpdated,
+            )}
+            beats={beats}
             settled={celebration.settled}
           />
-        ) : (
-          <>
-            {missed.length > 0 ? (
-              <View style={styles.group}>
-                <Animated.Text entering={rise(beats.label)} style={styles.missedLabel}>
-                  {t.results.missedCount(missed.length)}
-                </Animated.Text>
-                <View style={styles.cards}>
-                  {missed.map((result, i) => (
-                    <Animated.View
-                      key={result.question.playerId}
-                      entering={slideIn(
-                        celebration.settled,
-                        spotlightMotion.slide,
-                        resultsTimeline.rise,
-                        beats.list + Math.min(i, 3) * resultsTimeline.cardStagger,
-                      )}
-                    >
-                      <ExamMissCard
+
+          <View style={styles.strip}>
+            <RoundStrip items={strip} numbered={false} settled={celebration.settled} />
+          </View>
+
+          {flawless ? (
+            <RosterCircles
+              results={right}
+              marker={squad.marker}
+              label={{ text: t.results.nothingMissed(round.results.length), at: beats.label }}
+              at={beats.list}
+              settled={celebration.settled}
+            />
+          ) : (
+            <>
+              {missed.length > 0 ? (
+                <View style={styles.group}>
+                  <Animated.Text entering={rise(beats.label)} style={styles.missedLabel}>
+                    {t.results.missedCount(missed.length)}
+                  </Animated.Text>
+                  <View style={styles.cards}>
+                    {missed.map((result, i) => (
+                      <Animated.View
+                        key={result.question.playerId}
+                        entering={slideIn(
+                          celebration.settled,
+                          spotlightMotion.slide,
+                          resultsTimeline.rise,
+                          beats.list + Math.min(i, 3) * resultsTimeline.cardStagger,
+                        )}
+                      >
+                        <ExamMissCard
+                          result={result}
+                          photo={photoFor(getPlayer(result.question.playerId))}
+                          marker={squad.marker}
+                        />
+                      </Animated.View>
+                    ))}
+                  </View>
+                </View>
+              ) : null}
+              {right.length > 0 ? (
+                <Animated.View entering={rise(beats.list)} style={styles.group}>
+                  <Text style={styles.rightLabel}>{t.exam.rightCount(right.length)}</Text>
+                  <View>
+                    {right.map((result, i) => (
+                      <ExamRightRow
+                        key={result.question.playerId}
                         result={result}
-                        photo={photoFor(getPlayer(result.question.playerId))}
-                        marker={squad.marker}
+                        first={i === 0}
                       />
-                    </Animated.View>
-                  ))}
-                </View>
-              </View>
-            ) : null}
-            {right.length > 0 ? (
-              <Animated.View entering={rise(beats.list)} style={styles.group}>
-                <Text style={styles.rightLabel}>{t.exam.rightCount(right.length)}</Text>
-                <View>
-                  {right.map((result, i) => (
-                    <ExamRightRow key={result.question.playerId} result={result} first={i === 0} />
-                  ))}
-                </View>
-              </Animated.View>
-            ) : null}
-          </>
-        )}
+                    ))}
+                  </View>
+                </Animated.View>
+              ) : null}
+            </>
+          )}
 
-        <View style={styles.spacer} />
+          <View style={styles.spacer} />
 
-        <ResultsActions
-          primary={{ testID: 'exam-results-primary', ...main }}
-          study={{ testID: 'exam-results-study', onPress: studySquad }}
-          retry={
-            flawless
-              ? { testID: 'exam-results-retake', label: t.exam.retake, onPress: retake }
-              : null
-          }
-          credits={photoCredits}
-          onCreditsOpenChange={setCrediting}
-          at={beats.actions}
-          settled={celebration.settled}
-        />
-      </View>
-    </ScrollView>
+          <ResultsActions
+            primary={{ testID: 'exam-results-primary', ...main }}
+            study={{ testID: 'exam-results-study', onPress: studySquad }}
+            retry={
+              flawless
+                ? { testID: 'exam-results-retake', label: t.exam.retake, onPress: retake }
+                : null
+            }
+            credits={photoCredits}
+            onCreditsOpenChange={setCrediting}
+            at={beats.actions}
+            settled={celebration.settled}
+          />
+        </View>
+      </ScrollView>
+      <ShareSheet
+        visible={sharing}
+        onClose={() => setSharing(false)}
+        card={{
+          teamName,
+          season: squad.season,
+          level: 'exam',
+          items: strip,
+          marker: squad.marker,
+        }}
+        text={{ teamName, level: 'exam', outcomes: round.results.map((r) => r.correct) }}
+        onShared={(format) =>
+          track('result.shared', {
+            squad: squad.id,
+            kind: squad.kind,
+            level: 'exam',
+            score: score.correct,
+            format,
+          })
+        }
+      />
+    </>
   );
 }

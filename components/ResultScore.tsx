@@ -11,7 +11,7 @@ import Animated, {
 import { EscuadraMark } from '@/components/EscuadraMark';
 import { EscuadraStrike } from '@/components/EscuadraStrike';
 import { useT } from '@/i18n/useT';
-import type { ResultTier } from '@/lib/resultsView';
+import type { CornerTone, ResultTier } from '@/lib/resultsView';
 import { MARK_VIEWBOX, markGeometry } from '@/theme/brand';
 import {
   durations,
@@ -26,16 +26,18 @@ import {
 import { useThemeColors } from '@/theme/useTheme';
 
 // Results' score, counting up as the strip fills, with the escuadra corner at
-// its top right: two grey bars on a fail; on a pass, the strike, mounted at
-// `strikeAt`. A flawless score is green and pops as the strike starts. Settled
-// (Reduce Motion, a skipped or unplayed celebration), it shows the final score
-// and the strike's resting mark at once. The landing haptic is
-// `useCelebration`'s. Shared by both Results screens (spec 2026-12-07 §5).
+// its top right: two bars on a fail, grey on a level and red on the exam
+// (`failCornerTone`); on a pass, the strike, mounted at `strikeAt`. A flawless
+// score is green and pops as the strike starts. Settled (Reduce Motion, a
+// skipped or unplayed celebration), it shows the final score and the strike's
+// resting mark at once. The landing haptic is `useCelebration`'s. Shared by
+// both Results screens (spec 2026-12-07 §5).
 export function ResultScore({
   correct,
   attempted,
   outcomes,
   tier,
+  failTone,
   strikeAt,
   settled,
 }: {
@@ -43,6 +45,7 @@ export function ResultScore({
   attempted: number;
   outcomes: boolean[];
   tier: ResultTier;
+  failTone: CornerTone;
   strikeAt: number | null;
   settled: boolean;
 }) {
@@ -99,6 +102,7 @@ export function ResultScore({
   const strikeSize = (corner.arm * MARK_VIEWBOX) / crossbar.w;
   const unit = strikeSize / MARK_VIEWBOX;
   const frameColor = flawless ? colors.success : colors.accentLine;
+  const failColor = failTone === 'miss' ? colors.error : colors.textMuted;
   const styles = StyleSheet.create({
     row: {
       alignSelf: 'flex-start',
@@ -114,7 +118,7 @@ export function ResultScore({
       right: 0,
       width: corner.arm,
       height: corner.bar,
-      backgroundColor: colors.textMuted,
+      backgroundColor: failColor,
     },
     post: {
       position: 'absolute',
@@ -122,7 +126,7 @@ export function ResultScore({
       right: 0,
       width: corner.bar,
       height: corner.arm,
-      backgroundColor: colors.textMuted,
+      backgroundColor: failColor,
     },
     strike: {
       position: 'absolute',
