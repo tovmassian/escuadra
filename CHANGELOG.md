@@ -23,6 +23,10 @@ release branch has no `CHANGELOG.md`
 
 - Study's position filters are the team picker's pills: bigger and easier to tap.
 
+### Fixed
+
+- On Android, the team picker sorts its teams without the wait: Nations opens in half the time.
+
 ## [2.0.0] - Unreleased
 
 The redesign: player photos, a rebuilt round, Results and Study, five languages and 157

@@ -213,7 +213,7 @@ export function ExamInput({
           // screen reader must not offer it for typing. iOS marks it disabled. Android
           // hides it instead: there `accessibilityState.disabled` calls `setEnabled(false)`,
           // as `editable={false}` does, and the keyboard drops, which the position part
-          // must not do. Never put `disabled` back for Android.
+          // must not do. Never put `disabled` back for Android, nor `editable={false}`.
           accessibilityState={Platform.OS === 'ios' ? { disabled: !typing } : undefined}
           importantForAccessibility={typing ? 'auto' : 'no-hide-descendants'}
           autoFocus={active}
