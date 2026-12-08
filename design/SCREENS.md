@@ -265,8 +265,9 @@ questions, not one screen twice: `squad.kind` decides what the third part asks.
 The three results captures are the three tiers `resultTier` distinguishes, all
 from one Spain level-1 round. `09-results.png` is a failed round, 2/10: the
 corner mark is grey, the title reads `THESE ARE THE ONES TO LEARN` over
-"Score 8/10 to unlock level 2.", the time box (`TIME` and `YOUR BEST`, a round's
-seconds), the strip's eight red segments and two green, each numbered with its shirt,
+"Score 8/10 to unlock level 2.", the time box (`TIME` and `YOUR BEST`, `0:40`: the captures
+play each round on a still clock that moves 2 s per tap, so the times repeat from run
+to run), the strip's eight red segments and two green, each numbered with its shirt,
 and `MISSED · 8 PLAYERS` with "Swipe for all" over a row of photo cards (the first
 Ferran Torres, "You picked Mikel Oyarzabal"), the third cut off at the edge. Its main button is `RETRY THIS ROUND`, with
 `Study this squad` beneath and no retry icon. `09-results-passed.png` is a
@@ -328,8 +329,8 @@ and the right ones plain, then `RIGHT · 20 PLAYERS` below the fold.
 (the capture touches the screen to skip the celebration's 3 s): `23/23` in green with the shirt numbers
 behind it, `A LA ESCUADRA`, the time box with `NEW BEST` over `BEFORE 20/23`, an all-green
 strip and the 23 players in circles with their surnames (a player with no photo shows
-the team's bands and number). Both times differ from run to run: they are the seconds
-the capture took to type the answers.
+the team's bands and number). Both times are the exam's taps at 2 s each, so they
+repeat from run to run.
 
 The three Study captures are Inter Milan, a club squad, so each line under a
 name is a nationality with its flag (a nation squad shows the club instead).

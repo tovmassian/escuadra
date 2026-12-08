@@ -84,6 +84,13 @@ const TAP_TO_NEXT_MS = 250;
 // until one has: a shot waits for every image to finish (or this long), then
 // for the photo's fade-in, so it captures the photo rather than a race.
 const IMAGE_TIMEOUT_MS = 15_000;
+// Results show the round's time, and a real clock made it differ on every run.
+// A round is played on a still clock instead (`capture.roundClock`): Date stands
+// at ROUND_CLOCK_START, and each tap moves it on by ROUND_CLOCK_TAP_MS, so a
+// round's time is its number of taps, and the exam's double-tap guard (250 ms)
+// sees every tap well after the one before. Timers and animations run on.
+const ROUND_CLOCK_START = Date.parse('2026-08-23T12:00:00Z');
+const ROUND_CLOCK_TAP_MS = 2_000;
 
 // ---------------------------------------------------------------------------
 // Capture session
@@ -149,11 +156,36 @@ async function openCapture(browser, { colorScheme, suffix }) {
     },
 
     /**
+     * Playwright's `setFixedTime` holds Date still while timers run on, so a
+     * round's time comes from its taps, not from how fast this machine plays
+     * it. `stop` lets Date run again from the real time.
+     */
+    roundClock: {
+      taps: null,
+      async start() {
+        capture.roundClock.taps = 0;
+        await page.clock.setFixedTime(ROUND_CLOCK_START);
+      },
+      async tick() {
+        if (capture.roundClock.taps === null) return;
+        capture.roundClock.taps += 1;
+        await page.clock.setFixedTime(
+          ROUND_CLOCK_START + capture.roundClock.taps * ROUND_CLOCK_TAP_MS,
+        );
+      },
+      async stop() {
+        capture.roundClock.taps = null;
+        await page.clock.setSystemTime(Date.now());
+      },
+    },
+
+    /**
      * Tap something by its visible text. `exact` is on by default so an answer
      * label can't match a longer string that happens to contain it.
      */
     async tap(text, { exact = true, wait = REVEAL_MS } = {}) {
       capture.assertLive();
+      await capture.roundClock.tick();
       await page.getByText(text, { exact }).click();
       await page.waitForTimeout(wait);
     },
@@ -161,6 +193,7 @@ async function openCapture(browser, { colorScheme, suffix }) {
     /** Tap something by its `testID`, for controls that have no text of their own to find. */
     async tapId(testId, { wait = REVEAL_MS } = {}) {
       capture.assertLive();
+      await capture.roundClock.tick();
       await page.getByTestId(testId).click();
       await page.waitForTimeout(wait);
     },
@@ -172,6 +205,7 @@ async function openCapture(browser, { colorScheme, suffix }) {
      */
     async tapNext({ wait = REVEAL_MS } = {}) {
       capture.assertLive();
+      await capture.roundClock.tick();
       await page.getByTestId('question-next').click();
       await page.waitForTimeout(wait);
     },
@@ -357,6 +391,7 @@ async function captureResults(capture, { file, squad, answers, skipCelebration, 
  */
 async function playRound(capture, answers, squad = 'esp') {
   const path = `/play/${squad}/1?seed=${SEED}`;
+  await capture.roundClock.start();
   await capture.open(path);
 
   for (const label of answers) {
@@ -372,6 +407,8 @@ async function playRound(capture, answers, squad = 'esp') {
         `the answer labels above no longer match the round this seed builds`,
     );
   }
+  await capture.page.getByTestId('results-primary').waitFor({ state: 'attached' });
+  await capture.roundClock.stop();
 }
 
 /**
@@ -452,6 +489,7 @@ async function examPick(capture, text) {
   await field.click();
   await field.fill('');
   await field.pressSequentially(text);
+  await capture.roundClock.tick();
   await capture.page
     .locator('[data-testid^="exam-suggestion-"]')
     .filter({ hasText: new RegExp(`^${text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`) })
@@ -489,12 +527,17 @@ async function waitForNextExamScreen(capture, previous) {
  */
 async function playExam(capture, misses = {}) {
   const roster = await examRoster();
+  await capture.roundClock.start();
   await capture.open(EXAM_PATH);
 
   let player = null;
   let index = -1;
   for (let step = 0; step < roster.size * 3 + 3; step++) {
-    if (capture.page.url().includes('/results')) return;
+    if (capture.page.url().includes('/results')) {
+      await capture.page.getByTestId('exam-results-primary').waitFor({ state: 'attached' });
+      await capture.roundClock.stop();
+      return;
+    }
 
     const heading = await examHeading(capture);
     const shirt = heading.match(/\d+/);
