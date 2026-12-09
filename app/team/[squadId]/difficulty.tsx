@@ -121,11 +121,13 @@ export default function Difficulty() {
       gap: spacing.xs,
       backgroundColor: colors.background,
     },
+    // Above the footer, by its own height: a number, as a percentage inset lands
+    // elsewhere on a phone (`StampOver`).
     fade: {
       position: 'absolute',
       left: 0,
       right: 0,
-      bottom: '100%',
+      top: -sizes.ladderFooterFade,
       height: sizes.ladderFooterFade,
     },
     actions: { flexDirection: 'row', gap: spacing.sm },
