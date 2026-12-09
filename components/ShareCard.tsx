@@ -1,5 +1,6 @@
 import { EscuadraMark } from '@/components/EscuadraMark';
 import { ExamStamp } from '@/components/ExamStamp';
+import { StampOver } from '@/components/StampOver';
 import { ESCUADRA_WORDMARK } from '@/i18n/names';
 import { useT } from '@/i18n/useT';
 import { shareColumns, type ShareCardView, type ShareItem } from '@/lib/shareResult';
@@ -105,16 +106,6 @@ export function ShareCard({ view, items, marker, width, ref }: ShareCardProps) {
     },
     // Room at the right for a level's corner.
     cornerRoom: { paddingRight: (card.cornerArm + spacing.lg) * k },
-    // The exam's stamp hangs over the tail as on Results (`ResultScore`), out
-    // of the row's layout, in a box wider than any stamp.
-    stamp: {
-      position: 'absolute',
-      left: card.stampOverTail.left * k,
-      bottom: '100%',
-      marginBottom: card.stampOverTail.lift * k,
-      width: sizes.stamp.room * k * card.stampScale,
-      alignItems: 'flex-start',
-    },
     count: {
       ...scaled(typography.shareScore, k),
       color: flawless ? colors.success : colors.textPrimary,
@@ -203,8 +194,14 @@ export function ShareCard({ view, items, marker, width, ref }: ShareCardProps) {
             <Text style={styles.tail} allowFontScaling={false}>
               /{view.total}
             </Text>
+            {/* The exam's stamp hangs over the tail as on Results (`ResultScore`). */}
             {view.stamp !== null ? (
-              <View style={styles.stamp} pointerEvents="none">
+              <StampOver
+                side="left"
+                inset={card.stampOverTail.left * k}
+                lift={card.stampOverTail.lift * k}
+                room={sizes.stamp.room * k * card.stampScale}
+              >
                 <ExamStamp
                   stamp={view.stamp}
                   palette={colors}
@@ -213,7 +210,7 @@ export function ShareCard({ view, items, marker, width, ref }: ShareCardProps) {
                   settled
                   allowFontScaling={false}
                 />
-              </View>
+              </StampOver>
             ) : null}
           </View>
           {view.stamp !== null ? null : passed ? (

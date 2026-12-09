@@ -1,5 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { OutdatedGlyph } from './ActionGlyphs';
+import { ExamStamp } from './ExamStamp';
+import { StampOver } from './StampOver';
 import { ChevronGlyph, ClockGlyph } from './SettingsGlyphs';
 import { A_LA_ESCUADRA } from '@/i18n/names';
 import { useT } from '@/i18n/useT';
@@ -20,9 +22,11 @@ import { useThemeColors } from '@/theme/useTheme';
 // Exam mode on Difficulty (spec 2026-12-07 §1; canvas proposals 8 and 12),
 // under the ladder: beside it, not a fourth level, and always open. On the
 // right, the best's time beside its score, as a rung draws it, with a la
-// escuadra or OUTDATED under them; or NOT TAKEN YET; then a chevron. A current
-// best of every player asked turns it green, as a la escuadra turns the
-// focused card. One screen-reader stop.
+// escuadra or OUTDATED under them; or NOT TAKEN YET; then a chevron. Over the
+// best hangs the stamp its exam earned, small and faint, in the row's top
+// padding (`sizes.stamp.row`; grey once the best is outdated, as its score is).
+// A current best of every player asked turns it green, as a la escuadra turns
+// the focused card. One screen-reader stop, which speaks the stamp's word.
 export function ExamModeRow({ row, onPress }: { row: ExamRow; onPress: () => void }) {
   const colors = useThemeColors();
   const t = useT();
@@ -30,6 +34,7 @@ export function ExamModeRow({ row, onPress }: { row: ExamRow; onPress: () => voi
   const best = row.best;
   const outdated = best?.outdated === true;
   const time = best?.ms === undefined ? null : clockText(best.ms);
+  const stampBox = sizes.stamp.row;
   const styles = StyleSheet.create({
     row: {
       flexDirection: 'row',
@@ -48,6 +53,7 @@ export function ExamModeRow({ row, onPress }: { row: ExamRow; onPress: () => voi
     line: { ...typography.secondarySmall, color: colors.textSecondary },
     result: { alignItems: 'flex-end', gap: spacing.xxs },
     figures: { flexDirection: 'row', alignItems: 'baseline', gap: spacing.xs },
+    stampInk: { opacity: opacity.rowStamp },
     time: { ...typography.statMonoTiny, color: colors.textSecondary },
     score: {
       ...typography.rungScore,
@@ -78,7 +84,14 @@ export function ExamModeRow({ row, onPress }: { row: ExamRow; onPress: () => voi
     >
       <ClockGlyph color={row.escuadra ? colors.success : colors.accentLine} />
       <View style={styles.text}>
-        <Text style={styles.title} maxFontSizeMultiplier={fontScaleCap.display}>
+        {/* One line, shrunk to fit: beside a two-digit best at 360 dp, German's
+            one-word "Prüfungsmodus" would otherwise break mid-word. */}
+        <Text
+          style={styles.title}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          maxFontSizeMultiplier={fontScaleCap.display}
+        >
           {t.examMode.title}
         </Text>
         <Text style={styles.line}>{t.examMode.line}</Text>
@@ -86,6 +99,22 @@ export function ExamModeRow({ row, onPress }: { row: ExamRow; onPress: () => voi
       {best ? (
         <View style={styles.result}>
           <View style={styles.figures}>
+            <StampOver
+              side="right"
+              inset={stampBox.inset}
+              lift={stampBox.lift}
+              room={sizes.stamp.room * stampBox.scale}
+            >
+              <View style={styles.stampInk}>
+                <ExamStamp
+                  stamp={best.stamp}
+                  tone={outdated ? colors.textMuted : undefined}
+                  scale={stampBox.scale}
+                  landAt={null}
+                  settled
+                />
+              </View>
+            </StampOver>
             {time !== null && (
               <Text style={styles.time} maxFontSizeMultiplier={fontScaleCap.display}>
                 {time}
