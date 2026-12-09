@@ -129,6 +129,15 @@ replaces the first version's red fail corner.
   pops at that beat. Reduce Motion, a skipped celebration and a screen reader's flawless
   round show it at rest. The tips and the rating prompt wait until it has landed.
 - **Spoken:** the score's label ends with the stamp's word ("18 of 23, Failed").
+- **On Difficulty** too (added 2026-12-09, owner): the Exam mode row's best carries the
+  stamp its exam earned (`examStamp`), small (`sizes.stamp.row`, 0.6×) and faint
+  (`opacity.rowStamp`), hung over the best's time and score in the row's top padding, its
+  right edge lined up with theirs. Grey once the best is outdated, as its score is. The
+  row's spoken status adds the word after the score.
+- **Hung with numbers, never a percentage** (`StampOver`, 2026-12-09): the first build hung
+  it with `bottom: '100%'` from the "/N", which the web build placed right and both phones
+  placed over the top bar, because React Native keeps Yoga's legacy errata on and one of
+  them resolves an absolute view's percentage insets against the room its parents offered.
 - **On the picture** too: the same stamp where Results draws it, scaled with the card. The picture draws it at `sizes.shareCard.stampScale` (0.85) of Results' size, so its two 13-letter words (German AUSGEZEICHNET, Spanish SOBRESALIENTE) set at 8.5 pt there, the one exception to the 10 pt floor, accepted because the picture is one fixed image whose stamp reads by its frame and colour first, and pinned by a test.
 
 ### Sharing an exam
@@ -233,12 +242,12 @@ grid. The engine, the scoring and the no-partial-credit rule stay; the input is 
 | `stores/progress.ts`             | `recordScore` takes the time and, for the exam, the total. `lastPlayed.level` may be `'exam'`.                                                                                                                                                                  |
 | `app/play/[squadId]/exam/` (new) | The exam's question screen and Results. The level screens are already 618 and 861 lines, so they get no exam branches. Shared pieces are reused: banner, progress, Back, the clock, Results' player cards and credits.                                          |
 | `components/ExamInput.tsx` (new) | The field, the strip (names, clubs, nationalities, or the position chips) and Don't know.                                                                                                                                                                       |
-| `components/ExamModeRow.tsx`     | Pressable, with the best.                                                                                                                                                                                                                                       |
+| `components/ExamModeRow.tsx`     | Pressable, with the best and its stamp.                                                                                                                                                                                                                         |
 | `components/PickerPill.tsx`      | `count`. `FilterPill` deleted.                                                                                                                                                                                                                                  |
 | `theme/tokens.ts`                | `resultsTimeline` times §4's beats from the strip's length, with the wall's beat. `reviewPrompt` and `tips` count from the celebration's end.                                                                                                                   |
 | `components/ResultsHeader.tsx`   | Results' head, one shared piece on both Results screens: the wall (`lib/numberWall.ts` rows from the round's numbers), the score with its strike or, on an exam, its stamp, the title, the verdict, the time box. The circles are `RosterCircles`, also shared. |
 | `lib/resultsView.ts`             | The pass mark for any round length. The exam's state is `resultTier`'s, so it has `passed`. `resultStamp(level, tier)`: the exam's stamp, null for a level.                                                                                                     |
-| `components/ExamStamp.tsx` (new) | The stamp: its word, colour and tilt, landing or at rest. Results and the share picture draw it.                                                                                                                                                                |
+| `components/ExamStamp.tsx` (new) | The stamp: its word, colour and tilt, landing or at rest. Results, the share picture and Difficulty's Exam mode row draw it, each hung with `StampOver`.                                                                                                         |
 | `lib/celebration.ts`             | `beats` gains `stamp`, when the exam's stamp starts to land; a fail's `end` waits for it.                                                                                                                                                                       |
 | `lib/shareResult.ts`             | A round's level is `Level \| 'exam'`: the exam's header, eyebrow and passed title.                                                                                                                                                                              |
 | `components/ShareCard.tsx`       | 7 squares to a row past 10 (`sizes.shareCard`), and the exam's stamp in place of the corner.                                                                                                                                                                    |
@@ -405,7 +414,9 @@ and the owner approved it on 2026-12-08 from today's `design/screens/`. **The st
 the owner asked for in the PR's review the same day, and chose from a mockup of the three
 stamps beside the score: in place of the corner, on Results and on the picture. The owner
 kept it as built on 2026-12-08, from the PR's captures: over the score's `/N`, 13 pt, and
-the picture's 8.5 pt exception for the two 13-letter words.
+the picture's 8.5 pt exception for the two 13-letter words. On 2026-12-09 the owner asked
+for the stamp on Difficulty's Exam mode row too, "a bit transparent", and chose its place
+from a mockup of three drawn on the real screen: over the best, in the row's top padding.
 
 Sealed on the canvas:
 
