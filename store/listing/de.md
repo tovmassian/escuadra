@@ -24,7 +24,7 @@ Wähle ein Team, beantworte zehn Fragen und lerne, wer welche Rückennummer trä
 
 DAS STECKT DRIN
 • Alle Vereine der fünf großen europäischen Ligen
-• 157 Nationalmannschaften
+• Über 150 Nationalmannschaften
 • Tausende Spieler, alle auf deinem Gerät gespeichert
 • Spielerfotos von Wikimedia Commons, wo vorhanden, jedes mit Bildnachweis
 • Die Kader werden jede Saison aktualisiert – neue Teams kommen ohne App-Update
