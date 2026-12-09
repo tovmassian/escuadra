@@ -24,7 +24,7 @@ Elige un equipo, responde diez preguntas y aprende quién lleva cada dorsal, con
 
 QUÉ INCLUYE
 • Todos los clubes de las cinco grandes ligas europeas
-• 167 selecciones nacionales
+• Más de 150 selecciones nacionales
 • Miles de jugadores, todos guardados en tu dispositivo
 • Fotos de jugadores de Wikimedia Commons cuando las hay, cada una con su crédito
 • Las plantillas se actualizan cada temporada: los equipos nuevos llegan sin actualizar la app

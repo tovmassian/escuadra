@@ -8,12 +8,12 @@ Escuadra needs no account, registration or login.
 
 To use the app:
 - Launch Escuadra. On Home, tap "Start Training" (or "Continue", once a team has been played).
-- Pick a team: 96 clubs from Europe's top five leagues or 167 national teams.
+- Pick a team: 96 clubs from Europe's top five leagues or over 150 national teams.
 - On the team's screen, choose a level, or tap "Study This Squad" to browse the squad as cards or a list.
 - Level 1: 10 questions; identify each player from the shirt number and a few clues, choosing from four names.
 - A score of 8/10 or more on Level 1 unlocks Level 2, which also asks for the player's position. A score of 8/10 or more on Level 2 unlocks Level 3.
 - Level 3 shows only the shirt number and asks for the name, then the position, then the player's nationality (club squads) or club (national teams).
-- Exam mode: on a team's screen, tap "Exam mode" under the three levels. Type two letters of a player's name and pick from the list, then the position, then the club or nationality. "Results" shows every answer at the end. "Don't know" skips a player.
+- Exam mode: on a team's screen, tap "Exam mode" under the three levels. It quizzes you on the whole squad by shirt number alone, with no photos and no hints: each player's name, position, and club or nationality. During the exam the app doesn't say whether an answer was right; every result is revealed at the end. "Don't know" moves on to the next player, and the skipped one counts as a miss on the Results screen.
 - The "Results" screen shows the score and each player missed. A round can be shared as a picture or as text through the system share sheet.
 
 Short "How to play" tips appear the first time the main screens open, and can be skipped. Rounds can be replayed without limits. The app is available in English, Spanish, French, Italian and German.

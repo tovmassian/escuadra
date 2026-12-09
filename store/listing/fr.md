@@ -24,7 +24,7 @@ Choisis une équipe, réponds à dix questions et apprends qui porte quel numér
 
 AU PROGRAMME
 • Tous les clubs des cinq grands championnats européens
-• 167 sélections nationales
+• Plus de 150 sélections nationales
 • Des milliers de joueurs, tous enregistrés sur ton appareil
 • La photo du joueur quand il y en a une, issue de Wikimedia Commons et créditée
 • Les effectifs sont mis à jour chaque saison : les nouvelles équipes arrivent sans mise à jour de l’appli

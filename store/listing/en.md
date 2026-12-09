@@ -24,7 +24,7 @@ Pick a team, answer ten questions, and learn who wears which number — with ins
 
 WHAT'S INSIDE
 • Every club in Europe's top five leagues
-• 167 national team squads
+• Over 150 national team squads
 • Thousands of players, all stored on your device
 • Player photos from Wikimedia Commons where one is available, each credited
 • Squads are refreshed each season — new teams arrive without an app update
