@@ -186,6 +186,7 @@ under emulated Reduce Motion, which holds that frame still.
 | `screens/10-exam-results-share.png`           | Exam mode, Results — share sheet, Image                                    |
 | `screens/10-exam-results-share-text.png`      | Exam mode, Results — share sheet, Text                                     |
 | `screens/10-exam-results-flawless.png`        | Exam mode, Results — a la escuadra, 23/23, at its end frame                |
+| `screens/10-exam-results-share-flawless.png`  | Exam mode, Results — share sheet, a la escuadra                            |
 
 The four team picker captures are a fresh install, so no row has a score: every row
 ends in a chevron. `02-team-picker-clubs.png` is Clubs with All picked: the caption
@@ -314,7 +315,7 @@ links. The sheet is as tall as the list, and scrolls only past the screen's
 height. Study opens the same sheet, its rows named the same way, or by shirt
 number only while Hide names is on.
 
-The seven exam captures are Spain's exam at `SEED`, the level-1 Results runs' seed. Exam mode
+The eight exam captures are Spain's exam at `SEED`, the level-1 Results runs' seed. Exam mode
 asks all 23 players, one at a time, by shirt number alone: no photo, no options, no
 stats. `10-exam-question.png` is the first question, `WHO WEARS 3?`, with `pe` typed in
 the field: the number on the team's bands with the escuadra corner, the `NAME ?`
@@ -344,6 +345,10 @@ stamp and the shirt numbers behind it, `A LA ESCUADRA`, the time box with `NEW B
 strip and the 23 players in circles with their surnames (a player with no photo shows
 the team's bands and number). The times are the exam's taps at 2 s each, so they
 repeat from run to run.
+`10-exam-results-share-flawless.png` is its share sheet on Image: the picture turns green
+under Spain's bands, with a green `23/23` and its EXCELLENT stamp, `A LA ESCUADRA` and 23
+green squares, over the flawless Results. The store and Play profiles capture only this exam,
+for the listing, so there its time box has no `BEFORE`.
 
 The three Study captures are Inter Milan, a club squad, so each line under a
 name is a nationality with its flag (a nation squad shows the club instead).
