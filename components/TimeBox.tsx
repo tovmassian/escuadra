@@ -19,7 +19,10 @@ import { useThemeColors, useThemeName } from '@/theme/useTheme';
 
 // Results' time box (spec 2026-12-07 §2; canvas proposal 9): TIME, tagged NEW
 // BEST when the round beat a current best, and beside it YOUR BEST or, after a
-// new best, BEFORE. One screen-reader stop, read in words.
+// new best, BEFORE. Where the two don't fit side by side (a 360 pt screen in a
+// language with a long NEW BEST tag, an exam's longer score, larger text), the
+// second goes under the first rather than past the box's edge. One screen-reader
+// stop, read in words.
 export function TimeBox({
   model,
   at,
@@ -60,8 +63,10 @@ export function TimeBox({
       marginHorizontal: spacing.lg,
       marginTop: spacing.lg,
       flexDirection: 'row',
+      flexWrap: 'wrap',
       alignItems: 'flex-start',
-      gap: spacing.xl,
+      columnGap: spacing.xl,
+      rowGap: spacing.sm,
       paddingVertical: spacing.sm + spacing.nudge,
       paddingHorizontal: spacing.md,
       borderRadius: radii.xl,
