@@ -18,12 +18,15 @@ import Animated, {
 // in `accentLine`, Excellent in `success`. Only the exam is stamped; a level
 // keeps its corner. Results hangs it over the score's "/N" (`ResultScore`),
 // landing at its beat, and the share picture draws it there at rest, in the
-// dark palette and at the card's scale (`ShareCard`). A word never breaks: a
+// dark palette and at the card's scale (`ShareCard`); Difficulty's Exam mode
+// row hangs the best's over that best, small and faint, grey once the best is
+// outdated (`ExamModeRow`). Each hangs it with `StampOver`. A word never breaks: a
 // phrase breaks between words, and a longer word sets smaller (`stampText`).
 // Decorative to a screen reader, since the score's label speaks the word.
 export function ExamStamp({
   stamp,
   palette,
+  tone,
   scale = 1,
   landAt,
   settled,
@@ -32,6 +35,8 @@ export function ExamStamp({
   stamp: Stamp;
   /** Draws in this palette rather than the active theme's. */
   palette?: Palette;
+  /** Draws in this colour rather than its word's: an outdated best's grey. */
+  tone?: string;
   /** Every metric times this: the share picture's size. */
   scale?: number;
   /** When it starts to land, in ms; null at rest. */
@@ -48,7 +53,7 @@ export function ExamStamp({
     passed: colors.accentLine,
     excellent: colors.success,
   };
-  const color = tones[stamp];
+  const color = tone ?? tones[stamp];
   const { text, fit } = stampText(stampWord(stamp, t), sizes.stamp.maxLetters);
 
   // 0 before it lands, 1 at rest: at rest from the first frame when settled,
