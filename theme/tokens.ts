@@ -999,6 +999,7 @@ export const opacity = {
   settled: 0.7, // press feedback: Button, LadderRung, GlassCloseButton, QuestionFooter
   tileAfterCorrect: 0.5, // other tiles once the pick was right (spec §6)
   tileAfterMiss: 0.35, // other tiles after a miss
+  rowStamp: 0.55, // the exam's stamp on Difficulty's Exam mode row, an impression of the best's
 } as const;
 
 // All within 300ms, per the motion rule (.claude/rules/design-tokens.md) —
@@ -1375,6 +1376,11 @@ export const sizes = {
     maxLetters: 10,
     maxWidth: 150,
     overTail: { left: 8, lift: 12 },
+    // On Difficulty's Exam mode row, the best's stamp at `row.scale`, hung over
+    // the best's figures, its right `row.inset` in from theirs and its bottom
+    // `row.lift` above their top, inside the row's top padding (owner's pick A,
+    // 2026-12-09), at `opacity.rowStamp`.
+    row: { scale: 0.6, inset: 4, lift: 2 },
     room: 180,
     rotate: -8,
     border: 3,

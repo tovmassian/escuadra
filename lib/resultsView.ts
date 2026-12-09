@@ -45,7 +45,15 @@ export type Stamp = 'failed' | 'passed' | 'excellent';
 
 export function resultStamp(level: RoundLevel, tier: ResultTier): Stamp | null {
   if (level !== 'exam') return null;
-  return tier === 'fail' ? 'failed' : tier;
+  return tierStamp(tier);
+}
+
+const tierStamp = (tier: ResultTier): Stamp => (tier === 'fail' ? 'failed' : tier);
+
+/** The stamp an exam's score earns: the one its Results showed, and the one
+ *  Difficulty's Exam mode row shows over that exam as the squad's best. */
+export function examStamp(correct: number, total: number): Stamp {
+  return tierStamp(resultTier(correct, total));
 }
 
 export function stampWord(stamp: Stamp, messages: Messages): string {
