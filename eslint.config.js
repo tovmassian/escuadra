@@ -62,7 +62,7 @@ const spacingStep = "MemberExpression[object.name='spacing']";
 // `bottom: '100%'` put the exam's stamp over the top bar on both phones, while the
 // web build placed it right (2026-12-09).
 const useNumericInset =
-  "A percentage inset lands elsewhere on a phone than on the web: hang it from an edge with numbers, as `StampOver` does.";
+  'A percentage inset lands elsewhere on a phone than on the web: hang it from an edge with numbers, as `StampOver` does.';
 
 module.exports = defineConfig([
   expoConfig,
@@ -155,7 +155,7 @@ module.exports = defineConfig([
         },
         {
           selector:
-            "Property[key.name=/^(top|bottom|left|right|start|end|inset)$/] > Literal[value=/%$/]",
+            'Property[key.name=/^(top|bottom|left|right|start|end|inset)$/] > Literal[value=/%$/]',
           message: useNumericInset,
         },
       ],

@@ -29,7 +29,10 @@ export function StampOver({
   const left = side === 'left';
   return (
     <View
-      style={[{ position: 'absolute', top: 0, height: 0 }, left ? { left: inset } : { right: inset }]}
+      style={[
+        { position: 'absolute', top: 0, height: 0 },
+        left ? { left: inset } : { right: inset },
+      ]}
       pointerEvents="none"
     >
       <View
