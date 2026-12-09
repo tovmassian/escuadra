@@ -614,10 +614,8 @@ async function touchScreen(capture) {
 
 /**
  * The exam's Results: a passed round with misses; a failed one, with its share sheet on
- * Image and on Text; and a flawless one at its end frame. They run in that order, so the
- * flawless one's time box shows `BEFORE 20/23`. A flawless Results celebrates for about
- * 3 s with 23 players, and a touch skips it to that frame, which is what is shot, so the
- * capture does not race the animation.
+ * Image and on Text; and a flawless one. They run in that order, so the flawless one's
+ * time box shows `BEFORE 20/23`.
  */
 async function captureExamResults(capture) {
   await playExam(capture, EXAM_MISSES);
@@ -632,10 +630,22 @@ async function captureExamResults(capture) {
   await capture.tapId('share-format-text', { wait: SWAP_MS });
   await capture.shoot('10-exam-results-share-text');
 
+  await captureExamFlawless(capture);
+}
+
+/**
+ * A flawless exam: Results at its end frame, then its share sheet on Image, the listing's
+ * sixth shot: a la escuadra, 23/23 and the green EXCELLENT stamp, on Results and on the
+ * picture. A flawless Results celebrates for about 3 s with 23 players, and a touch skips
+ * it to that frame, which is what is shot, so the capture does not race the animation.
+ */
+async function captureExamFlawless(capture) {
   await playExam(capture);
   await touchScreen(capture);
   await capture.page.waitForTimeout(SETTLE_MS);
   await capture.shoot('10-exam-results-flawless');
+  await capture.tapId('exam-results-share', { wait: SHEET_MS });
+  await capture.shoot('10-exam-results-share-flawless');
 }
 
 // ---------------------------------------------------------------------------
@@ -1126,8 +1136,9 @@ async function captureTheme(browser, colorScheme, suffix) {
       await captureLevel3ThirdPart(capture, shot);
     }
 
-    // Exam mode's shots are for the design handoff alone, as no listing uses one: each
-    // plays whole exams, which a store or language profile has no reason to wait for.
+    // Exam mode's shots are for the design handoff, but for the flawless exam's, which
+    // the listing uses: each plays a whole exam, which a store or language profile has no
+    // reason to wait for otherwise.
     if (PROFILE === PROFILES.design) await captureExamQuestion(capture);
 
     for (const shot of RESULTS_SHOTS) {
@@ -1135,6 +1146,7 @@ async function captureTheme(browser, colorScheme, suffix) {
     }
 
     if (PROFILE === PROFILES.design) await captureExamResults(capture);
+    else await captureExamFlawless(capture);
   } finally {
     await capture.close();
   }

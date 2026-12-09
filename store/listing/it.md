@@ -24,7 +24,7 @@ Scegli una squadra, rispondi a dieci domande e impara chi indossa quale numero, 
 
 COSA CONTIENE
 • Tutti i club dei cinque principali campionati europei
-• 157 nazionali
+• Oltre 150 nazionali
 • Migliaia di giocatori, tutti salvati sul tuo dispositivo
 • Foto dei giocatori da Wikimedia Commons, dove disponibili, ognuna con i suoi crediti
 • Le rose si aggiornano ogni stagione: le nuove squadre arrivano senza aggiornare l’app
