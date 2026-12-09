@@ -11,6 +11,7 @@ import Animated, {
 import { EscuadraMark } from '@/components/EscuadraMark';
 import { EscuadraStrike } from '@/components/EscuadraStrike';
 import { ExamStamp } from '@/components/ExamStamp';
+import { StampOver } from '@/components/StampOver';
 import { useT } from '@/i18n/useT';
 import { scoreLabel, type ResultTier, type Stamp } from '@/lib/resultsView';
 import { MARK_VIEWBOX, markGeometry } from '@/theme/brand';
@@ -122,16 +123,6 @@ export function ResultScore({
     },
     // Room at the right for the corner.
     cornerRoom: { paddingRight: corner.arm + spacing.md },
-    // The stamp hangs over the tail from the tail's own box, past the row's
-    // right edge, in a box wider than any stamp, so its word never wraps.
-    stamp: {
-      position: 'absolute',
-      left: over.left,
-      bottom: '100%',
-      marginBottom: over.lift,
-      width: sizes.stamp.room,
-      alignItems: 'flex-start',
-    },
     count: { ...typography.scoreDisplay, color: flawless ? colors.success : colors.textPrimary },
     tail: { ...typography.scoreTail, color: colors.textMuted },
     crossbar: {
@@ -172,10 +163,12 @@ export function ResultScore({
         <Text style={styles.tail} maxFontSizeMultiplier={fontScaleCap.display}>
           /{attempted}
         </Text>
+        {/* The stamp hangs over the tail from the tail's own box, past the
+          row's right edge. */}
         {stamp !== null ? (
-          <View style={styles.stamp} pointerEvents="none">
+          <StampOver side="left" inset={over.left} lift={over.lift} room={sizes.stamp.room}>
             <ExamStamp stamp={stamp} landAt={stampAt} settled={settled} />
-          </View>
+          </StampOver>
         ) : null}
       </View>
       {hasCorner && passed && struck ? (

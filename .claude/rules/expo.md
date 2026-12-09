@@ -32,6 +32,15 @@ ignores on large screens. `orientation` in `app.json` stays for iOS. Phones are 
 portrait by the root `Stack`'s `orientation` (`lib/screenOrientation.ts`), so a new
 navigator sets it too. Its edits are tested in `plugins/__tests__/`.
 
+## Layout on a phone is not the web's
+
+React Native keeps Yoga's legacy errata on, and one of them resolves an absolute view's
+percentage insets (`bottom: '100%'`) against the room its parents offered, not its
+parent's own box. The web build follows CSS, so the captures look right while both
+phones put the view elsewhere: the exam's stamp landed on the top bar (2026-12-09). Hang
+a view from an edge with numbers (`components/StampOver.tsx`); `npm run lint` refuses a
+percentage inset in `app/` and `components/`.
+
 ## Since SDK 58
 
 - RN 0.88's strict TypeScript API types a ref by its instance, not its component:

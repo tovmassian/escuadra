@@ -41,6 +41,7 @@ const SILENT_PROPS = [
   'decelerationRate',
   'animationType',
   'gradient',
+  'side',
   'lineTone',
   'gridKey',
 ];
@@ -56,6 +57,12 @@ const useCatalog = 'User-visible text comes from the i18n catalog: `const t = us
 const useSpacing =
   'Spacing comes from the tokens (guardrail 5): `spacing.nudge` or `spacing.hair` for an optical offset, or a new token.';
 const spacingStep = "MemberExpression[object.name='spacing']";
+// React Native keeps Yoga's legacy errata on, and one resolves an absolute view's
+// percentage insets against the room its parents offered, not its own box:
+// `bottom: '100%'` put the exam's stamp over the top bar on both phones, while the
+// web build placed it right (2026-12-09).
+const useNumericInset =
+  "A percentage inset lands elsewhere on a phone than on the web: hang it from an edge with numbers, as `StampOver` does.";
 
 module.exports = defineConfig([
   expoConfig,
@@ -145,6 +152,11 @@ module.exports = defineConfig([
         {
           selector: "JSXAttribute[name.name='hitSlop'] > JSXExpressionContainer > Literal",
           message: useSpacing,
+        },
+        {
+          selector:
+            "Property[key.name=/^(top|bottom|left|right|start|end|inset)$/] > Literal[value=/%$/]",
+          message: useNumericInset,
         },
       ],
     },
