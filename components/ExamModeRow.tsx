@@ -84,7 +84,14 @@ export function ExamModeRow({ row, onPress }: { row: ExamRow; onPress: () => voi
     >
       <ClockGlyph color={row.escuadra ? colors.success : colors.accentLine} />
       <View style={styles.text}>
-        <Text style={styles.title} maxFontSizeMultiplier={fontScaleCap.display}>
+        {/* One line, shrunk to fit: beside a two-digit best at 360 dp, German's
+            one-word "Prüfungsmodus" would otherwise break mid-word. */}
+        <Text
+          style={styles.title}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          maxFontSizeMultiplier={fontScaleCap.display}
+        >
           {t.examMode.title}
         </Text>
         <Text style={styles.line}>{t.examMode.line}</Text>
