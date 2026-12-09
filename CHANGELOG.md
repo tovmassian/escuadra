@@ -15,7 +15,7 @@ release branch has no `CHANGELOG.md`
 
 ### Added
 
-- Exam mode: the whole squad on shirt numbers alone, answered by typing and picking, with every answer revealed at the end. It passes at 80%, Results stamps it Failed, Passed or Excellent, and its result can be shared as a picture or text (#303).
+- Exam mode: the whole squad on shirt numbers alone, answered by typing and picking, with every answer revealed at the end. It passes at 80%, Results stamps it Failed, Passed or Excellent, Difficulty shows the best exam's stamp, and its result can be shared as a picture or text (#303, #305).
 - Every round's time on Results, and a best that counts it: the higher score, then the faster time. Difficulty shows each best's time (#303).
 - A flawless round's a la escuadra celebration: the round's shirt numbers rise behind the score (#303).
 
@@ -26,6 +26,7 @@ release branch has no `CHANGELOG.md`
 ### Fixed
 
 - On Android, the team picker sorts its teams without the wait: Nations opens in half the time (#303).
+- On phones, Difficulty's ladder fades out under the Study footer again, as 2.0 meant it to; it was cut off sharply (#305).
 
 ## [2.0.0] - Unreleased
 

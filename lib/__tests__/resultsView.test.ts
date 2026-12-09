@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { en } from '@/i18n/en';
 import type { QuestionPart } from '@/lib/questionEngine';
 import {
+  examStamp,
   isFlawless,
   missedLine,
   missedSpoken,
@@ -336,6 +337,16 @@ describe('resultStamp', () => {
         expect(resultStamp(level, tier)).toBeNull();
       }
     }
+  });
+});
+
+describe('examStamp', () => {
+  it("stamps an exam's score as its Results did, at the pass mark", () => {
+    const mark = passMark(31);
+    expect(examStamp(mark - 1, 31)).toBe('failed');
+    expect(examStamp(mark, 31)).toBe('passed');
+    expect(examStamp(31, 31)).toBe('excellent');
+    expect(examStamp(0, 23)).toBe('failed');
   });
 });
 

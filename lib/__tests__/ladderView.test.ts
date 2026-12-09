@@ -425,12 +425,12 @@ describe('the exam row', () => {
       NOW,
     );
     expect(row).toEqual({
-      best: { correct: 23, total: 27, outdated: false, ms: 252_000 },
+      best: { correct: 23, total: 27, outdated: false, ms: 252_000, stamp: 'passed' },
       escuadra: false,
     });
     expect(examStatus(row, en)).toEqual({
       text: '23/27 · 4:12',
-      spoken: 'Your best, 23 of 27, 4 minutes 12 seconds',
+      spoken: 'Your best, 23 of 27, Passed, 4 minutes 12 seconds',
     });
   });
 
@@ -443,8 +443,20 @@ describe('the exam row', () => {
     expect(row.best?.outdated).toBe(true);
     expect(examStatus(row, en)).toEqual({
       text: '23/27 · 4:12',
-      spoken: `${en.ladder.bestOutdatedSpoken(23, 27)}, ${en.common.timeSpoken(clockParts(252_000))}`,
+      spoken: `${en.ladder.bestOutdatedSpoken(23, 27)}, Passed, ${en.common.timeSpoken(clockParts(252_000))}`,
     });
+  });
+
+  it("carries the stamp the best's exam earned, which the row hangs over it", () => {
+    const best = (score: number) => ({
+      'spain:exam': { score, squadUpdated: NOW, ms: 252_000, total: 31 },
+    });
+    expect(examRow('spain', best(24), NOW).best?.stamp).toBe('failed');
+    expect(examRow('spain', best(25), NOW).best?.stamp).toBe('passed');
+    expect(examRow('spain', best(31), NOW).best?.stamp).toBe('excellent');
+    expect(examStatus(examRow('spain', best(24), NOW), en).spoken).toBe(
+      'Your best, 24 of 31, Failed, 4 minutes 12 seconds',
+    );
   });
 
   it('a la escuadra on a current full exam, not on an outdated one', () => {

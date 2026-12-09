@@ -6,6 +6,7 @@ import { A_LA_ESCUADRA } from '@/i18n/names';
 import { isOutdated, type BestScore } from '@/lib/bestScore';
 import { clockParts, clockText } from '@/lib/duration';
 import { leagueName } from '@/lib/pickerView';
+import { examStamp, stampWord, type Stamp } from '@/lib/resultsView';
 import type { Level } from '@/lib/questionEngine';
 import { ROUND_LENGTH, passMark, scoreKey } from '@/lib/scoring';
 import type { League, Squad } from '@/types/squad';
@@ -195,7 +196,8 @@ export function rungAccessibilityLabel(row: LadderRow, title: string, messages: 
 
 /** Difficulty's Exam mode row (spec 2026-12-07 §1, §10 proposals 8 and 12). */
 export interface ExamRow {
-  best?: { correct: number; total: number; outdated: boolean; ms?: number };
+  /** `stamp`: the one the best's exam earned, which the row hangs over it. */
+  best?: { correct: number; total: number; outdated: boolean; ms?: number; stamp: Stamp };
   /** A current best of every player asked: the row turns green. */
   escuadra: boolean;
 }
@@ -215,6 +217,7 @@ export function examRow(
       total,
       outdated,
       ...(best.ms === undefined ? {} : { ms: best.ms }),
+      stamp: examStamp(best.score, total),
     },
     escuadra: !outdated && best.score === total,
   };
@@ -227,13 +230,15 @@ export function examStatus(row: ExamRow, messages: Messages): Line {
   if (row.best === undefined) {
     return { text: messages.examMode.notTaken, spoken: messages.examMode.notTaken };
   }
-  const { correct, total, outdated, ms } = row.best;
+  const { correct, total, outdated, ms, stamp } = row.best;
+  // The stamp's word, as Results' score speaks it (`scoreLabel`).
+  const word = stampWord(stamp, messages);
   const score = `${correct}/${total}`;
   if (row.escuadra) {
     return withTime(
       {
         text: `${A_LA_ESCUADRA} · ${score}`,
-        spoken: `${messages.ladder.yourBestSpoken(correct, total)}, ${A_LA_ESCUADRA}`,
+        spoken: `${messages.ladder.yourBestSpoken(correct, total)}, ${A_LA_ESCUADRA}, ${word}`,
       },
       ms,
       messages,
@@ -242,7 +247,7 @@ export function examStatus(row: ExamRow, messages: Messages): Line {
   const spoken = outdated
     ? messages.ladder.bestOutdatedSpoken(correct, total)
     : messages.ladder.yourBestSpoken(correct, total);
-  return withTime({ text: score, spoken }, ms, messages);
+  return withTime({ text: score, spoken: `${spoken}, ${word}` }, ms, messages);
 }
 
 /** The line under "The ladder" when a score is outdated (#180). */
