@@ -77,6 +77,13 @@ export default {
         },
       ],
       note: 'Chaque question compte pour un point. Aux niveaux 2 et 3, tu ne marques le point que si tu réussis chaque étape.',
+      exam: {
+        tag: 'Toujours accessible',
+        title: 'Mode examen',
+        body: 'Tout l’effectif à partir des seuls numéros de maillot, sans photo ni indice ; tu dois connaître par cœur le nom, le poste et le club ou la nationalité de chaque joueur. Pendant l’examen, tu ne sais pas si tes réponses sont justes ; tous les résultats sont dévoilés à la fin.',
+        pass: 'Un joueur ne compte que si tu valides chaque étape. Il faut trouver 80 % de l’effectif pour réussir l’examen, et tout l’effectif pour un a la escuadra.',
+        stamp: 'Réussi',
+      },
     },
     misses: {
       eyebrow: 'Résultats et Effectif',
@@ -143,6 +150,10 @@ export default {
       {
         q: 'Comment débloquer les niveaux 2 et 3 ?',
         a: 'Fais 8/10 au niveau 1 pour débloquer le niveau 2, et 8/10 au niveau 2 pour débloquer le niveau 3. Chaque équipe a ses propres paliers.',
+      },
+      {
+        q: 'Pourquoi le mode examen ne dit-il pas si j’ai bon ?',
+        a: 'C’est voulu, comme dans un vrai examen : tu réponds d’abord pour tout l’effectif, puis les résultats montrent chaque joueur, avec ta réponse quand elle était fausse. Le mode examen est toujours accessible, sous les paliers, sur l’écran d’une équipe.',
       },
       {
         q: 'Pourquoi certains joueurs n’ont-ils pas de photo ?',

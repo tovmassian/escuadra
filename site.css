@@ -908,6 +908,60 @@ p {
   color: var(--muted);
   font-size: 15px;
 }
+/* Exam mode under the ladder (#311): a card of its own, never locked, with a passed
+   exam's score and its stamp as the app's Results draws them. */
+.exam {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 64px;
+  margin-top: 40px;
+}
+.exam .rung-tag {
+  color: var(--mark);
+}
+.exam-score {
+  display: flex;
+  align-items: flex-end;
+  padding-top: 10px;
+  color: var(--ink);
+  font-size: 150px;
+  line-height: 0.8;
+}
+/* The stamp stands above "/23" in the flow, so a longer word widens the score. */
+.exam-tail {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  color: var(--muted);
+  font-size: 60px;
+}
+.exam-stamp {
+  margin: 0 0 24px 10px;
+  padding: 3px;
+  border: 3px solid var(--mark);
+  border-radius: 9px;
+  color: var(--mark);
+  white-space: nowrap;
+  transform: rotate(-8deg);
+}
+.exam-stamp > span {
+  display: block;
+  padding: 5px 11px;
+  border: 1px solid currentColor;
+  border-radius: 5px;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 17px;
+  line-height: 1.1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.rung .exam-pass {
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 15px;
+}
 
 /* ---------- Home: misses, and the a la escuadra share ---------- */
 .split {
@@ -1951,6 +2005,10 @@ p {
   .stats {
     grid-template-columns: minmax(0, 1fr);
   }
+  .exam {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 30px;
+  }
   .footer-top {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
@@ -2040,6 +2098,12 @@ p {
   }
   .rung-number {
     font-size: 120px;
+  }
+  .exam-score {
+    font-size: 120px;
+  }
+  .exam-tail {
+    font-size: 48px;
   }
   .stack {
     width: 260px;
