@@ -77,6 +77,13 @@ export default {
         },
       ],
       note: 'Ogni domanda vale un punto. Ai livelli 2 e 3 prendi il punto solo se tutte le parti sono giuste.',
+      exam: {
+        tag: 'Sempre disponibile',
+        title: 'Modalità esame',
+        body: 'Tutta la rosa solo con i numeri di maglia, senza foto né aiuti; devi sapere a memoria nome, ruolo e club o nazionalità di ogni giocatore. Durante l’esame non sai se una risposta è giusta; tutti i risultati ti vengono mostrati alla fine.',
+        pass: 'Un giocatore conta solo se tutte le parti sono giuste. Per superare l’esame devi indovinare l’80% della rosa; se indovini tutti i giocatori, è a la escuadra.',
+        stamp: 'Superato',
+      },
     },
     misses: {
       eyebrow: 'Risultati e Rosa',
@@ -143,6 +150,10 @@ export default {
       {
         q: 'Come sblocco i livelli 2 e 3?',
         a: 'Fai 8 su 10 al livello 1 per sbloccare il livello 2, e 8 su 10 al livello 2 per sbloccare il livello 3. I livelli si sbloccano squadra per squadra.',
+      },
+      {
+        q: 'Perché la modalità esame non mi dice se ho risposto giusto?',
+        a: 'È voluto, come in un vero esame: prima rispondi per tutta la rosa, poi i risultati mostrano ogni giocatore e, dove hai sbagliato, la tua risposta. La modalità esame è sempre disponibile, sotto i livelli, nella schermata di una squadra.',
       },
       {
         q: 'Perché alcuni giocatori non hanno la foto?',
