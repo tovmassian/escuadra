@@ -135,8 +135,10 @@ main                           release/X.Y.Z                  GitHub, the stores
 
 An off-cycle change, such as promotional text for a tournament, has no version: skip step 1's
 CHANGELOG section and milestone and step 2's What's new, and ask only which fields change. On
-the App Store only Promotional text can change between versions; any other App Store field
-waits for the next version, whose sheet marks it _paste_ again. Steps 3–6 run as above (the
+the App Store only Promotional text, and the Asset Library's header and search results asset
+(ship mode, App Store Connect step 4) once no submission is active, can change between
+versions; any other App Store field waits for the next version, whose sheet marks it
+_paste_ again. Steps 3–6 run as above (the
 review sheets compare with the live version's tag). Title the PR
 `docs(store): <the change> in the listing (#N)` and pick nothing. Once it is merged, run
 `node scripts/store-bundle.ts` on `main`: its sheet holds text only: no images and no
@@ -204,18 +206,29 @@ yourself.
       large size (1320 × 2868). So in the media manager's large slot, delete the shots
       carried over from the last version and upload the whole set (`01` onwards, at most
       8). An uploaded shot shows a cloud icon while Apple processes it, for a few
-      minutes. The media manager's "iPhone Duo" slot, for Apple's two-display iPhone, and
-      the version page's header component are optional.
-   4. The version page, once per version (not per language): App Review Information's
+      minutes. The media manager's "iPhone Duo" slot, for Apple's two-display iPhone
+      (outer display 1398 × 2034, inner 2007 × 2853), is required from April 2027 for a
+      build made with the iOS 27.1 SDK or later; a Duo set needs its own capture profile
+      in `scripts/capture-screens.mjs`.
+   4. Asset Library, optional: the product page header (21:9, 3840 × 1646 PNG, or a
+      5–30 s video) and the search results asset (3:2, 1920 × 1280 to 3840 × 2560, or a
+      5–30 s video), or one 16:9 universal PNG (5244 × 2950) for both. The search asset
+      replaces the screenshots in App Store search results, where most installs start.
+      Enter them before Submit for Review: while a submission is active, an asset assigned
+      to its page cannot be submitted on its own until the review ends. Guardrail 2 holds
+      as for every image (no crest, no player photo enlarged around one), and any words
+      in them are translated and reviewed as the listing's are. Sizes:
+      [Apple's creative assets specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/creative-assets-specifications).
+   5. The version page, once per version (not per language): App Review Information's
       notes, which App Store Connect carries over from the last version. Replace them with
       `store/app-review-notes.txt` when there is no baseline tag, or when
       `git diff "$t" -- store/app-review-notes.txt` shows a change (set `t` as in draft
       mode's step 1); the paste sheet does not cover them. Leave "Sign-in required"
       unticked (the app has no accounts). Version Release is the owner's pick (the
       automatic option goes live on approval).
-   5. The age rating: Apple's questionnaire keeps its answers, so it is checked against
+   6. The age rating: Apple's questionnaire keeps its answers, so it is checked against
       `store/declarations.md`, not refilled.
-   6. App Privacy, last before submitting: the privacy URL per language, then the data
+   7. App Privacy, last before submitting: the privacy URL per language, then the data
       types, published with the page's own Publish button before the submission
       (`store/declarations.md` says why).
 
