@@ -10,7 +10,7 @@
     "bands": ["#EE2523", "#FFFFFF"],
     "orientation": "vertical"
   },
-  "lastUpdated": "2026-11-23",
+  "lastUpdated": "2026-12-14",
   "source": "https://en.wikipedia.org/wiki/Athletic_Bilbao",
   "members": [
     {
@@ -107,16 +107,8 @@
       "no": 25
     },
     {
-      "playerId": "unai-egiluz",
-      "no": 27
-    },
-    {
       "playerId": "canales",
       "no": 28
-    },
-    {
-      "playerId": "iker-monreal",
-      "no": 30
     },
     {
       "playerId": "louis-jean",
@@ -137,6 +129,10 @@
     {
       "playerId": "selton-sanchez",
       "no": 44
+    },
+    {
+      "playerId": "unai-egiluz",
+      "no": null
     }
   ]
 }

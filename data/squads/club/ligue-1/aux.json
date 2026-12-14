@@ -10,7 +10,7 @@
     "bands": ["#FFFFFF", "#002F6C"],
     "orientation": "vertical"
   },
-  "lastUpdated": "2026-10-21",
+  "lastUpdated": "2026-12-14",
   "source": "https://en.wikipedia.org/wiki/AJ_Auxerre",
   "members": [
     {
@@ -37,10 +37,6 @@
     {
       "playerId": "cameron-archer",
       "no": 9
-    },
-    {
-      "playerId": "eros-maddy",
-      "no": 11
     },
     {
       "playerId": "telli-siwe",

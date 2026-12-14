@@ -10,7 +10,7 @@
     "bands": ["#FDE100", "#000000"],
     "orientation": "vertical"
   },
-  "lastUpdated": "2026-09-09",
+  "lastUpdated": "2026-12-14",
   "source": "https://en.wikipedia.org/wiki/Borussia_Dortmund",
   "members": [
     {
@@ -95,10 +95,6 @@
       "no": 30
     },
     {
-      "playerId": "silas-ostrzinski",
-      "no": 31
-    },
-    {
       "playerId": "alexander-meyer",
       "no": 33
     },
@@ -117,6 +113,10 @@
     {
       "playerId": "mathis-albert",
       "no": 41
+    },
+    {
+      "playerId": "janluca-riedl",
+      "no": 42
     },
     {
       "playerId": "enzo-dos-santos",

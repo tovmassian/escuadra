@@ -493,6 +493,25 @@
     "wikiTitle": "Abdoul Koné"
   },
   {
+    "id": "abdoul-ouattara",
+    "name": "Abdoul Ouattara",
+    "fullName": "Abdoul Ouattara",
+    "birth": "2005-10-22",
+    "position": "DF",
+    "nationality": "Ivory Coast",
+    "club": "Ipswich Town",
+    "photo": {
+      "file": "Abdoul Ouattara 190926.jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/7/70/Abdoul_Ouattara_190926.jpg",
+      "width": 929,
+      "height": 1240,
+      "author": "COYB123",
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0"
+    },
+    "wikiTitle": "Abdoul Ouattara"
+  },
+  {
     "id": "abdoul-tapsoba",
     "name": "Abdoul Tapsoba",
     "fullName": "Abdoul Tapsoba",
@@ -8693,6 +8712,25 @@
     "wikiTitle": "Andrew Shaffer (soccer)"
   },
   {
+    "id": "andrew-thomas",
+    "name": "Andrew Thomas",
+    "fullName": "Andrew Thomas",
+    "birth": "1998-09-01",
+    "position": "GK",
+    "nationality": "United States",
+    "club": "Seattle Sounders",
+    "photo": {
+      "file": "Andrew Thomas NYCFC.Seattle.18.Oct.2025-004 (cropped).jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/Andrew_Thomas_NYCFC.Seattle.18.Oct.2025-004_%28cropped%29.jpg/960px-Andrew_Thomas_NYCFC.Seattle.18.Oct.2025-004_%28cropped%29.jpg",
+      "width": 1910,
+      "height": 2545,
+      "author": "Bryan Berlin",
+      "licence": "CC BY-SA 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "wikiTitle": "Andrew Thomas (soccer, born 1998)"
+  },
+  {
     "id": "andrews-tetteh",
     "name": "Andrews Tetteh",
     "fullName": "Andrews Tetteh",
@@ -9539,6 +9577,17 @@
       "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
     },
     "wikiTitle": "Anthony Lopes"
+  },
+  {
+    "id": "anthony-markanich",
+    "name": "Anthony Markanich",
+    "fullName": "Anthony Markanich",
+    "birth": "1999-12-26",
+    "position": "DF",
+    "nationality": "United States",
+    "club": "Minnesota United",
+    "photo": null,
+    "wikiTitle": "Anthony Markanich"
   },
   {
     "id": "anthony-moris",
@@ -13630,6 +13679,17 @@
     "wikiTitle": "Bazoumana Touré"
   },
   {
+    "id": "beau-leroux",
+    "name": "Beau Leroux",
+    "fullName": "Beau Leroux",
+    "birth": "2003-08-31",
+    "position": "MF",
+    "nationality": "United States",
+    "club": "San Jose Earthquakes",
+    "photo": null,
+    "wikiTitle": "Beau Leroux"
+  },
+  {
     "id": "bechir-ben-said",
     "name": "Bechir Ben Saïd",
     "fullName": "Bechir Ben Saïd",
@@ -16665,6 +16725,25 @@
       "licenceUrl": "https://creativecommons.org/licenses/by/2.0"
     },
     "wikiTitle": "Leandro Cabrera"
+  },
+  {
+    "id": "cade-cowell",
+    "name": "Cade Cowell",
+    "fullName": "Cade Cowell",
+    "birth": "2003-10-14",
+    "position": "FW",
+    "nationality": "United States",
+    "club": "New York Red Bulls",
+    "photo": {
+      "file": "Cade Cowell Red Bulls Revolution-29 (cropped).jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Cade_Cowell_Red_Bulls_Revolution-29_%28cropped%29.jpg/960px-Cade_Cowell_Red_Bulls_Revolution-29_%28cropped%29.jpg",
+      "width": 2684,
+      "height": 3579,
+      "author": "Bryan Berlin",
+      "licence": "CC BY-SA 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "wikiTitle": "Cade Cowell"
   },
   {
     "id": "caglar-soyuncu",
@@ -35294,10 +35373,10 @@
     "nationality": "Greece",
     "club": "Borussia Dortmund",
     "photo": {
-      "file": "GAE - PAOK Saloniki - 53032344835 (Giannis Konstantelias).jpg",
-      "url": "https://upload.wikimedia.org/wikipedia/commons/1/19/GAE_-_PAOK_Saloniki_-_53032344835_%28Giannis_Konstantelias%29.jpg",
-      "width": 402,
-      "height": 544,
+      "file": "PAOK Saloniki - konstantelias 2023.jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/d/db/PAOK_Saloniki_-_konstantelias_2023.jpg",
+      "width": 791,
+      "height": 1050,
       "author": "Carlo Bruil Fotografie",
       "licence": "CC BY 2.0",
       "licenceUrl": "https://creativecommons.org/licenses/by/2.0"
@@ -44417,6 +44496,25 @@
     "wikiTitle": "James Rodríguez"
   },
   {
+    "id": "james-sands",
+    "name": "James Sands",
+    "fullName": "James Sands",
+    "birth": "2000-07-06",
+    "position": "DF",
+    "nationality": "United States",
+    "club": "New York City FC",
+    "photo": {
+      "file": "James Sands NYCFC v Chicago 25 July 2026-228.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/James_Sands_NYCFC_v_Chicago_25_July_2026-228.jpg/960px-James_Sands_NYCFC_v_Chicago_25_July_2026-228.jpg",
+      "width": 3333,
+      "height": 5000,
+      "author": "Bryan Berlin",
+      "licence": "CC BY-SA 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "wikiTitle": "James Sands"
+  },
+  {
     "id": "james-scanlon",
     "name": "James Scanlon",
     "fullName": "James Scanlon",
@@ -44821,6 +44919,17 @@
       "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0"
     },
     "wikiTitle": "Jānis Ikaunieks (footballer)"
+  },
+  {
+    "id": "janluca-riedl",
+    "name": "Jan-Luca Riedl",
+    "fullName": "Jan-Luca Riedl",
+    "birth": "2009-05-29",
+    "position": "DF",
+    "nationality": "Germany",
+    "club": "Borussia Dortmund",
+    "photo": null,
+    "wikiTitle": "Jan-Luca Riedl"
   },
   {
     "id": "jann-benjaminsen",
@@ -47562,13 +47671,13 @@
     "nationality": "England",
     "club": "Borussia Dortmund",
     "photo": {
-      "file": "Jobe Bellingham.jpg",
-      "url": "https://upload.wikimedia.org/wikipedia/commons/c/c9/Jobe_Bellingham.jpg",
-      "width": 719,
-      "height": 1123,
-      "author": "Greensquare67",
-      "licence": "CC0",
-      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
+      "file": "Jobe Bellingham Jan 2022.png",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/0/0e/Jobe_Bellingham_Jan_2022.png",
+      "width": 817,
+      "height": 1033,
+      "author": "Struway2",
+      "licence": "CC BY-SA 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
     },
     "wikiTitle": "Jobe Bellingham"
   },
@@ -51248,6 +51357,17 @@
       "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
     },
     "wikiTitle": "Juma Bah"
+  },
+  {
+    "id": "junai-byfield",
+    "name": "Jun'ai Byfield",
+    "fullName": "Jun'ai Byfield",
+    "birth": "2008-12-06",
+    "position": "DF",
+    "nationality": "England",
+    "club": "Tottenham Hotspur",
+    "photo": null,
+    "wikiTitle": "Jun'ai Byfield"
   },
   {
     "id": "juninho",
@@ -61957,7 +62077,7 @@
     "birth": "2005-11-20",
     "position": "FW",
     "nationality": "Dominica",
-    "club": null,
+    "club": "Southport",
     "photo": null,
     "wikiTitle": "Malachi Sharpe"
   },
@@ -65840,10 +65960,10 @@
     "nationality": "United States",
     "club": "New York City",
     "photo": {
-      "file": "Matt Freese NYCFC v Cincinnati 22 Apr 26-40 (cropped).jpg",
-      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/Matt_Freese_NYCFC_v_Cincinnati_22_Apr_26-40_%28cropped%29.jpg/960px-Matt_Freese_NYCFC_v_Cincinnati_22_Apr_26-40_%28cropped%29.jpg",
-      "width": 2633,
-      "height": 3948,
+      "file": "Matt Freese NYCFC v LAFC 17 October 2026-204.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/Matt_Freese_NYCFC_v_LAFC_17_October_2026-204.jpg/960px-Matt_Freese_NYCFC_v_LAFC_17_October_2026-204.jpg",
+      "width": 3333,
+      "height": 5000,
       "author": "Bryan Berlin",
       "licence": "CC BY-SA 4.0",
       "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
@@ -66078,6 +66198,25 @@
       "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
     },
     "wikiTitle": "Mattéo Tramoni"
+  },
+  {
+    "id": "matthew-corcoran",
+    "name": "Matthew Corcoran",
+    "fullName": "Matthew Corcoran",
+    "birth": "2006-02-17",
+    "position": "MF",
+    "nationality": "United States",
+    "club": "Nashville SC",
+    "photo": {
+      "file": "Matthew Corcoran NYCFC v Nashville 4 Sep 2026-132 (cropped).jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/Matthew_Corcoran_NYCFC_v_Nashville_4_Sep_2026-132_%28cropped%29.jpg/960px-Matthew_Corcoran_NYCFC_v_Nashville_4_Sep_2026-132_%28cropped%29.jpg",
+      "width": 1478,
+      "height": 2217,
+      "author": "Bryan Berlin",
+      "licence": "CC BY-SA 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "wikiTitle": "Matthew Corcoran"
   },
   {
     "id": "matthew-guillaumier",
@@ -66528,6 +66667,17 @@
     "club": "Luis Ángel Firpo",
     "photo": null,
     "wikiTitle": "Mauricio Cerritos"
+  },
+  {
+    "id": "mauricio-cuevas",
+    "name": "Mauricio Cuevas",
+    "fullName": "Mauricio Cuevas",
+    "birth": "2003-02-10",
+    "position": "DF",
+    "nationality": "United States",
+    "club": "Santos Laguna",
+    "photo": null,
+    "wikiTitle": "Mauricio Cuevas"
   },
   {
     "id": "maurits-kjaergaard",
@@ -69026,6 +69176,25 @@
     "club": "Cremonese",
     "photo": null,
     "wikiTitle": "Milan Đurić (footballer, born 1990)"
+  },
+  {
+    "id": "milan-iloski",
+    "name": "Milan Iloski",
+    "fullName": "Milan Iloski",
+    "birth": "1999-07-29",
+    "position": "FW",
+    "nationality": "United States",
+    "club": "Philadelphia Union",
+    "photo": {
+      "file": "Milan Iloski Philadelphia Union New York City FC Nov 23 2025-039 (cropped).jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/Milan_Iloski_Philadelphia_Union_New_York_City_FC_Nov_23_2025-039_%28cropped%29.jpg/960px-Milan_Iloski_Philadelphia_Union_New_York_City_FC_Nov_23_2025-039_%28cropped%29.jpg",
+      "width": 3035,
+      "height": 4044,
+      "author": "Bryan Berlin",
+      "licence": "CC BY-SA 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "wikiTitle": "Milan Iloski"
   },
   {
     "id": "milan-peto",
@@ -73428,6 +73597,25 @@
     "wikiTitle": "Nathan Gassama"
   },
   {
+    "id": "nathan-harriel",
+    "name": "Nathan Harriel",
+    "fullName": "Nathan Harriel",
+    "birth": "2001-04-23",
+    "position": "DF",
+    "nationality": "United States",
+    "club": "Philadelphia Union",
+    "photo": {
+      "file": "Nathan Harriel Philadelphia Union New York City FC Nov 23 2025-026 (cropped).jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/Nathan_Harriel_Philadelphia_Union_New_York_City_FC_Nov_23_2025-026_%28cropped%29.jpg/960px-Nathan_Harriel_Philadelphia_Union_New_York_City_FC_Nov_23_2025-026_%28cropped%29.jpg",
+      "width": 3236,
+      "height": 4313,
+      "author": "Bryan Berlin",
+      "licence": "CC BY-SA 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "wikiTitle": "Nathan Harriel"
+  },
+  {
     "id": "nathan-mao",
     "name": "Nathan Mao",
     "fullName": "Nathan Mao",
@@ -75593,6 +75781,17 @@
     "wikiTitle": "Niko Sigur"
   },
   {
+    "id": "niko-tsakiris",
+    "name": "Niko Tsakiris",
+    "fullName": "Niko Tsakiris",
+    "birth": "2005-06-19",
+    "position": "MF",
+    "nationality": "United States",
+    "club": "San Jose Earthquakes",
+    "photo": null,
+    "wikiTitle": "Niko Tsakiris"
+  },
+  {
     "id": "nikola-katic",
     "name": "Nikola Katić",
     "fullName": "Nikola Katić",
@@ -76366,6 +76565,25 @@
     "club": "Lyon",
     "photo": null,
     "wikiTitle": "Noham Kamara"
+  },
+  {
+    "id": "nolan-norris",
+    "name": "Nolan Norris",
+    "fullName": "Nolan Norris",
+    "birth": "2005-02-17",
+    "position": "DF",
+    "nationality": "United States",
+    "club": "FC Dallas",
+    "photo": {
+      "file": "Nolan Norris NY Red Bulls v FC Dallas 2 May 2026-51.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/Nolan_Norris_NY_Red_Bulls_v_FC_Dallas_2_May_2026-51.jpg/960px-Nolan_Norris_NY_Red_Bulls_v_FC_Dallas_2_May_2026-51.jpg",
+      "width": 3333,
+      "height": 5000,
+      "author": "Bryan Berlin",
+      "licence": "CC BY-SA 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "wikiTitle": "Nolan Norris"
   },
   {
     "id": "nooa-laine",
@@ -79040,7 +79258,7 @@
     "fullName": "Oumar Solet",
     "birth": "2000-02-07",
     "position": "DF",
-    "nationality": "France",
+    "nationality": "Ivory Coast",
     "club": "Udinese",
     "photo": {
       "file": "FC RB Salzburg gegen WSG Tirol ( mit Meistertellerübergabe 22. Mai 2021) 05.jpg",
@@ -79292,6 +79510,25 @@
     "club": "Örgryte",
     "photo": null,
     "wikiTitle": "Owen Parker-Price"
+  },
+  {
+    "id": "owen-wolff",
+    "name": "Owen Wolff",
+    "fullName": "Owen Wolff",
+    "birth": "2004-12-30",
+    "position": "MF",
+    "nationality": "United States",
+    "club": "Sporting Kansas City",
+    "photo": {
+      "file": "Houston Dynamo vs Austin (Apr 2025) 02 (cropped).jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/b/b6/Houston_Dynamo_vs_Austin_%28Apr_2025%29_02_%28cropped%29.jpg",
+      "width": 648,
+      "height": 952,
+      "author": "u/reepers_hellcat",
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0"
+    },
+    "wikiTitle": "Owen Wolff"
   },
   {
     "id": "oyarzabal",
@@ -80769,6 +81006,25 @@
       "licenceUrl": "https://creativecommons.org/licenses/by/2.0"
     },
     "wikiTitle": "Paweł Dawidowicz"
+  },
+  {
+    "id": "paxten-aaronson",
+    "name": "Paxten Aaronson",
+    "fullName": "Paxten Aaronson",
+    "birth": "2003-08-26",
+    "position": "MF",
+    "nationality": "United States",
+    "club": "Colorado Rapids",
+    "photo": {
+      "file": "Paxten Aaronson NYCFC v Colorado Mar 14 2026-28 (cropped).jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Paxten_Aaronson_NYCFC_v_Colorado_Mar_14_2026-28_%28cropped%29.jpg/960px-Paxten_Aaronson_NYCFC_v_Colorado_Mar_14_2026-28_%28cropped%29.jpg",
+      "width": 3015,
+      "height": 4018,
+      "author": "Bryan Berlin",
+      "licence": "CC BY-SA 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "wikiTitle": "Paxten Aaronson"
   },
   {
     "id": "payam-niazmand",
@@ -83510,11 +83766,11 @@
     "nationality": "Algeria",
     "club": "Borussia Dortmund",
     "photo": {
-      "file": "2023-08-12 TSV Schott Mainz gegen Borussia Dortmund (DFB-Pokal 2023-24) by Sandro Halank–134.jpg",
-      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/2023-08-12_TSV_Schott_Mainz_gegen_Borussia_Dortmund_%28DFB-Pokal_2023-24%29_by_Sandro_Halank%E2%80%93134.jpg/960px-2023-08-12_TSV_Schott_Mainz_gegen_Borussia_Dortmund_%28DFB-Pokal_2023-24%29_by_Sandro_Halank%E2%80%93134.jpg",
-      "width": 2167,
-      "height": 3131,
-      "author": "Sandro Halank, Wikimedia Commons, CC BY-SA 4.0",
+      "file": "Ramy Bensebaini training against Mozambique.png",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/0/0c/Ramy_Bensebaini_training_against_Mozambique.png",
+      "width": 337,
+      "height": 372,
+      "author": "Samy45trBETIS",
       "licence": "CC BY-SA 4.0",
       "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
     },
@@ -84400,6 +84656,17 @@
     "club": "Athletic Bilbao",
     "photo": null,
     "wikiTitle": "Alejandro Rego"
+  },
+  {
+    "id": "reid-roberts",
+    "name": "Reid Roberts",
+    "fullName": "Reid Roberts",
+    "birth": "2003-12-09",
+    "position": "DF",
+    "nationality": "United States",
+    "club": "San Jose Earthquakes",
+    "photo": null,
+    "wikiTitle": "Reid Roberts"
   },
   {
     "id": "reigan-heskey",
@@ -92924,6 +93191,25 @@
     "wikiTitle": "Snayder Porozo"
   },
   {
+    "id": "snyder-brunell",
+    "name": "Snyder Brunell",
+    "fullName": "Snyder Brunell",
+    "birth": "2007-03-27",
+    "position": "MF",
+    "nationality": "United States",
+    "club": "Seattle Sounders",
+    "photo": {
+      "file": "Snyder Brunell NYCFC.Seattle.18.Oct.2025-011 (cropped).jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Snyder_Brunell_NYCFC.Seattle.18.Oct.2025-011_%28cropped%29.jpg/960px-Snyder_Brunell_NYCFC.Seattle.18.Oct.2025-011_%28cropped%29.jpg",
+      "width": 2727,
+      "height": 3634,
+      "author": "Bryan Berlin",
+      "licence": "CC BY-SA 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "wikiTitle": "Snyder Brunell"
+  },
+  {
     "id": "sodikjon-kurbonov",
     "name": "Sodikjon Kurbonov",
     "fullName": "Sodikjon Kurbonov",
@@ -94490,6 +94776,25 @@
     "wikiTitle": "Strahinja Pavlović"
   },
   {
+    "id": "stuart-hawkins",
+    "name": "Stuart Hawkins",
+    "fullName": "Stuart Hawkins",
+    "birth": "2006-09-18",
+    "position": "DF",
+    "nationality": "United States",
+    "club": "Seattle Sounders",
+    "photo": {
+      "file": "Stuart Hawkins NYCFC.Seattle.18.Oct.2025-010 (cropped).jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/Stuart_Hawkins_NYCFC.Seattle.18.Oct.2025-010_%28cropped%29.jpg/960px-Stuart_Hawkins_NYCFC.Seattle.18.Oct.2025-010_%28cropped%29.jpg",
+      "width": 1860,
+      "height": 2478,
+      "author": "Bryan Berlin",
+      "licence": "CC BY-SA 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "wikiTitle": "Stuart Hawkins"
+  },
+  {
     "id": "stuart-wilkin",
     "name": "Stuart Wilkin",
     "fullName": "Stuart Wilkin",
@@ -95322,6 +95627,25 @@
       "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
     },
     "wikiTitle": "Taha Ali"
+  },
+  {
+    "id": "taha-habroune",
+    "name": "Taha Habroune",
+    "fullName": "Taha Habroune",
+    "birth": "2006-02-05",
+    "position": "MF",
+    "nationality": "United States",
+    "club": "Columbus Crew",
+    "photo": {
+      "file": "Taha Habroune NYCFC v Columbus 10 May 2026-27.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Taha_Habroune_NYCFC_v_Columbus_10_May_2026-27.jpg/960px-Taha_Habroune_NYCFC_v_Columbus_10_May_2026-27.jpg",
+      "width": 3333,
+      "height": 5000,
+      "author": "Bryan Berlin",
+      "licence": "CC BY-SA 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "wikiTitle": "Taha Habroune"
   },
   {
     "id": "tahirys-dos-santos",
@@ -103813,6 +104137,17 @@
     "club": "Celje",
     "photo": null,
     "wikiTitle": "Yaya Dukuly"
+  },
+  {
+    "id": "yaya-kader-fofana",
+    "name": "Yaya Kader Fofana",
+    "fullName": "Yaya Kader Fofana",
+    "birth": "2004-06-12",
+    "position": "MF",
+    "nationality": "Ivory Coast",
+    "club": "Reims",
+    "photo": null,
+    "wikiTitle": "Yaya Fofana"
   },
   {
     "id": "yazan-alarab",

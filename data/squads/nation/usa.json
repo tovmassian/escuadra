@@ -5,12 +5,12 @@
   "season": "2026",
   "primaryColor": "#B31942",
   "secondaryColor": "#FFFFFF",
-  "verified": true,
+  "verified": false,
   "marker": {
     "bands": ["#B31942", "#FFFFFF"],
     "orientation": "horizontal"
   },
-  "lastUpdated": "2026-11-18",
+  "lastUpdated": "2026-12-14",
   "source": "https://en.wikipedia.org/wiki/United_States_men%27s_national_soccer_team",
   "members": [
     {
@@ -18,40 +18,39 @@
       "no": 1
     },
     {
-      "playerId": "reed-bakerwhiting",
+      "playerId": "mauricio-cuevas",
       "no": 2
     },
     {
-      "playerId": "chris-richards",
+      "playerId": "reid-roberts",
       "no": 3
     },
     {
-      "playerId": "tyler-adams",
-      "no": 4,
-      "captain": true
+      "playerId": "nathan-harriel",
+      "no": 4
     },
     {
-      "playerId": "antonee-robinson",
+      "playerId": "nolan-norris",
       "no": 5
     },
     {
-      "playerId": "auston-trusty",
+      "playerId": "james-sands",
       "no": 6
     },
     {
-      "playerId": "jack-mcglynn",
+      "playerId": "cade-cowell",
       "no": 7
     },
     {
-      "playerId": "weston-mckennie",
+      "playerId": "taha-habroune",
       "no": 8
     },
     {
-      "playerId": "julian-hall",
+      "playerId": "justin-ellis",
       "no": 9
     },
     {
-      "playerId": "christian-pulisic",
+      "playerId": "paxten-aaronson",
       "no": 10
     },
     {
@@ -67,48 +66,56 @@
       "no": 13
     },
     {
-      "playerId": "sebastian-berhalter",
+      "playerId": "beau-leroux",
       "no": 14
     },
     {
-      "playerId": "bryan-reynolds",
+      "playerId": "snyder-brunell",
       "no": 15
     },
     {
-      "playerId": "freeman",
+      "playerId": "matthew-corcoran",
       "no": 16
     },
     {
-      "playerId": "malik-tillman",
+      "playerId": "milan-iloski",
       "no": 17
     },
     {
-      "playerId": "diego-kochen",
+      "playerId": "owen-wolff",
       "no": 18
     },
     {
-      "playerId": "folarin-balogun",
+      "playerId": "julian-hall",
+      "no": 19
+    },
+    {
+      "playerId": "niko-tsakiris",
       "no": 20
     },
     {
-      "playerId": "mathis-albert",
+      "playerId": "anthony-markanich",
       "no": 21
     },
     {
-      "playerId": "mark-mckenzie",
+      "playerId": "reed-bakerwhiting",
       "no": 22
     },
     {
       "playerId": "brian-schwake",
-      "no": null
+      "no": 23
     },
     {
-      "playerId": "justin-ellis",
-      "no": null
+      "playerId": "chris-brady",
+      "no": 24
     },
     {
-      "playerId": "santiago-castaneda",
-      "no": null
+      "playerId": "andrew-thomas",
+      "no": 25
+    },
+    {
+      "playerId": "stuart-hawkins",
+      "no": 26
     }
   ]
 }
