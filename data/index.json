@@ -402,7 +402,7 @@
       "bands": ["#359B5C", "#FFFFFF"],
       "orientation": "vertical"
     },
-    "lastUpdated": "2026-09-07",
+    "lastUpdated": "2026-12-17",
     "league": "la-liga"
   },
   {
@@ -575,7 +575,7 @@
     "season": "2026",
     "primaryColor": "#FFDF00",
     "secondaryColor": "#009739",
-    "verified": false,
+    "verified": true,
     "marker": {
       "bands": ["#009739", "#FFDF00", "#009739"],
       "orientation": "vertical"
@@ -766,7 +766,7 @@
     "season": "2026/27",
     "primaryColor": "#034694",
     "secondaryColor": "#FFFFFF",
-    "verified": false,
+    "verified": true,
     "marker": {
       "bands": ["#034694"],
       "orientation": "vertical"
@@ -809,7 +809,7 @@
     "season": "2026",
     "primaryColor": "#F77F00",
     "secondaryColor": "#009E60",
-    "verified": false,
+    "verified": true,
     "marker": {
       "bands": ["#F77F00", "#FFFFFF", "#009E60"],
       "orientation": "vertical"
@@ -2656,7 +2656,7 @@
     "season": "2026",
     "primaryColor": "#D91023",
     "secondaryColor": "#FFFFFF",
-    "verified": false,
+    "verified": true,
     "marker": {
       "bands": ["#D91023", "#FFFFFF", "#D91023"],
       "orientation": "vertical"
@@ -3611,7 +3611,7 @@
     "season": "2026",
     "primaryColor": "#B31942",
     "secondaryColor": "#FFFFFF",
-    "verified": false,
+    "verified": true,
     "marker": {
       "bands": ["#B31942", "#FFFFFF"],
       "orientation": "horizontal"
