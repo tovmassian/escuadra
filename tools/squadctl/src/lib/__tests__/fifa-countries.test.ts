@@ -18,8 +18,8 @@ function storedNationalities(): string[] {
 }
 
 describe('fifa-countries table', () => {
-  it('holds all 211 FIFA members, the four non-FIFA codes seen in club wikitext and five second codes', () => {
-    expect(Object.keys(FIFA_COUNTRIES)).toHaveLength(220);
+  it('holds all 211 FIFA members, the four non-FIFA codes seen in club wikitext and six second codes', () => {
+    expect(Object.keys(FIFA_COUNTRIES)).toHaveLength(221);
     for (const code of ['GLP', 'MTQ', 'GUF', 'REU']) {
       expect(FIFA_COUNTRIES[code]).toBeTypeOf('string');
     }
@@ -32,7 +32,7 @@ describe('fifa-countries table', () => {
 
   // A second code is one Wikipedia's own flag templates accept for that
   // country: Freiburg writes KVX (FIFA's former code) where most write KOS, and the
-  // October 2026 sweep found SPA, SLO, DRC and NGR (IOC-style). Each names the
+  // October 2026 sweep found SPA, SLO, DRC and NGR (IOC-style), and the December sweep INA. Each names the
   // one spelling, so nothing forks; any other pair is a copy error.
   it('never maps two codes to the same country name, except the known second codes', () => {
     const seen = new Map<string, string>();
@@ -44,6 +44,7 @@ describe('fifa-countries table', () => {
     }
     expect(collisions.sort()).toEqual([
       'DR Congo: COD and DRC',
+      'Indonesia: IDN and INA',
       'Kosovo: KOS and KVX',
       'Nigeria: NGA and NGR',
       'Slovenia: SLO and SVN',

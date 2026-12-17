@@ -10,7 +10,7 @@
     "bands": ["#F77F00", "#FFFFFF", "#009E60"],
     "orientation": "vertical"
   },
-  "lastUpdated": "2026-10-21",
+  "lastUpdated": "2026-12-17",
   "source": "https://en.wikipedia.org/wiki/Ivory_Coast_national_football_team",
   "members": [
     {
@@ -22,15 +22,11 @@
       "no": 2
     },
     {
-      "playerId": "ghislain-konan",
-      "no": 3
-    },
-    {
       "playerId": "christ-inao-oulai",
       "no": 4
     },
     {
-      "playerId": "yann-gboho",
+      "playerId": "oumar-solet",
       "no": 5
     },
     {
@@ -38,7 +34,7 @@
       "no": 6
     },
     {
-      "playerId": "rayan-fofana",
+      "playerId": "hassane-kamara",
       "no": 7
     },
     {
@@ -46,7 +42,7 @@
       "no": 8
     },
     {
-      "playerId": "bonny",
+      "playerId": "yaya-kader-fofana",
       "no": 9
     },
     {
@@ -54,7 +50,7 @@
       "no": 10
     },
     {
-      "playerId": "amadou-kone",
+      "playerId": "martial-godo",
       "no": 11
     },
     {
@@ -66,11 +62,11 @@
       "no": 13
     },
     {
-      "playerId": "eddy-doue",
+      "playerId": "oumar-diakite",
       "no": 14
     },
     {
-      "playerId": "luck-zogbe",
+      "playerId": "amad-diallo",
       "no": 15
     },
     {
@@ -78,7 +74,7 @@
       "no": 16
     },
     {
-      "playerId": "christ-tape",
+      "playerId": "luck-zogbe",
       "no": 17
     },
     {
@@ -88,10 +84,6 @@
     {
       "playerId": "pepe",
       "no": 19
-    },
-    {
-      "playerId": "emmanuel-agbadou",
-      "no": 20
     },
     {
       "playerId": "evan-ndicka",
@@ -110,12 +102,8 @@
       "no": 24
     },
     {
-      "playerId": "guela-doue",
-      "no": null
-    },
-    {
-      "playerId": "odilon-kossounou",
-      "no": null
+      "playerId": "abdoul-ouattara",
+      "no": 25
     }
   ]
 }
