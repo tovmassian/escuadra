@@ -22,6 +22,9 @@ release branch has no `CHANGELOG.md`
 ### Changed
 
 - Study's position filters are the team picker's pills: bigger and easier to tap (#303).
+- Over the air, 2026-12-17: 11 squads follow their latest call-ups, with new photos and
+  birth dates for the new players, from the weekly squad sweep: 96 club and 167 national
+  squads in all (#164, #317).
 
 ### Fixed
 
