@@ -10,23 +10,23 @@
     "bands": ["#D91023", "#FFFFFF", "#D91023"],
     "orientation": "vertical"
   },
-  "lastUpdated": "2026-11-16",
+  "lastUpdated": "2026-12-17",
   "source": "https://en.wikipedia.org/wiki/Peru_national_football_team",
   "members": [
     {
-      "playerId": "pedro-gallese",
+      "playerId": "diego-enriquez",
       "no": 1
     },
     {
-      "playerId": "alfonso-barco",
+      "playerId": "aldair-salazar",
       "no": 2
     },
     {
-      "playerId": "fabio-gruber",
+      "playerId": "aron-sanchez",
       "no": 3
     },
     {
-      "playerId": "marcos-lopez",
+      "playerId": "samuel-pereda",
       "no": 4
     },
     {
@@ -34,39 +34,51 @@
       "no": 5
     },
     {
-      "playerId": "jesus-pretell",
-      "no": 6
+      "playerId": "beto-da-silva",
+      "no": 7
     },
     {
-      "playerId": "erick-noriega",
-      "no": 8
-    },
-    {
-      "playerId": "gianluca-lapadula",
+      "playerId": "christopher-olivares",
       "no": 9
     },
     {
-      "playerId": "matias-cordova",
+      "playerId": "mauricio-arrasco",
+      "no": 11
+    },
+    {
+      "playerId": "daniel-prieto",
       "no": 12
     },
     {
-      "playerId": "francesco-andrealli",
-      "no": 14
+      "playerId": "mathias-llontop",
+      "no": 13
     },
     {
       "playerId": "matias-lazo",
       "no": 15
     },
     {
-      "playerId": "adrian-ugarriza",
+      "playerId": "hernan-lupu",
+      "no": 16
+    },
+    {
+      "playerId": "diego-soto",
       "no": 17
     },
     {
-      "playerId": "rodrigo-vilca",
+      "playerId": "flavio-alcedo",
+      "no": 18
+    },
+    {
+      "playerId": "gerson-barreto",
+      "no": 19
+    },
+    {
+      "playerId": "matias-succar",
       "no": 20
     },
     {
-      "playerId": "diego-romero",
+      "playerId": "cesar-bautista",
       "no": 21
     },
     {
@@ -74,7 +86,7 @@
       "no": 22
     },
     {
-      "playerId": "piero-magallanes",
+      "playerId": "erick-canales",
       "no": 23
     },
     {
@@ -90,33 +102,8 @@
       "no": 26
     },
     {
-      "playerId": "andy-polo",
-      "no": null
-    },
-    {
-      "playerId": "jairo-velez",
-      "no": null
-    },
-    {
       "playerId": "jhonny-vidales",
-      "no": null
-    },
-    {
-      "playerId": "luis-iberico",
-      "no": null
-    },
-    {
-      "playerId": "marco-huaman",
-      "no": null
-    },
-    {
-      "playerId": "wilder-cartagena",
-      "no": null
-    },
-    {
-      "playerId": "yoshimar-yotun",
-      "no": null,
-      "captain": true
+      "no": 27
     }
   ]
 }
