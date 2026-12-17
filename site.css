@@ -320,6 +320,11 @@ p {
   border-radius: 20px;
   background: var(--surface);
 }
+/* The header's own `nav a[aria-current]` rule would paint the selected pill's text
+   in --ink, the same as its fill; the pill keeps its CTA colours. */
+.site-header .language-menu .language-nav a[aria-current='page'] {
+  color: var(--cta-text);
+}
 
 /* ---------- Buttons and store badges ---------- */
 .pill {
