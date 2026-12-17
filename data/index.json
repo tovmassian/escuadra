@@ -213,7 +213,7 @@
       "bands": ["#EE2523", "#FFFFFF"],
       "orientation": "vertical"
     },
-    "lastUpdated": "2026-11-23",
+    "lastUpdated": "2026-12-17",
     "league": "la-liga"
   },
   {
@@ -271,7 +271,7 @@
       "bands": ["#FFFFFF", "#002F6C"],
       "orientation": "vertical"
     },
-    "lastUpdated": "2026-10-21",
+    "lastUpdated": "2026-12-17",
     "league": "ligue-1"
   },
   {
@@ -575,7 +575,7 @@
     "season": "2026",
     "primaryColor": "#FFDF00",
     "secondaryColor": "#009739",
-    "verified": true,
+    "verified": false,
     "marker": {
       "bands": ["#009739", "#FFDF00", "#009739"],
       "orientation": "vertical"
@@ -668,7 +668,7 @@
       "bands": ["#FDE100", "#000000"],
       "orientation": "vertical"
     },
-    "lastUpdated": "2026-09-09",
+    "lastUpdated": "2026-12-17",
     "league": "bundesliga"
   },
   {
@@ -766,7 +766,7 @@
     "season": "2026/27",
     "primaryColor": "#034694",
     "secondaryColor": "#FFFFFF",
-    "verified": true,
+    "verified": false,
     "marker": {
       "bands": ["#034694"],
       "orientation": "vertical"
@@ -809,12 +809,12 @@
     "season": "2026",
     "primaryColor": "#F77F00",
     "secondaryColor": "#009E60",
-    "verified": true,
+    "verified": false,
     "marker": {
       "bands": ["#F77F00", "#FFFFFF", "#009E60"],
       "orientation": "vertical"
     },
-    "lastUpdated": "2026-10-21"
+    "lastUpdated": "2026-12-17"
   },
   {
     "id": "cmr",
@@ -2142,7 +2142,7 @@
       "orientation": "vertical",
       "weights": [3, 1, 1, 1, 1]
     },
-    "lastUpdated": "2026-11-16"
+    "lastUpdated": "2026-12-17"
   },
   {
     "id": "mci",
@@ -2656,12 +2656,12 @@
     "season": "2026",
     "primaryColor": "#D91023",
     "secondaryColor": "#FFFFFF",
-    "verified": true,
+    "verified": false,
     "marker": {
       "bands": ["#D91023", "#FFFFFF", "#D91023"],
       "orientation": "vertical"
     },
-    "lastUpdated": "2026-11-16"
+    "lastUpdated": "2026-12-17"
   },
   {
     "id": "pfc",
@@ -2721,7 +2721,7 @@
       "orientation": "vertical",
       "weights": [1, 2, 2, 2]
     },
-    "lastUpdated": "2026-11-23"
+    "lastUpdated": "2026-12-17"
   },
   {
     "id": "pol",
@@ -3456,7 +3456,7 @@
       "bands": ["#FFFFFF", "#132257"],
       "orientation": "vertical"
     },
-    "lastUpdated": "2026-11-13",
+    "lastUpdated": "2026-12-17",
     "league": "premier-league"
   },
   {
@@ -3611,12 +3611,12 @@
     "season": "2026",
     "primaryColor": "#B31942",
     "secondaryColor": "#FFFFFF",
-    "verified": true,
+    "verified": false,
     "marker": {
       "bands": ["#B31942", "#FFFFFF"],
       "orientation": "horizontal"
     },
-    "lastUpdated": "2026-11-18"
+    "lastUpdated": "2026-12-17"
   },
   {
     "id": "uzb",
@@ -3804,7 +3804,7 @@
       "bands": ["#FDB913", "#231F20"],
       "orientation": "vertical"
     },
-    "lastUpdated": "2026-10-21",
+    "lastUpdated": "2026-12-17",
     "league": "premier-league"
   },
   {
