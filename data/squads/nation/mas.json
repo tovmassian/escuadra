@@ -11,7 +11,7 @@
     "orientation": "vertical",
     "weights": [3, 1, 1, 1, 1]
   },
-  "lastUpdated": "2026-11-16",
+  "lastUpdated": "2026-12-17",
   "source": "https://en.wikipedia.org/wiki/Malaysia_national_football_team",
   "members": [
     {
@@ -83,6 +83,10 @@
       "no": 19
     },
     {
+      "playerId": "azam-azmi",
+      "no": 20
+    },
+    {
       "playerId": "dion-cools",
       "no": 21
     },
@@ -97,54 +101,6 @@
     {
       "playerId": "haziq-kutty-abba",
       "no": 24
-    },
-    {
-      "playerId": "akhyar-rashid",
-      "no": null
-    },
-    {
-      "playerId": "aliff-haiqal",
-      "no": null
-    },
-    {
-      "playerId": "aliff-izwan",
-      "no": null
-    },
-    {
-      "playerId": "azam-azmi",
-      "no": null
-    },
-    {
-      "playerId": "danial-amier",
-      "no": null
-    },
-    {
-      "playerId": "danial-asri",
-      "no": null
-    },
-    {
-      "playerId": "darren-lok",
-      "no": null
-    },
-    {
-      "playerId": "declan-lambert",
-      "no": null
-    },
-    {
-      "playerId": "fayadh-zulkifli",
-      "no": null
-    },
-    {
-      "playerId": "haqimi-azim",
-      "no": null
-    },
-    {
-      "playerId": "luqman-hakim-shamsudin",
-      "no": null
-    },
-    {
-      "playerId": "nazmi-faiz",
-      "no": null
     }
   ]
 }
