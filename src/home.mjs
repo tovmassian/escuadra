@@ -92,6 +92,10 @@ const COMMONS_FILE = 'https://commons.wikimedia.org/wiki/File:';
 const LOCK_ICON =
   '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>';
 
+// Exam mode's stopwatch, the app's ClockGlyph.
+const CLOCK_ICON =
+  '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 2h6" /><circle cx="12" cy="13.5" r="8" /><path d="M12 9.5v4h3.5" /></svg>';
+
 // One icon for each promise, in the order of `home.promises.items`.
 const PROMISE_ICONS = [
   '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2.5" /><path d="M6 15.5l2.5-7 2.5 7M6.9 13h3.2M13.5 8.5v7h1.5a3.5 3.5 0 0 0 0-7z" /><path d="M3.5 3.5l17 17" /></svg>',
@@ -419,6 +423,19 @@ ${block(14, '<p>', level.body, '</p>')}
           <p class="ladder-note" data-reveal>
             ${t.how.note}
           </p>
+          <!-- Exam mode stands apart from the climb, as on the app's Difficulty screen: it is
+               never locked and unlocks nothing (#311). The score is a passed exam's Results. -->
+          <article class="rung exam" data-reveal>
+            <div class="exam-score" aria-hidden="true">
+              <span class="numbers">20</span><span class="exam-tail"><span class="exam-stamp"><span>${t.how.exam.stamp}</span></span><span class="numbers">/23</span></span>
+            </div>
+            <div>
+              <p class="rung-tag">${CLOCK_ICON}<span>${t.how.exam.tag}</span></p>
+              <h3 class="display">${t.how.exam.title}</h3>
+${block(14, '<p>', t.how.exam.body, '</p>')}
+${block(14, '<p class="exam-pass">', t.how.exam.pass, '</p>')}
+            </div>
+          </article>
         </div>
       </section>
 

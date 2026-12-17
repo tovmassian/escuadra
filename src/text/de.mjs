@@ -77,6 +77,13 @@ export default {
         },
       ],
       note: 'Jede Frage ist einen Punkt wert. In Level 2 und 3 gibt es den Punkt nur, wenn alle Teile stimmen.',
+      exam: {
+        tag: 'Immer verfügbar',
+        title: 'Prüfungsmodus',
+        body: 'Der ganze Kader nur anhand der Rückennummern, ohne Fotos und ohne Hinweise; du musst Name, Position und Verein oder Nationalität jedes Spielers auswendig kennen. Während der Prüfung erfährst du nicht, ob eine Antwort richtig war; alle Ergebnisse werden am Ende gezeigt.',
+        pass: 'Ein Spieler zählt nur, wenn alle Teile stimmen. Hast du 80 % des Kaders richtig, bestehst du; hast du jeden Spieler richtig, ist es a la escuadra.',
+        stamp: 'Bestanden',
+      },
     },
     misses: {
       eyebrow: 'Ergebnis- und Kaderansicht',
@@ -143,6 +150,10 @@ export default {
       {
         q: 'Wie schalte ich Level 2 und 3 frei?',
         a: 'Level 2 schaltest du mit 8 von 10 in Level 1 frei, Level 3 mit 8 von 10 in Level 2. Jedes Team hat seine eigene Leiter.',
+      },
+      {
+        q: 'Warum sagt der Prüfungsmodus nicht, ob ich richtigliege?',
+        a: 'Das ist Absicht, wie bei einer echten Prüfung: Erst wird der ganze Kader abgefragt, dann zeigt die Ergebnisansicht jeden Spieler und, wo du falschlagst, deine Antwort. Der Prüfungsmodus ist immer verfügbar, unter der Leiter auf dem Bildschirm eines Teams.',
       },
       {
         q: 'Warum haben manche Spieler kein Foto?',

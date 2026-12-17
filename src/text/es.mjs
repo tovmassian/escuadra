@@ -74,6 +74,13 @@ export default {
         },
       ],
       note: 'Cada pregunta vale un punto. En los niveles 2 y 3 solo sumas el punto si aciertas todas las partes.',
+      exam: {
+        tag: 'Siempre disponible',
+        title: 'Modo examen',
+        body: 'Toda la plantilla solo con los dorsales, sin fotos ni pistas; tienes que saberte de memoria el nombre, la posición y el club o la nacionalidad de cada jugador. Durante el examen no sabrás si has acertado; todos los resultados se muestran al final.',
+        pass: 'Un jugador solo cuenta si aciertas todas las partes. Acierta el 80 % de la plantilla para aprobar, y la plantilla entera para clavarla a la escuadra.',
+        stamp: 'Aprobado',
+      },
     },
     misses: {
       eyebrow: 'Resultados y Plantilla',
@@ -140,6 +147,10 @@ export default {
       {
         q: '¿Cómo desbloqueo los niveles 2 y 3?',
         a: 'Consigue 8 de 10 en el nivel 1 para desbloquear el nivel 2, y 8 de 10 en el nivel 2 para desbloquear el nivel 3. Cada equipo tiene su propia escalera.',
+      },
+      {
+        q: '¿Por qué el modo examen no me dice si he acertado?',
+        a: 'Es a propósito, como en un examen de verdad: primero respondes sobre toda la plantilla y luego los resultados muestran a cada jugador, con lo que respondiste allí donde fallaste. El modo examen está siempre disponible, debajo de la escalera, en la pantalla de un equipo.',
       },
       {
         q: '¿Por qué algunos jugadores no tienen foto?',

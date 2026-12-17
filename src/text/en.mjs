@@ -72,6 +72,15 @@ export default {
         },
       ],
       note: 'Each question is worth one point. On levels 2 and 3, you get the point only if every part is right.',
+      // Exam mode, under the ladder as on the app's Difficulty screen (#311). `body` is
+      // the store listing's Exam mode line; `stamp` is the catalog's exam.stampPassed.
+      exam: {
+        tag: 'Always open',
+        title: 'Exam mode',
+        body: 'The whole squad on shirt numbers alone, with no photos and no hints: you’re expected to know each player’s name, position, and club or nationality by heart. During the exam you won’t know whether an answer was right; every result is revealed at the end.',
+        pass: 'Each player is all or nothing. Get 80% of the squad right to pass, and the whole squad for a la escuadra.',
+        stamp: 'Passed',
+      },
     },
     misses: {
       eyebrow: 'Results and Study',
@@ -138,6 +147,10 @@ export default {
       {
         q: 'How do I unlock levels 2 and 3?',
         a: 'Score 8 out of 10 on level 1 to unlock level 2, and 8 out of 10 on level 2 to unlock level 3. Each team keeps its own ladder.',
+      },
+      {
+        q: 'Why doesn’t Exam mode say whether I’m right?',
+        a: 'On purpose, as in a real exam: you answer the whole squad first, and then the results show every player, with what you answered wherever it was wrong. Exam mode is always open, under the ladder on a team’s screen.',
       },
       {
         q: 'Why do some players have no photo?',
