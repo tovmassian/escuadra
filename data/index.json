@@ -402,7 +402,7 @@
       "bands": ["#359B5C", "#FFFFFF"],
       "orientation": "vertical"
     },
-    "lastUpdated": "2026-12-17",
+    "lastUpdated": "2026-12-21",
     "league": "la-liga"
   },
   {
@@ -1542,7 +1542,7 @@
       "bands": ["#0049AA", "#FFFFFF"],
       "orientation": "vertical"
     },
-    "lastUpdated": "2026-10-21",
+    "lastUpdated": "2026-12-21",
     "league": "bundesliga"
   },
   {
@@ -3630,7 +3630,7 @@
       "bands": ["#3081F7", "#FFFFFF", "#308738"],
       "orientation": "horizontal"
     },
-    "lastUpdated": "2026-11-13"
+    "lastUpdated": "2026-12-21"
   },
   {
     "id": "val",
