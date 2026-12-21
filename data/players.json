@@ -1036,7 +1036,7 @@
     "nationality": "Nigeria",
     "club": "Baník Ostrava",
     "photo": null,
-    "wikiTitle": null
+    "wikiTitle": "Abdullahi Bewene"
   },
   {
     "id": "abdullahi-umar",
@@ -25220,7 +25220,15 @@
     "position": "DF",
     "nationality": "Uzbekistan",
     "club": "Nasaf",
-    "photo": null,
+    "photo": {
+      "file": "Dilshod Murtazaev.webp",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/f/ff/Dilshod_Murtazaev.webp",
+      "width": 260,
+      "height": 270,
+      "author": "Olympic.uz",
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0"
+    },
     "wikiTitle": "Dilshod Murtozoev"
   },
   {
@@ -63995,6 +64003,17 @@
     "wikiTitle": "Mário Sauer"
   },
   {
+    "id": "mario-vuskovic",
+    "name": "Mario Vušković",
+    "fullName": "Mario Vušković",
+    "birth": "2001-11-16",
+    "position": "DF",
+    "nationality": "Croatia",
+    "club": "Hamburger SV",
+    "photo": null,
+    "wikiTitle": "Mario Vušković"
+  },
+  {
     "id": "marius-bulter",
     "name": "Marius Bülter",
     "fullName": "Marius Bülter",
@@ -76694,6 +76713,25 @@
     "club": "AGMK",
     "photo": null,
     "wikiTitle": "Nodir Abdurazzokov"
+  },
+  {
+    "id": "nodir-abdurazzoqov",
+    "name": "Nodir Abdurazzoqov",
+    "fullName": "Nodir Abdurazzoqov",
+    "birth": "2004-05-27",
+    "position": "MF",
+    "nationality": "Uzbekistan",
+    "club": "AGMK",
+    "photo": {
+      "file": "Nodir Abdurazzoqov 2.jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/0/0a/Nodir_Abdurazzoqov_2.jpg",
+      "width": 828,
+      "height": 841,
+      "author": "Umarxon III",
+      "licence": "CC BY-SA 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "wikiTitle": "Nodir Abdurazzoqov"
   },
   {
     "id": "noe-mael-tagne",
@@ -91179,11 +91217,11 @@
     "nationality": "Belgium",
     "club": "Hamburger SV",
     "photo": {
-      "file": "Sebastiaan Bornauw 01- VfL Wolfsburg (2024) (cropped).jpg",
-      "url": "https://upload.wikimedia.org/wikipedia/commons/3/34/Sebastiaan_Bornauw_01-_VfL_Wolfsburg_%282024%29_%28cropped%29.jpg",
-      "width": 524,
-      "height": 825,
-      "author": "anderlecht-online.be",
+      "file": "Sebastiaan Bornauw Leeds v Sunderland 30 July 2026-078.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/Sebastiaan_Bornauw_Leeds_v_Sunderland_30_July_2026-078.jpg/960px-Sebastiaan_Bornauw_Leeds_v_Sunderland_30_July_2026-078.jpg",
+      "width": 3333,
+      "height": 5000,
+      "author": "Bryan Berlin",
       "licence": "CC BY-SA 4.0",
       "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
     },

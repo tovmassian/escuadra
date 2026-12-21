@@ -10,7 +10,7 @@
     "bands": ["#0049AA", "#FFFFFF"],
     "orientation": "vertical"
   },
-  "lastUpdated": "2026-10-21",
+  "lastUpdated": "2026-12-21",
   "source": "https://en.wikipedia.org/wiki/Hamburger_SV",
   "members": [
     {
@@ -124,6 +124,10 @@
     {
       "playerId": "shafiq-nandja",
       "no": 43
+    },
+    {
+      "playerId": "mario-vuskovic",
+      "no": 44
     }
   ]
 }
